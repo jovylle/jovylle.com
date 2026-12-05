@@ -10,6 +10,7 @@ import activity from '../../public/data/agent-activity.json'
 
 export const SITE_BASE = 'https://jovylle.com'
 const BLOG_INDEX = 'https://content.jovylle.com/data/blogs/index.json'
+const CDN_BASE = 'https://content.jovylle.com'
 const PROJECTS_CDN = 'https://content.jovylle.com/data/personal-projects.json'
 const HIGHLIGHTS_CDN = 'https://content.jovylle.com/data/highlights.json'
 
@@ -158,7 +159,7 @@ export async function getCatalog(): Promise<CatalogProject[]> {
       title: p.title,
       description: String(p.description || '').slice(0, 400),
       tech: Array.isArray(p.tech) ? p.tech.slice(0, 8) : [],
-      thumbnail: p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${SITE_BASE}${p.thumbnail}` : p.thumbnail) : undefined,
+      thumbnail: p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${CDN_BASE}${p.thumbnail}` : p.thumbnail) : undefined,
       links: Array.isArray(p.links) ? p.links.filter((l: any) => l?.url).slice(0, 4) : p.repo ? [{ label: 'Open', url: p.repo }] : [],
       demo: table[p.slug],
     }))

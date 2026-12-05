@@ -91,6 +91,7 @@
       </section>
     </div>
 
+    <AskWidget />
     <div id="embedded-quick-menu"></div>
   </div>
 </template>

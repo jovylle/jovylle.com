@@ -51,8 +51,8 @@
       </div>
     </section>
 
-    <section class="px-4 pb-10">
-      <AskPanel />
+    <section class="pb-10">
+      <AskChips />
     </section>
   </div>
 </template>

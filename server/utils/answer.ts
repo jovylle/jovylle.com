@@ -133,6 +133,7 @@ export async function answerQuestion(question: string): Promise<Answer> {
       for (const t of qTokens) score += (title.has(t) ? 3 : 0) + (body.has(t) ? 1 : 0)
       // Questions like "how do I reach you" have no word in common with the contact doc, so nudge it.
       if (d.type === 'contact' && /\b(contact|reach|hire|email|message|talk|linkedin)\b/i.test(q)) score += 5
+      if (d.type === 'skills' && /\b(tech|technology|technologies|stack|skills?|tools?|languages?|frameworks?)\b/i.test(q)) score += 5
       if (d.type === 'agents' && /\b(mcp|agent|agents|llms)\b/i.test(q)) score += 2
       return { d, score }
     })
@@ -144,8 +145,9 @@ export async function answerQuestion(question: string): Promise<Answer> {
   }
 
   const top: Doc[] = []
+  const limit = /\b(tech|technology|technologies|stack|skills?|languages?|frameworks?)\b/i.test(q) ? 5 : 3
   for (const { d } of scored) {
-    if (top.length < 3 && !top.some((t) => t.type === d.type && t.title === d.title) && !(d.type === 'page' && top.some((t) => t.url === d.url))) top.push(d)
+    if (top.length < limit && !top.some((t) => t.type === d.type && t.title === d.title) && !(d.type === 'page' && top.some((t) => t.url === d.url))) top.push(d)
   }
   const text = top.map((d) => `${d.title}: ${d.text}`.trim()).join('\n\n')
   // Project cards for strong project matches (a title or tech hit), so "what did you build with X" shows links.
