@@ -17,6 +17,7 @@ const TOP_LEVEL_ROUTES = [
   '/ecosystem',
   '/impact',
   '/highlights',
+  '/agents',
   '/personal-projects',
   '/game',
   '/noises',

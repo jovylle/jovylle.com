@@ -1,0 +1,217 @@
+{
+  "generatedAt": "2026-12-05T08:28:45.736Z",
+  "windowDays": 30,
+  "note": "Commits across repositories I build with coding agents. Private repositories are counted but never named.",
+  "totals": {
+    "commits": 353,
+    "repos": 8,
+    "publicRepos": 3
+  },
+  "privateSummary": {
+    "repos": 5,
+    "commits": 315
+  },
+  "daily": [
+    {
+      "date": "2026-11-05",
+      "commits": 4
+    },
+    {
+      "date": "2026-11-06",
+      "commits": 9
+    },
+    {
+      "date": "2026-11-07",
+      "commits": 10
+    },
+    {
+      "date": "2026-11-08",
+      "commits": 25
+    },
+    {
+      "date": "2026-11-09",
+      "commits": 3
+    },
+    {
+      "date": "2026-11-10",
+      "commits": 5
+    },
+    {
+      "date": "2026-11-11",
+      "commits": 9
+    },
+    {
+      "date": "2026-11-12",
+      "commits": 8
+    },
+    {
+      "date": "2026-11-13",
+      "commits": 23
+    },
+    {
+      "date": "2026-11-14",
+      "commits": 8
+    },
+    {
+      "date": "2026-11-15",
+      "commits": 7
+    },
+    {
+      "date": "2026-11-16",
+      "commits": 43
+    },
+    {
+      "date": "2026-11-17",
+      "commits": 20
+    },
+    {
+      "date": "2026-11-18",
+      "commits": 4
+    },
+    {
+      "date": "2026-11-19",
+      "commits": 38
+    },
+    {
+      "date": "2026-11-20",
+      "commits": 23
+    },
+    {
+      "date": "2026-11-21",
+      "commits": 5
+    },
+    {
+      "date": "2026-11-22",
+      "commits": 69
+    },
+    {
+      "date": "2026-11-23",
+      "commits": 7
+    },
+    {
+      "date": "2026-11-24",
+      "commits": 4
+    },
+    {
+      "date": "2026-11-25",
+      "commits": 2
+    },
+    {
+      "date": "2026-11-26",
+      "commits": 3
+    },
+    {
+      "date": "2026-11-27",
+      "commits": 11
+    },
+    {
+      "date": "2026-11-28",
+      "commits": 7
+    },
+    {
+      "date": "2026-12-02",
+      "commits": 4
+    },
+    {
+      "date": "2026-12-04",
+      "commits": 2
+    }
+  ],
+  "publicRepos": [
+    {
+      "name": "jovylle.com",
+      "url": "https://github.com/jovylle/jovylle.com",
+      "description": "This portfolio (Nuxt 3).",
+      "commits": 25,
+      "lastCommit": "2026-11-28",
+      "recent": [
+        {
+          "date": "2026-11-28T01:05:33+08:00",
+          "subject": "personal-projects: show start month and year, using the oldest known date (#93)"
+        },
+        {
+          "date": "2026-11-27T17:12:35+08:00",
+          "subject": "personal-projects: show start month and year, using the oldest known date"
+        },
+        {
+          "date": "2026-11-27T15:22:29+08:00",
+          "subject": "personal-projects: generated fallback tile for missing thumbnails, clean descriptions (#92)"
+        },
+        {
+          "date": "2026-11-27T08:27:04+08:00",
+          "subject": "personal-projects: generated fallback tile for missing thumbnails, clean descriptions"
+        },
+        {
+          "date": "2026-11-27T01:01:11+08:00",
+          "subject": "Add MenubarWindows to projects"
+        },
+        {
+          "date": "2026-11-23T16:46:10+08:00",
+          "subject": "seo: reposition site as AI engineer, not web developer"
+        },
+        {
+          "date": "2026-11-22T19:07:32+08:00",
+          "subject": "fix: use a reasoning_effort value the model accepts"
+        },
+        {
+          "date": "2026-11-22T18:47:35+08:00",
+          "subject": "docs: correct how the site is deployed"
+        }
+      ]
+    },
+    {
+      "name": "agent-bots",
+      "url": "https://github.com/jovylle/agent-bots",
+      "description": "Agent bot experiments.",
+      "commits": 12,
+      "lastCommit": "2026-11-27",
+      "recent": [
+        {
+          "date": "2026-11-27T18:35:25+08:00",
+          "subject": "Share one rules file across harnesses and add the new guard commands and rules"
+        },
+        {
+          "date": "2026-11-26T02:07:44+08:00",
+          "subject": "Add repo guards, architecture doc, CODEOWNERS and a ratchet baseline"
+        },
+        {
+          "date": "2026-11-23T17:19:15+08:00",
+          "subject": "Watch hourly to stay inside the free Actions minutes"
+        },
+        {
+          "date": "2026-11-23T17:18:23+08:00",
+          "subject": "Watch repos from one central list instead of installing workflows in each repo"
+        },
+        {
+          "date": "2026-11-22T14:48:43+08:00",
+          "subject": "README: rollout table and public-repo limit"
+        },
+        {
+          "date": "2026-11-22T14:47:43+08:00",
+          "subject": "Drafter: skip when a plan PR is already open, and serialize runs per issue"
+        },
+        {
+          "date": "2026-11-22T14:44:35+08:00",
+          "subject": "Drafter: optional base branch for repos that open work PRs into dev"
+        },
+        {
+          "date": "2026-11-22T14:41:57+08:00",
+          "subject": "Drafter: give the model the real file list so plans name real paths"
+        }
+      ]
+    },
+    {
+      "name": "agent-ask-notify-tooling",
+      "url": "https://github.com/jovylle/agent-ask-notify-tooling",
+      "description": "Popup and notification tools that let coding agents ask me questions.",
+      "commits": 1,
+      "lastCommit": "2026-12-04",
+      "recent": [
+        {
+          "date": "2026-12-04T17:49:58+08:00",
+          "subject": "Add macOS ask/notify tools for AI agents"
+        }
+      ]
+    }
+  ]
+}
