@@ -53,7 +53,7 @@ async function buildDocs(): Promise<Doc[]> {
   docs.push({
     type: 'agents',
     title: 'Agent activity',
-    text: `${a.totals?.commits ?? 0} commits across ${a.totals?.repos ?? 0} repositories in the last ${a.windowDays} days, built with coding agents. Public repos: ${(a.publicRepos || []).map((r: any) => r.name).join(', ')}.`,
+    text: `${a.totals?.commits ?? 0} commits across ${a.totals?.repos ?? 0} repositories since ${a.since}, built with coding agents. Public repos: ${(a.publicRepos || []).map((r: any) => r.name).join(', ')}.`,
     url: `${SITE_BASE}/agents`,
   })
   docs.push({

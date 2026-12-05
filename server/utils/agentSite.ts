@@ -109,7 +109,7 @@ export function toMarkdownHighlights(items: any[]): string {
 export function toMarkdownActivity(): string {
   const a = getActivity()
   const lines = [
-    `Generated ${a.generatedAt}. Window: last ${a.windowDays} days.`,
+    `Generated ${a.generatedAt}. Since ${a.since}.`,
     `${a.totals?.commits ?? 0} commits across ${a.totals?.repos ?? 0} repositories (${a.totals?.publicRepos ?? 0} public).`,
     '',
     ...(a.publicRepos || []).flatMap((r: any) => [

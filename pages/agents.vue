@@ -10,7 +10,7 @@
       <div class="grid grid-cols-3 gap-4 mt-8 text-center">
         <div class="stat">
           <div class="stat__num">{{ data.totals.commits }}</div>
-          <div class="stat__label">commits, last {{ data.windowDays }} days</div>
+          <div class="stat__label">commits since {{ data.since }}</div>
         </div>
         <div class="stat">
           <div class="stat__num">{{ data.totals.repos }}</div>
@@ -32,7 +32,20 @@
             :title="`${d.date}: ${d.commits} commits`"
           ></div>
         </div>
-        <p class="text-xs text-gray-500 mt-1 text-center">Commits per day. Updated {{ updated }}.</p>
+        <p class="text-xs text-gray-500 mt-1 text-center">Commits per day, last 90 days. Updated {{ updated }}.</p>
+      </div>
+
+      <div class="mt-6" aria-label="Commits per month">
+        <div class="flex items-end gap-[3px] h-20">
+          <div
+            v-for="m in data.monthly"
+            :key="m.month"
+            class="flex-1 bg-gray-400 dark:bg-gray-500 rounded-sm min-h-[2px]"
+            :style="{ height: Math.max(4, (m.commits / maxMonthly) * 100) + '%' }"
+            :title="`${m.month}: ${m.commits} commits`"
+          ></div>
+        </div>
+        <p class="text-xs text-gray-500 mt-1 text-center">Commits per month, all time.</p>
       </div>
 
       <h3 class="text-xl font-semibold mt-10 mb-3">Public repositories</h3>
@@ -117,6 +130,7 @@ async function ask() {
 }
 
 const maxDaily = Math.max(1, ...(data.daily || []).map((d) => d.commits))
+const maxMonthly = Math.max(1, ...(data.monthly || []).map((m) => m.commits))
 const updated = data.generatedAt.slice(0, 10)
 
 useHead({
