@@ -5,6 +5,7 @@
 // - Adding a tool: it must stay read-only and public. Do not add tools that send, write or spend.
 // - CORS is open because the data is public. Responses are small; query length is capped.
 import { defineEventHandler, getMethod, readBody, setHeader, setResponseStatus } from 'h3'
+import { answerQuestion } from '../utils/answer'
 import { getActivity, getHighlights, getPosts, getProfile, getTimeline, PAGES, SITE_BASE } from '../utils/agentSite'
 
 const PROTOCOL_VERSION = '2025-03-26'
@@ -28,6 +29,11 @@ const TOOLS = [
     name: 'get_agent_activity',
     description: 'Recent commit activity across the repos Jovylle builds with coding agents. Public repos show subjects; private repos are counted only.',
     inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'ask',
+    description: 'Ask a plain-English question about Jovylle. Answers come from site data only, with source links. No model is called.',
+    inputSchema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
   },
   { name: 'list_pages', description: 'List the pages of jovylle.com.', inputSchema: { type: 'object', properties: {} } },
 ]
@@ -63,6 +69,10 @@ async function callTool(name: string, args: Record<string, any>) {
     }
     case 'get_agent_activity':
       return text(getActivity())
+    case 'ask': {
+      const r = await answerQuestion(String(args.question || ''))
+      return { ...text(`${r.answer}\n\nSources: ${r.sources.map((x) => x.url).filter(Boolean).join(', ') || 'none'}`), isError: !r.matched }
+    }
     case 'list_pages':
       return text(PAGES.map((p) => ({ ...p, url: `${SITE_BASE}${p.path}` })))
     default:

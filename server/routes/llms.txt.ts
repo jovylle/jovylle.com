@@ -17,7 +17,7 @@ export default defineEventHandler((event) => {
     '',
     '## For agents',
     `- [Full profile, projects and agent activity as one document](${SITE_BASE}/llms-full.txt)`,
-    `- [MCP server (Streamable HTTP, POST JSON-RPC)](${SITE_BASE}/mcp): tools get_profile, list_projects, get_project, list_posts, search, get_agent_activity`,
+    `- [MCP server (Streamable HTTP, POST JSON-RPC)](${SITE_BASE}/mcp): tools get_profile, list_projects, get_project, list_posts, search, ask, get_agent_activity`,
     `- [Resume as JSON](${SITE_BASE}/data/resume.json)`,
     `- [Agent activity as JSON](${SITE_BASE}/data/agent-activity.json)`,
     `- [Sitemap](${SITE_BASE}/sitemap.xml)`,
