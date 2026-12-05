@@ -1,0 +1,10 @@
+{
+  "_readme": "Video demos for projects, keyed by the slug in content.jovylle.com/data/personal-projects.json. video.type is 'mp4' (src is a URL or /demos/file.mp4) or 'youtube' (src is the video id). Set placeholder to true for stand-in clips: the UI labels them. Projects with no entry show a card with links only.",
+  "demos": {
+    "project-factory": {
+      "placeholder": true,
+      "caption": "Placeholder clip to test the player. Replace it with a real walkthrough.",
+      "video": { "type": "mp4", "src": "/demos/placeholder.mp4" }
+    }
+  }
+}

@@ -70,28 +70,7 @@
     </template>
 
     <h3 class="text-xl font-semibold mt-10 mb-3">Ask my site</h3>
-    <p class="text-sm text-gray-700 dark:text-gray-300">
-      Answers come from the data on this site (profile, projects, posts, agent activity). No AI model is called.
-    </p>
-    <form class="mt-3 flex gap-2" @submit.prevent="ask">
-      <input
-        v-model="question"
-        maxlength="300"
-        placeholder="What do you build with AI agents?"
-        class="flex-1 px-3 py-2 rounded border border-gray-400 bg-transparent text-base"
-        aria-label="Question"
-      />
-      <button type="submit" :disabled="asking" class="px-4 py-2 rounded border-2 border-dashed border-gray-500">Ask</button>
-    </form>
-    <div v-if="reply" class="mt-4 p-4 rounded bg-white dark:bg-ternary-dark border border-gray-300 dark:border-gray-600">
-      <p class="whitespace-pre-line text-base">{{ reply.answer }}</p>
-      <ul v-if="reply.sources.length" class="list-none mt-3 text-sm space-y-1">
-        <li v-for="s in reply.sources" :key="s.title">
-          <a v-if="s.url" :href="s.url" class="underline">{{ s.title }}</a>
-          <span v-else>{{ s.title }}</span>
-        </li>
-      </ul>
-    </div>
+    <AskPanel />
 
     <h3 class="text-xl font-semibold mt-10 mb-3">Point your agent at this site</h3>
     <p class="text-sm text-gray-700 dark:text-gray-300">
@@ -112,22 +91,6 @@ import activity from '~/public/data/agent-activity.json'
 
 // Bundled at build time, so the page needs no runtime fetch. Refresh with `node scripts/agent-activity.mjs`.
 const data = activity
-
-const question = ref('')
-const reply = ref(null)
-const asking = ref(false)
-
-async function ask() {
-  if (!question.value.trim() || asking.value) return
-  asking.value = true
-  try {
-    reply.value = await $fetch('/api/ask', { method: 'POST', body: { question: question.value } })
-  } catch (e) {
-    reply.value = { answer: e?.statusMessage || 'Could not get an answer. Try again in a moment.', sources: [] }
-  } finally {
-    asking.value = false
-  }
-}
 
 const maxDaily = Math.max(1, ...(data.daily || []).map((d) => d.commits))
 const maxMonthly = Math.max(1, ...(data.monthly || []).map((m) => m.commits))

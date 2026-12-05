@@ -50,7 +50,10 @@
         </div>
       </div>
     </section>
-    
+
+    <section class="px-4 pb-10">
+      <AskPanel />
+    </section>
   </div>
 </template>
 <script setup>

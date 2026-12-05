@@ -4,10 +4,13 @@
 // To change what agents see, edit the JSON files, not this module.
 import resume from '../../public/data/resume.json'
 import highlights from '../../public/data/highlights.json'
+import demos from '../../public/data/project-demos.json'
+import projectsSnapshot from '../../public/data/personal-projects.snapshot.json'
 import activity from '../../public/data/agent-activity.json'
 
 export const SITE_BASE = 'https://jovylle.com'
 const BLOG_INDEX = 'https://content.jovylle.com/data/blogs/index.json'
+const PROJECTS_CDN = 'https://content.jovylle.com/data/personal-projects.json'
 const HIGHLIGHTS_CDN = 'https://content.jovylle.com/data/highlights.json'
 
 export const PAGES = [
@@ -121,4 +124,44 @@ export function toMarkdownActivity(): string {
     ]),
   ]
   return lines.join('\n')
+}
+
+export type Demo = { placeholder?: boolean; caption?: string; video?: { type: 'mp4' | 'youtube'; src: string; poster?: string } }
+export type CatalogProject = {
+  slug: string
+  title: string
+  description: string
+  tech: string[]
+  thumbnail?: string
+  links: { label: string; url: string }[]
+  demo?: Demo
+}
+
+// Public personal projects (content CDN, snapshot as fallback) joined with video demos from
+// public/data/project-demos.json. Private and unpublished projects are dropped.
+export async function getCatalog(): Promise<CatalogProject[]> {
+  const hit = cache.catalog
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value
+  let raw: any[] = (projectsSnapshot as Json).projects || []
+  try {
+    const remote: any = await $fetch(PROJECTS_CDN, { timeout: 4000 })
+    if (remote && Array.isArray(remote.projects) && remote.projects.length) raw = remote.projects
+  } catch {
+    // keep the snapshot
+  }
+  const table = (demos as Json).demos || {}
+  const value: CatalogProject[] = raw
+    .filter((p) => p && p.slug && p.title && p.private !== true && (!p.status || p.status === 'published'))
+    .sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0))
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      description: String(p.description || '').slice(0, 400),
+      tech: Array.isArray(p.tech) ? p.tech.slice(0, 8) : [],
+      thumbnail: p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${SITE_BASE}${p.thumbnail}` : p.thumbnail) : undefined,
+      links: Array.isArray(p.links) ? p.links.filter((l: any) => l?.url).slice(0, 4) : p.repo ? [{ label: 'Open', url: p.repo }] : [],
+      demo: table[p.slug],
+    }))
+  cache.catalog = { at: Date.now(), value }
+  return value
 }
