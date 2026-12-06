@@ -91,7 +91,6 @@
       </section>
     </div>
 
-    <AskWidget />
     <div id="embedded-quick-menu"></div>
   </div>
 </template>
@@ -171,6 +170,7 @@ export default {
       s.setAttribute('data-position', 'top-right');
       s.setAttribute('data-size', 'medium');
       s.setAttribute('data-show-leaderboard', 'true');
+      s.setAttribute('data-ask-endpoint', '/api/ask');
       document.body.appendChild(s);
     }
   },

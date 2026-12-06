@@ -71,9 +71,9 @@
 
     <h3 class="text-xl font-semibold mt-10 mb-3">Ask my site</h3>
     <p class="text-sm text-gray-700 dark:text-gray-300">
-      Use the chat bubble at the bottom right. Answers come from the data on this site, with project demos and links. No AI model is called.
+      Use the widget icon at the top right. Answers come from the data on this site, with project demos and links. No AI model is called.
     </p>
-    <button type="button" class="mt-3 px-4 py-2 rounded border-2 border-dashed border-gray-500" @click="askWidget.open.value = true">Open the chat</button>
+    <button type="button" class="mt-3 px-4 py-2 rounded border-2 border-dashed border-gray-500" @click="openChat">Open the chat</button>
 
     <h3 class="text-xl font-semibold mt-10 mb-3">Point your agent at this site</h3>
     <p class="text-sm text-gray-700 dark:text-gray-300">
@@ -95,7 +95,7 @@ import activity from '~/public/data/agent-activity.json'
 // Bundled at build time, so the page needs no runtime fetch. Refresh with `node scripts/agent-activity.mjs`.
 const data = activity
 
-const askWidget = useAsk()
+const openChat = () => window.JovylleInlineWidget?.open()
 
 const maxDaily = Math.max(1, ...(data.daily || []).map((d) => d.commits))
 const maxMonthly = Math.max(1, ...(data.monthly || []).map((m) => m.commits))

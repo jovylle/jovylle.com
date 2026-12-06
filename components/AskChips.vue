@@ -1,6 +1,7 @@
 <!--
-  Prompt chips scattered at random spots on the home page. Clicking one opens the floating Ask widget
-  and sends that question (useAsk().ask). Positions are chosen on the client after mount (random cell
+  Prompt chips scattered at random spots on the home page. Clicking one opens the site's floating widget
+  (public/widget/embed-inline.js) on its chat tab and sends the question via window.JovylleInlineWidget.ask.
+  That script loads after mount, so a click waits up to 4 seconds for it. Positions are chosen on the client after mount (random cell
   order, jitter and tilt), so server HTML and first client render match. On narrow screens the chips
   wrap in a normal row instead of scattering.
 -->
@@ -28,7 +29,10 @@ const prompts = [
   'How can I contact you?',
   'What is your work experience?',
 ]
-const { ask } = useAsk()
+async function ask(question) {
+  for (let i = 0; i < 20 && !window.JovylleInlineWidget; i++) await new Promise((r) => setTimeout(r, 200))
+  window.JovylleInlineWidget?.ask(question)
+}
 const ready = ref(false)
 const styles = ref(prompts.map(() => ({})))
 

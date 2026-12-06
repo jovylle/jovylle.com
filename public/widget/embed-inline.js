@@ -22,6 +22,13 @@
 //   data-ai-context                system context sent as `context` to the chat endpoint.
 //                                  Empty uses a generic prompt built from skills/projects.
 //   data-chatbot-endpoint          override chat URL [https://jovylle.com/api/chatbot]
+//   data-ask-endpoint              optional URL of the site-data answerer (own site only: "/api/ask").
+//                                  When set, every chat message goes there first. If it matches, the reply
+//                                  (text plus project cards with video demos and links) is shown and no
+//                                  model is called. If nothing matches, the message goes to the chatbot
+//                                  endpoint (OpenAI) as before. A 429 from it is shown and does not fall
+//                                  through. Leave unset on third-party embeds: the endpoint has no CORS.
+//                                  window.JovylleInlineWidget.ask(question) opens the chat and sends a question.
 //   data-full-page                 "false" disables the full-page toggle [enabled]
 //   data-start-full-page           "true" starts in full-page mode
 //   data-notifications-index       notifications JSON URL. If unset, it defaults to
@@ -51,6 +58,7 @@
   const showOnly = script?.getAttribute('data-show-only');
   const feedbackUrl = script?.getAttribute('data-feedback-url') || '';
   const aiContext = script?.getAttribute('data-ai-context') || '';
+  const askEndpoint = (script?.getAttribute('data-ask-endpoint') || '').trim();
   const widgetTitle = script?.getAttribute('data-title') || 'Widget';
   const showLeaderboard = script?.getAttribute('data-show-leaderboard') === 'true';
   const explicitNotificationIndex = (script?.getAttribute('data-notifications-index') || '').trim();
@@ -173,6 +181,22 @@
     .chat-message { margin-bottom:8px; padding:8px 12px; border-radius:8px; max-width:85%; word-wrap:break-word; border:3px dashed #e9ecef; line-height:1.5; }
     .chat-message.user { align-self:flex-end; background:#f0f4f8; color:#0f172a; border-color:#dee2e6; }
     .chat-message.assistant { align-self:flex-start; background:#ffffff; color:#495057; border-color:var(--widget-border, #e9ecef); }
+    .ask-card { margin: 0 0 8px 0; padding: 8px; border: 3px dashed #dee2e6; border-radius: 8px; background:#ffffff; color:#495057; max-width: 100%; }
+    .ask-card video, .ask-card img, .ask-card iframe { width:100%; border-radius:6px; display:block; background:#111827; }
+    .ask-card img { max-height:120px; object-fit:cover; }
+    .ask-card iframe { aspect-ratio: 16 / 9; border:0; }
+    .ask-card h5 { margin:8px 0 2px 0; font-size:14px; font-weight:600; }
+    .ask-card p { margin:2px 0; font-size:12px; line-height:1.4; }
+    .ask-card .ask-tech { opacity:.65; font-size:11px; }
+    .ask-card .ask-badge { display:inline-block; font-size:10px; color:#92400e; background:#fef3c7; border-radius:4px; padding:1px 6px; margin-top:4px; }
+    .ask-card .ask-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .ask-card .ask-links a { font-size:11px; padding:2px 8px; border:2px dashed #adb5bd; border-radius:6px; color:#495057; text-decoration:none; }
+    .ask-card .ask-play { width:100%; aspect-ratio:16 / 9; background:#111827; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; }
+    .ask-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .ask-chips button { font-size:11px; padding:4px 10px; border:1px solid #adb5bd; border-radius:999px; background:#fff; color:#495057; cursor:pointer; }
+    :host(.dark-theme) .ask-card { background:#1a1a1a; color:#cccccc; border-color:#404040; }
+    :host(.dark-theme) .ask-card .ask-links a { color:#cccccc; border-color:#555; }
+    :host(.dark-theme) .ask-chips button { background:#1a1a1a; color:#cccccc; border-color:#555; }
     .chat-message strong { font-weight:700; }
     .chat-message em { font-style:italic; }
     .chat-message code { background:#f1f3f5; padding:2px 4px; border-radius:3px; font-family:monospace; font-size:0.9em; }
@@ -289,6 +313,7 @@
             <div class="chat-messages" id="chatMessages" style="flex:1; overflow-y:auto; padding:0; background:transparent; border:none; margin-bottom:8px; border-radius:0; min-height:0;">
               <!-- Quick Links shown here initially -->
               <div id="chatWelcome" class="chat-welcome">
+                ${askEndpoint ? '<div class="ask-chips" id="askChips" aria-label="Suggested questions"></div>' : ''}
                 <div class="mystery-widget-section">
                   <h4 style="margin:0 0 8px 0; font-size:14px; font-weight:600; color:#495057;">
                     <span class="icon-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 1 7 0l2 2a5 5 0 0 1-7 7l-2-2"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l2-2"/></svg></span>
@@ -594,8 +619,70 @@
     return 'https://jovylle.com/api/chatbot';
   }
 
-  async function sendChatMessage() {
-    const message = chatInput.value.trim(); if (!message) return;
+  // ---- Site-data answers (data-ask-endpoint). Built with DOM calls, never innerHTML, so API text cannot inject markup. ----
+  const safeUrl = (u) => /^https?:\/\//i.test(String(u)) || String(u).startsWith('/');
+  function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+
+  function buildProjectCard(b) {
+    const card = el('div', '', 'ask-card');
+    const v = b.demo && b.demo.video;
+    if (v && v.type === 'mp4' && safeUrl(v.src)) {
+      const vid = document.createElement('video');
+      vid.src = v.src; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+      if (v.poster || b.thumbnail) vid.poster = v.poster || b.thumbnail;
+      card.appendChild(vid);
+    } else if (v && v.type === 'youtube' && /^[\w-]{6,20}$/.test(v.src)) {
+      const play = el('button', 'Play demo', 'ask-play'); play.type = 'button';
+      play.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + v.src + '?autoplay=1';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'Project demo';
+        play.replaceWith(f);
+      });
+      card.appendChild(play);
+    } else if (b.thumbnail && safeUrl(b.thumbnail)) {
+      const img = document.createElement('img'); img.src = b.thumbnail; img.alt = b.title || ''; img.loading = 'lazy';
+      img.addEventListener('error', () => img.remove());
+      card.appendChild(img);
+    }
+    if (b.demo && b.demo.placeholder) card.appendChild(el('span', 'Placeholder clip' + (b.demo.caption ? ': ' + b.demo.caption : ''), 'ask-badge'));
+    card.appendChild(el('h5', b.title));
+    if (b.description) card.appendChild(el('p', b.description));
+    if (b.tech && b.tech.length) card.appendChild(el('p', b.tech.join(' · '), 'ask-tech'));
+    const links = el('div', '', 'ask-links');
+    (b.links || []).forEach((l) => {
+      if (!l || !safeUrl(l.url)) return;
+      const a = el('a', (l.label || 'Open') + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      links.appendChild(a);
+    });
+    card.appendChild(links);
+    return card;
+  }
+
+  function addAskBlocks(blocks) {
+    blocks.forEach((b) => {
+      if (b.type === 'text') addChatMessage(b.text, 'assistant');
+      else if (b.type === 'project') { chatMessages.appendChild(buildProjectCard(b)); }
+    });
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Returns true when the site-data answerer handled the message (so no model call is made).
+  async function tryAskEndpoint(message) {
+    if (!askEndpoint) return false;
+    try {
+      const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: message }) });
+      if (r.status === 429) { addChatMessage('Too many questions. Try again in a few minutes.', 'assistant'); return true; }
+      if (!r.ok) return false;
+      const data = await r.json();
+      if (!data.matched) return false;
+      addAskBlocks(Array.isArray(data.blocks) && data.blocks.length ? data.blocks : [{ type: 'text', text: data.answer }]);
+      return true;
+    } catch { return false; }
+  }
+
+  async function sendChatMessage(preset) {
+    const message = (typeof preset === 'string' ? preset : chatInput.value).trim(); if (!message) return;
     
     // Hide welcome content on first message
     if (!state.hasStartedChat && chatWelcome) {
@@ -604,6 +691,9 @@
     }
     
     addChatMessage(message, 'user'); chatInput.value = ''; chatSendBtn.disabled = true; typingIndicator.style.display = 'block';
+    if (await tryAskEndpoint(message)) {
+      typingIndicator.style.display = 'none'; chatSendBtn.disabled = false; return;
+    }
     try {
       const apiUrl = getChatbotEndpoint();
       
@@ -674,8 +764,17 @@
     // Ensure newest message is visible within the scroll container only
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
-  chatSendBtn.addEventListener('click', sendChatMessage);
+  chatSendBtn.addEventListener('click', () => sendChatMessage());
   chatInput.addEventListener('keypress', (e)=>{ if (e.key === 'Enter') sendChatMessage(); });
+
+  const askChipsBox = shadow.getElementById('askChips');
+  if (askChipsBox) {
+    ['Show me a sample project', 'What do you build with AI agents?', 'Which technologies do you use?', 'How can I contact you?'].forEach((q) => {
+      const b = el('button', q); b.type = 'button';
+      b.addEventListener('click', () => sendChatMessage(q));
+      askChipsBox.appendChild(b);
+    });
+  }
 
   // Apply configuration flags
   (function applyConfig(){
@@ -1078,6 +1177,10 @@ function handleAutoOpenForNotifications() {
 
   // Expose minimal API
   window.JovylleInlineWidget = {
+    // Opens the chat tab and sends a question (used by the home page prompt chips).
+    // open() runs on the next tick: the page's outside-click handler would otherwise close the panel again
+    // when the click that triggered ask() bubbles up to document.
+    ask: (question) => { setTimeout(() => { open(); switchTab('chat'); }, 0); return sendChatMessage(String(question || '')); },
     open, close, toggle, 
     switchTab, // 'chat' or 'notifications'
     setTheme,

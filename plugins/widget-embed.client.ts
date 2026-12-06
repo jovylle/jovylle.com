@@ -79,6 +79,7 @@ export default defineNuxtPlugin(() => {
   script.setAttribute('data-title', 'AI Assistant');
   script.setAttribute('data-show-leaderboard', 'true'); // Enable leaderboard for home page
   script.setAttribute('data-hide-portfolio', 'true');
+  script.setAttribute('data-ask-endpoint', '/api/ask');
   script.setAttribute('data-auto-open-on-notifications', 'true');
   script.setAttribute('data-notification-tab-title', 'Alerts');
   script.setAttribute('data-feedback-url', 'https://tally.so/r/WO9dWk');
