@@ -93,7 +93,11 @@
     medium: { w: 320, h: 420 },
     large: { w: 360, h: 520 },
   };
-  const dims = sizes[size] || sizes.medium;
+  // With data-ask-endpoint the chat shows cards and video, which need room: a taller, wider panel
+  // that still fits the viewport. Without it the size attribute applies as before.
+  const dims = askEndpoint
+    ? { w: Math.max(280, Math.min(420, window.innerWidth - 40)), h: Math.max(380, Math.min(640, window.innerHeight - 140)) }
+    : (sizes[size] || sizes.medium);
 
   // Root host (isolated via shadow DOM)
   const host = document.createElement('div');
@@ -156,7 +160,7 @@
       border: 3px dashed var(--widget-border, #e9ecef);
       opacity: 0; transform: translateY(8px) scale(.98);
       transition: opacity .2s ease, transform .2s ease; overflow: hidden;
-      display: flex; flex-direction: column; max-height: calc(100% - 80px);
+      display: flex; flex-direction: column; max-height: calc(100% - 80px);${askEndpoint ? ' height: calc(100% - 80px);' : ''}
     }
       .chat-welcome{
       min-height: 200px;}
@@ -183,7 +187,8 @@
     .chat-message.assistant { align-self:flex-start; background:#ffffff; color:#495057; border-color:var(--widget-border, #e9ecef); }
     .ask-card { margin: 0 0 8px 0; padding: 8px; border: 3px dashed #dee2e6; border-radius: 8px; background:#ffffff; color:#495057; max-width: 100%; }
     .ask-card video, .ask-card img, .ask-card iframe { width:100%; border-radius:6px; display:block; background:#111827; }
-    .ask-card img { max-height:160px; object-fit:cover; }
+    .ask-card img { max-height:150px; object-fit:cover; }
+    .ask-card video, .ask-card iframe, .ask-card .ask-play { max-height:200px; }
     .ask-card img.ask-zoom { cursor: zoom-in; }
     .ask-viewer { margin-bottom: 4px; }
     .ask-strip { display:flex; gap:6px; margin-top:6px; overflow-x:auto; }
@@ -196,6 +201,7 @@
     .ask-card iframe { aspect-ratio: 16 / 9; border:0; }
     .ask-card h5 { margin:8px 0 2px 0; font-size:14px; font-weight:600; }
     .ask-card p { margin:2px 0; font-size:12px; line-height:1.4; }
+    .ask-card h5 + p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
     .ask-card .ask-tech { opacity:.65; font-size:11px; }
     .ask-card .ask-badge { display:inline-block; font-size:10px; color:#92400e; background:#fef3c7; border-radius:4px; padding:1px 6px; margin-top:4px; }
     .ask-card .ask-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }

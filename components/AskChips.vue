@@ -66,7 +66,7 @@ onMounted(() => {
 .scatter-chip:hover { background: #e5e7eb; }
 .dark .scatter-chip:hover { background: #374151; }
 @media (min-width: 768px) {
-  .scatter--ready { position: relative; display: block; height: 14rem; max-width: 56rem; margin: 0 auto; padding: 0; }
+  .scatter--ready { position: relative; display: block; height: 10rem; max-width: 56rem; margin: 0 auto; padding: 0; }
   .scatter--ready .scatter-chip {
     position: absolute; transform: translate(-50%, -50%) rotate(var(--tilt));
     animation: drift 6s ease-in-out var(--delay) infinite alternate; white-space: nowrap;
