@@ -4,19 +4,21 @@
 // overlap with the question, and return the best matches with their source links. If nothing scores,
 // say so and suggest questions. It never invents text: every sentence comes from a document.
 // Prototype limits: keyword matching only, English only, no follow-up memory.
-import { PAGES, SITE_BASE, getActivity, getCatalog, getHighlights, getPosts, getProfile, getTimeline, type CatalogProject } from './agentSite'
+import { PAGES, SITE_BASE, getActivity, getCatalog, getFaq, getHighlights, getPosts, getProfile, getTimeline, type CatalogProject, type MediaItem } from './agentSite'
 
 export const MAX_QUESTION_CHARS = 300
 
 type Doc = { type: string; title: string; text: string; url?: string }
 export type Block =
   | { type: 'text'; text: string }
-  | { type: 'project'; slug: string; title: string; description: string; tech: string[]; thumbnail?: string; links: { label: string; url: string }[]; demo?: CatalogProject['demo'] }
+  | { type: 'project'; slug: string; title: string; description: string; tech: string[]; links: { label: string; url: string }[]; media: MediaItem[] }
+  | { type: 'media'; items: MediaItem[] }
+  | { type: 'links'; links: { label: string; url: string }[] }
 export type Answer = { answer: string; matched: boolean; sources: { type: string; title: string; url?: string }[]; blocks: Block[] }
 const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b/i
 
 const projectBlock = (p: CatalogProject): Block => ({
-  type: 'project', slug: p.slug, title: p.title, description: p.description, tech: p.tech, thumbnail: p.thumbnail, links: p.links, demo: p.demo,
+  type: 'project', slug: p.slug, title: p.title, description: p.description, tech: p.tech, links: p.links, media: p.media,
 })
 function scoreProject(p: CatalogProject, qTokens: string[]): number {
   const title = new Set(tokens(p.title)), tech = new Set(tokens(p.tech.join(' '))), body = new Set(tokens(p.description))
@@ -95,25 +97,59 @@ const SUGGESTIONS = [
   'What is your work experience?',
 ]
 
+function faqResponse(faq: ReturnType<typeof getFaq>[number], catalog: CatalogProject[]): Answer {
+  const cards = (faq.projects || []).map((slug) => catalog.find((c) => c.slug === slug)).filter(Boolean).map((p) => projectBlock(p as CatalogProject))
+  const blocks: Block[] = [{ type: 'text', text: faq.answer }]
+  if (faq.media?.length) blocks.push({ type: 'media', items: faq.media })
+  if (faq.links?.length) blocks.push({ type: 'links', links: faq.links })
+  blocks.push(...cards)
+  return { answer: faq.answer, matched: true, sources: (faq.links || []).map((l) => ({ type: 'faq', title: l.label, url: l.url })), blocks }
+}
+
+// An FAQ entry matches when the visitor's question equals one of its example questions after normalising,
+// or when at least 60% of the question's words (and at least 2) appear in the entry's questions and keywords.
+function bestFaq(qTokens: string[], rawQuestion: string) {
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim()
+  const nq = norm(rawQuestion)
+  let best: { entry: ReturnType<typeof getFaq>[number]; ratio: number; hits: number } | null = null
+  for (const entry of getFaq()) {
+    if (entry.questions.some((x) => norm(x) === nq)) return entry
+    const vocab = new Set(tokens([...entry.questions, ...(entry.keywords || [])].join(' ')))
+    const hits = qTokens.filter((t) => vocab.has(t)).length
+    const ratio = qTokens.length ? hits / qTokens.length : 0
+    if (hits >= 2 && ratio >= 0.6 && (!best || ratio > best.ratio || (ratio === best.ratio && hits > best.hits))) best = { entry, ratio, hits }
+  }
+  return best?.entry || null
+}
+
 export async function answerQuestion(question: string): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
   const qTokens = [...new Set(tokens(q))]
   if (!qTokens.length) {
+    // Questions made only of filler words ("who are you?") can still equal a curated FAQ question.
+    const exact = bestFaq([], q)
+    if (exact) return faqResponse(exact, await getCatalog())
     return { answer: `Ask me about my work, skills, projects or how to reach me. For example: ${SUGGESTIONS.slice(0, 3).join(' / ')}`, matched: false, sources: [], blocks: [] }
   }
 
   const catalog = await getCatalog()
+
+  // Tier 1: curated FAQ. A strong match returns the written answer, so no search and no model call.
+  const faq = bestFaq(qTokens, q)
+  if (faq) return faqResponse(faq, catalog)
+
   const ranked = catalog.map((p) => ({ p, score: scoreProject(p, qTokens) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
 
   if (DEMO_INTENT.test(q)) {
     // Demo tool: matching projects first, then projects that have a video, then the top projects.
     const picked: CatalogProject[] = []
-    for (const p of [...ranked.map((x) => x.p), ...catalog.filter((c) => c.demo?.video), ...catalog]) {
+    for (const p of [...ranked.map((x) => x.p), ...catalog.filter((c) => c.media.some((m) => m.kind !== 'image')), ...catalog]) {
       if (picked.length < 3 && !picked.some((x) => x.slug === p.slug)) picked.push(p)
     }
     // Put the ones with a playable video first, keeping match order inside each group.
-    picked.sort((a, b) => Number(!!b.demo?.video) - Number(!!a.demo?.video))
-    const withVideo = picked.filter((p) => p.demo?.video).length
+    const hasVideo = (p: CatalogProject) => p.media.some((m) => m.kind !== 'image')
+    picked.sort((a, b) => Number(hasVideo(b)) - Number(hasVideo(a)))
+    const withVideo = picked.filter(hasVideo).length
     const intro = withVideo
       ? 'Here are some of my projects. Press play on a card to watch a demo, or open the link to try it.'
       : 'Here are some of my projects. I have no video for these yet, so each card links to the live app or repo.'
@@ -141,6 +177,8 @@ export async function answerQuestion(question: string): Promise<Answer> {
     .sort((x, y) => y.score - x.score)
 
   if (!scored.length) {
+    // Shows up in Cloudflare function logs. Use it to decide which questions to add to public/data/faq.json.
+    console.log('ask:unmatched', q)
     return { answer: `I don't have an answer for that in my site data. Try: ${SUGGESTIONS.join(' / ')}`, matched: false, sources: [], blocks: [] }
   }
 

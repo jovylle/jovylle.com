@@ -183,7 +183,16 @@
     .chat-message.assistant { align-self:flex-start; background:#ffffff; color:#495057; border-color:var(--widget-border, #e9ecef); }
     .ask-card { margin: 0 0 8px 0; padding: 8px; border: 3px dashed #dee2e6; border-radius: 8px; background:#ffffff; color:#495057; max-width: 100%; }
     .ask-card video, .ask-card img, .ask-card iframe { width:100%; border-radius:6px; display:block; background:#111827; }
-    .ask-card img { max-height:120px; object-fit:cover; }
+    .ask-card img { max-height:160px; object-fit:cover; }
+    .ask-card img.ask-zoom { cursor: zoom-in; }
+    .ask-viewer { margin-bottom: 4px; }
+    .ask-strip { display:flex; gap:6px; margin-top:6px; overflow-x:auto; }
+    .ask-thumb { flex:none; width:44px; height:32px; border:2px solid #dee2e6; border-radius:5px; background:#111827 center/cover no-repeat; color:#fff; font-size:12px; cursor:pointer; padding:0; }
+    .ask-thumb.on { border-color:#667eea; }
+    .ask-caption { font-size:11px; opacity:.7; margin-top:4px; }
+    .ask-lightbox { position:absolute; inset:0; z-index:50; display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(0,0,0,.88); padding:16px; cursor:zoom-out; }
+    .ask-lightbox img { max-width:100%; max-height:80%; object-fit:contain; background:none; }
+    .ask-lightbox p, .ask-lightbox-hint { color:#e5e7eb; font-size:12px; margin:0; }
     .ask-card iframe { aspect-ratio: 16 / 9; border:0; }
     .ask-card h5 { margin:8px 0 2px 0; font-size:14px; font-weight:600; }
     .ask-card p { margin:2px 0; font-size:12px; line-height:1.4; }
@@ -623,39 +632,94 @@
   const safeUrl = (u) => /^https?:\/\//i.test(String(u)) || String(u).startsWith('/');
   function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
 
-  function buildProjectCard(b) {
-    const card = el('div', '', 'ask-card');
-    const v = b.demo && b.demo.video;
-    if (v && v.type === 'mp4' && safeUrl(v.src)) {
+  // Media viewer: one main slot plus a thumbnail strip when there is more than one item.
+  // Images open in a lightbox on click; videos use native controls; YouTube loads only after Play.
+  let lightbox = null;
+  function openLightbox(src, caption) {
+    if (!lightbox) {
+      lightbox = el('div', '', 'ask-lightbox');
+      lightbox.addEventListener('click', () => { lightbox.style.display = 'none'; });
+      panel.appendChild(lightbox);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox) lightbox.style.display = 'none'; });
+    }
+    lightbox.textContent = '';
+    const img = document.createElement('img'); img.src = src; img.alt = caption || '';
+    lightbox.appendChild(img);
+    if (caption) lightbox.appendChild(el('p', caption));
+    lightbox.appendChild(el('span', 'Click or press Esc to close', 'ask-lightbox-hint'));
+    lightbox.style.display = 'flex';
+  }
+
+  function mediaMain(item) {
+    const wrap = el('div', '', 'ask-main');
+    if (item.kind === 'video' && safeUrl(item.src)) {
       const vid = document.createElement('video');
-      vid.src = v.src; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
-      if (v.poster || b.thumbnail) vid.poster = v.poster || b.thumbnail;
-      card.appendChild(vid);
-    } else if (v && v.type === 'youtube' && /^[\w-]{6,20}$/.test(v.src)) {
-      const play = el('button', 'Play demo', 'ask-play'); play.type = 'button';
+      vid.src = item.src; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+      if (item.poster && safeUrl(item.poster)) vid.poster = item.poster;
+      wrap.appendChild(vid);
+    } else if (item.kind === 'youtube' && /^[\w-]{6,20}$/.test(item.src)) {
+      const play = el('button', '▶ Play demo', 'ask-play'); play.type = 'button';
       play.addEventListener('click', () => {
         const f = document.createElement('iframe');
-        f.src = 'https://www.youtube-nocookie.com/embed/' + v.src + '?autoplay=1';
+        f.src = 'https://www.youtube-nocookie.com/embed/' + item.src + '?autoplay=1';
         f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'Project demo';
         play.replaceWith(f);
       });
-      card.appendChild(play);
-    } else if (b.thumbnail && safeUrl(b.thumbnail)) {
-      const img = document.createElement('img'); img.src = b.thumbnail; img.alt = b.title || ''; img.loading = 'lazy';
-      img.addEventListener('error', () => img.remove());
-      card.appendChild(img);
+      wrap.appendChild(play);
+    } else if (item.kind === 'image' && safeUrl(item.src)) {
+      const img = document.createElement('img'); img.src = item.src; img.alt = item.caption || ''; img.loading = 'lazy';
+      img.className = 'ask-zoom'; img.title = 'Click to enlarge';
+      img.addEventListener('click', () => openLightbox(item.src, item.caption));
+      img.addEventListener('error', () => { wrap.style.display = 'none'; });
+      wrap.appendChild(img);
     }
-    if (b.demo && b.demo.placeholder) card.appendChild(el('span', 'Placeholder clip' + (b.demo.caption ? ': ' + b.demo.caption : ''), 'ask-badge'));
+    if (item.placeholder) wrap.appendChild(el('span', 'Placeholder' + (item.caption ? ': ' + item.caption : ''), 'ask-badge'));
+    else if (item.caption) wrap.appendChild(el('p', item.caption, 'ask-caption'));
+    return wrap;
+  }
+
+  function buildMediaViewer(items) {
+    const list = (items || []).filter((m) => m && (m.kind === 'youtube' || safeUrl(m.src)));
+    if (!list.length) return null;
+    const viewer = el('div', '', 'ask-viewer');
+    let main = mediaMain(list[0]);
+    viewer.appendChild(main);
+    if (list.length > 1) {
+      const strip = el('div', '', 'ask-strip');
+      list.forEach((m, i) => {
+        const t = el('button', m.kind === 'image' ? '' : (m.kind === 'youtube' ? '▶' : '▶'), 'ask-thumb'); t.type = 'button';
+        t.setAttribute('aria-label', (m.kind === 'image' ? 'Image ' : 'Video ') + (i + 1));
+        if (m.kind === 'image' && safeUrl(m.src)) t.style.backgroundImage = 'url("' + m.src.replace(/"/g, '%22') + '")';
+        if (i === 0) t.classList.add('on');
+        t.addEventListener('click', () => {
+          strip.querySelectorAll('.ask-thumb').forEach((n) => n.classList.remove('on')); t.classList.add('on');
+          const next = mediaMain(m); main.replaceWith(next); main = next;
+        });
+        strip.appendChild(t);
+      });
+      viewer.appendChild(strip);
+    }
+    return viewer;
+  }
+
+  function buildLinks(links) {
+    const row = el('div', '', 'ask-links');
+    (links || []).forEach((l) => {
+      if (!l || !safeUrl(l.url)) return;
+      const a = el('a', (l.label || 'Open') + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      row.appendChild(a);
+    });
+    return row;
+  }
+
+  function buildProjectCard(b) {
+    const card = el('div', '', 'ask-card');
+    const viewer = buildMediaViewer(b.media);
+    if (viewer) card.appendChild(viewer);
     card.appendChild(el('h5', b.title));
     if (b.description) card.appendChild(el('p', b.description));
     if (b.tech && b.tech.length) card.appendChild(el('p', b.tech.join(' · '), 'ask-tech'));
-    const links = el('div', '', 'ask-links');
-    (b.links || []).forEach((l) => {
-      if (!l || !safeUrl(l.url)) return;
-      const a = el('a', (l.label || 'Open') + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
-      links.appendChild(a);
-    });
-    card.appendChild(links);
+    card.appendChild(buildLinks(b.links));
     return card;
   }
 
@@ -663,6 +727,8 @@
     blocks.forEach((b) => {
       if (b.type === 'text') addChatMessage(b.text, 'assistant');
       else if (b.type === 'project') { chatMessages.appendChild(buildProjectCard(b)); }
+      else if (b.type === 'media') { const card = el('div', '', 'ask-card'); const v = buildMediaViewer(b.items); if (v) { card.appendChild(v); chatMessages.appendChild(card); } }
+      else if (b.type === 'links') { chatMessages.appendChild(buildLinks(b.links)); }
     });
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }

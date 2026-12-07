@@ -4,6 +4,7 @@
 // To change what agents see, edit the JSON files, not this module.
 import resume from '../../public/data/resume.json'
 import highlights from '../../public/data/highlights.json'
+import faqData from '../../public/data/faq.json'
 import demos from '../../public/data/project-demos.json'
 import projectsSnapshot from '../../public/data/personal-projects.snapshot.json'
 import activity from '../../public/data/agent-activity.json'
@@ -127,7 +128,7 @@ export function toMarkdownActivity(): string {
   return lines.join('\n')
 }
 
-export type Demo = { placeholder?: boolean; caption?: string; video?: { type: 'mp4' | 'youtube'; src: string; poster?: string } }
+export type MediaItem = { kind: 'image' | 'video' | 'youtube'; src: string; poster?: string; caption?: string; placeholder?: boolean }
 export type CatalogProject = {
   slug: string
   title: string
@@ -135,8 +136,10 @@ export type CatalogProject = {
   tech: string[]
   thumbnail?: string
   links: { label: string; url: string }[]
-  demo?: Demo
+  media: MediaItem[]
 }
+export type FaqEntry = { id: string; questions: string[]; keywords?: string[]; answer: string; links?: { label: string; url: string }[]; projects?: string[]; media?: MediaItem[] }
+export const getFaq = (): FaqEntry[] => ((faqData as Json).faq || []) as FaqEntry[]
 
 // Public personal projects (content CDN, snapshot as fallback) joined with video demos from
 // public/data/project-demos.json. Private and unpublished projects are dropped.
@@ -154,15 +157,25 @@ export async function getCatalog(): Promise<CatalogProject[]> {
   const value: CatalogProject[] = raw
     .filter((p) => p && p.slug && p.title && p.private !== true && (!p.status || p.status === 'published'))
     .sort((a, b) => (b.priority_score || 0) - (a.priority_score || 0))
-    .map((p) => ({
+    .map((p) => {
+      const thumb = p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${CDN_BASE}${p.thumbnail}` : String(p.thumbnail)) : undefined
+      return {
       slug: p.slug,
       title: p.title,
       description: String(p.description || '').slice(0, 400),
       tech: Array.isArray(p.tech) ? p.tech.slice(0, 8) : [],
-      thumbnail: p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${CDN_BASE}${p.thumbnail}` : p.thumbnail) : undefined,
       links: Array.isArray(p.links) ? p.links.filter((l: any) => l?.url).slice(0, 4) : p.repo ? [{ label: 'Open', url: p.repo }] : [],
-      demo: table[p.slug],
-    }))
+      media: buildMedia(table[p.slug]?.media, thumb),
+      }
+    })
   cache.catalog = { at: Date.now(), value }
   return value
+}
+
+// Curated media first, then the project thumbnail as the last image. Only http(s) or site-relative sources pass.
+function buildMedia(curated: any, thumb?: string): MediaItem[] {
+  const ok = (m: any) => m && ['image', 'video', 'youtube'].includes(m.kind) && typeof m.src === 'string' && (m.kind === 'youtube' ? /^[\w-]{6,20}$/.test(m.src) : /^https?:\/\/|^\//.test(m.src))
+  const items: MediaItem[] = (Array.isArray(curated) ? curated : []).filter(ok).slice(0, 8)
+  if (thumb && !items.some((m) => m.src === thumb)) items.push({ kind: 'image', src: thumb })
+  return items
 }

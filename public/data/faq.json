@@ -1,0 +1,129 @@
+{
+  "_readme": "Curated answers returned before any keyword search or model call. questions: example phrasings. keywords: extra words that should match. answer: plain text. links: [{label,url}]. projects: slugs from the project catalog to show as cards. Add an entry whenever a real visitor question is not answered well.",
+  "faq": [
+    {
+      "id": "what-do-you-do",
+      "questions": [
+        "What do you do?",
+        "Who are you?",
+        "Tell me about yourself",
+        "What is your job?"
+      ],
+      "keywords": [
+        "introduce",
+        "yourself",
+        "profession",
+        "role"
+      ],
+      "answer": "I'm Jovylle Bermudez, an AI engineer in the Philippines. I build and run LLM agent systems in production: agent orchestration, MCP servers, retrieval-augmented generation and autonomous delivery pipelines, on top of nine years of full-stack work.",
+      "links": [
+        {
+          "label": "Resume",
+          "url": "https://jovylle.com/resume"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jovylle"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "questions": [
+        "How can I contact you?",
+        "How do I reach you?",
+        "Can I hire you?",
+        "What is your email?"
+      ],
+      "keywords": [
+        "hire",
+        "contact",
+        "reach",
+        "email",
+        "message",
+        "linkedin"
+      ],
+      "answer": "The fastest way is the contact page. You can also reach me on LinkedIn or GitHub.",
+      "links": [
+        {
+          "label": "Contact page",
+          "url": "https://jovylle.com/contact"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://linkedin.com/in/jovylle"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jovylle"
+        }
+      ]
+    },
+    {
+      "id": "how-this-chat-works",
+      "questions": [
+        "How does this chat work?",
+        "Is this chat AI?",
+        "Are you a real AI?",
+        "Do you use ChatGPT?"
+      ],
+      "keywords": [
+        "chatbot",
+        "model",
+        "llm",
+        "openai",
+        "bot",
+        "real"
+      ],
+      "answer": "This chat answers from the data on my site first: my profile, projects, posts and agent activity. It only calls an AI model when nothing on the site matches your question, so most answers cost nothing and come straight from my own content."
+    },
+    {
+      "id": "mcp-server",
+      "questions": [
+        "Do you have an MCP server?",
+        "Can my agent query your site?",
+        "Is there an API for agents?"
+      ],
+      "keywords": [
+        "mcp",
+        "agent",
+        "agents",
+        "llms",
+        "api"
+      ],
+      "answer": "Yes. This site has a read-only MCP server at https://jovylle.com/mcp with tools for my profile, projects, posts and agent activity, plus llms.txt for plain-text access. Add it to Claude Code with: claude mcp add --transport http jovylle https://jovylle.com/mcp",
+      "links": [
+        {
+          "label": "Agents page",
+          "url": "https://jovylle.com/agents"
+        },
+        {
+          "label": "llms.txt",
+          "url": "https://jovylle.com/llms.txt"
+        }
+      ]
+    },
+    {
+      "id": "agent-activity",
+      "questions": [
+        "How much do you build with agents?",
+        "How many commits do you make?",
+        "What have you built recently?"
+      ],
+      "keywords": [
+        "commits",
+        "recent",
+        "activity",
+        "shipping",
+        "lately"
+      ],
+      "answer": "I ship with coding agents every day. The Agents page shows my real commit history across all my repositories, with recent commits from the public ones.",
+      "links": [
+        {
+          "label": "Agents page",
+          "url": "https://jovylle.com/agents"
+        }
+      ]
+    }
+  ]
+}
