@@ -31,7 +31,7 @@ Create a **subtle, lowkey widget** that prioritizes **viewer interest over self-
 
 ### Core Technologies
 - **HTML/CSS/JavaScript**: Standalone, no dependencies
-- **OpenAI GPT-5.6 Luna**: AI chat backend (via Cloudflare Pages Function at `/api/chatbot`; $0.20/$1.20 per 1M tokens, 87% cheaper than GPT-5.4 mini)
+- **OpenAI GPT-6 Luna**: AI chat backend (via Cloudflare Pages Function at `/api/chatbot`; $0.10/$0.50 per 1M tokens). The widget asks `/api/ask` (site data, no model) first when `data-ask-endpoint` is set, and calls this model only when nothing matches
 - **Reaction Test API**: Live leaderboard from `fast.jovylle.com`
 
 ### File Structure
@@ -57,7 +57,7 @@ The leaderboard is not proxied by this repo. `embed-inline.js` calls `fast.jovyl
 
 ### Current Features
 1. **Reaction Test Leaderboard**: Top 3 players with real-time data
-2. **AI Chat**: Portfolio-focused assistant using GPT-5.6 Luna
+2. **AI Chat**: Portfolio-focused assistant using GPT-6 Luna
 3. **Quick Links**: Portfolio access for employers
 4. **Responsive Design**: Works on all devices
 5. **Tab Navigation**: Links and AI Chat tabs
@@ -247,7 +247,7 @@ window.JovylleInlineWidget.clearAllNotifications();
 ## Technology Updates
 
 ### AI Chat Model
-- **Current**: GPT-5.6 Luna (OpenAI) — `gpt-5.6-luna` at $0.20/$1.20 per 1M tokens
+- **Current**: GPT-6 Luna (OpenAI) — `gpt-6-luna` at $0.10/$0.50 per 1M tokens (was `gpt-5.6-luna`, $0.20/$1.20)
 - **Previous**: GPT-4o-mini -> GPT-5-nano
 - **Benefits**: Better responses, lower cost, improved context understanding
 - **Cost**: ~87% cheaper than GPT-5.4 mini; Luna is now cheaper than GPT-4.1 mini

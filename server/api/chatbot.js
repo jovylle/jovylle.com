@@ -309,11 +309,13 @@ Keep responses concise (under 150 words), friendly, and helpful. If asked about 
         'Authorization': `Bearer ${OPENAI_API_KEY}`
       },
       body: JSON.stringify({
-        // GPT-5.6 Luna is the cheapest of the 5.6 tier at $0.20/$1.20 per 1M tokens.
-        // Allow override via OPENAI_MODEL env (Cloudflare or host).
+        // GPT-6 Luna: $0.10 input / $0.50 output per 1M tokens (checked against OpenAI's model page,
+        // 2026-12-05). It replaced gpt-5.6-luna ($0.20/$1.20), which one source lists as retired.
+        // Allow override via OPENAI_MODEL env (Cloudflare or host). If that variable is set to the
+        // old model name, it wins over this default, so update or remove it.
         model: process.env.OPENAI_MODEL
           || event.context?._platform?.cloudflare?.env?.OPENAI_MODEL
-          || 'gpt-5.6-luna',
+          || 'gpt-6-luna',
         messages: [
           { role: 'system', content: defaultSystemContent },
           ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),

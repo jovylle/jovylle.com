@@ -1,5 +1,9 @@
 # Jovylle Widget - Changelog
 
+## 2026-12-05
+- **Chat model**: default in `server/api/chatbot.js` changed from `gpt-5.6-luna` to `gpt-6-luna` ($0.10/$0.50 per 1M tokens). An `OPENAI_MODEL` value in Cloudflare still overrides it.
+- **Site-data answers first**: new `/api/ask`, MCP server at `/mcp`, `/llms.txt`, `/agents`. The widget uses `/api/ask` before OpenAI when `data-ask-endpoint` is set.
+
 **Official Name:** Jovylle Widget  
 **Current Version:** 2.1
 

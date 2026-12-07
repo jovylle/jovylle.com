@@ -177,7 +177,7 @@ The widget integrates with the **Reaction Test Game** hosted at `fast.jovylle.co
 
 ### 🤖 AI Chat Backend
 
-The AI chat uses OpenAI GPT-5.6 Luna (`gpt-5.6-luna` at $0.20/$1.20 per 1M tokens) and provides information about:
+The AI chat uses OpenAI GPT-6 Luna (`gpt-6-luna` at $0.10/$0.50 per 1M tokens) and provides information about:
 - Developer skills and technologies
 - Project portfolio
 - General development questions
