@@ -31,7 +31,7 @@ Create a **subtle, lowkey widget** that prioritizes **viewer interest over self-
 
 ### Core Technologies
 - **HTML/CSS/JavaScript**: Standalone, no dependencies
-- **OpenAI GPT-6 Luna**: AI chat backend (via Cloudflare Pages Function at `/api/chatbot`; $0.10/$0.50 per 1M tokens). The widget asks `/api/ask` (site data, no model) first when `data-ask-endpoint` is set, and calls this model only when nothing matches
+- **OpenAI GPT-6 Luna**: AI chat backend (via Cloudflare Pages Function at `/api/chatbot`; $0.10/$0.50 per 1M tokens). The widget asks `/api/ask` (site data, no model) first when `data-ask-endpoint` is set, and calls this model only when nothing matches. The model can call read-only site tools (profile, projects, posts, search, activity; `server/utils/siteTools.ts`, shared with `/mcp`) in a loop of at most 3 tool rounds, so at most 4 model calls per question
 - **Reaction Test API**: Live leaderboard from `fast.jovylle.com`
 
 ### File Structure

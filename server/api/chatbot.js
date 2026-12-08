@@ -10,10 +10,14 @@
 //   Third-party sites that embed the widget are blocked unless their origin is added to that env var.
 // - The request body's `context` field is NOT in the system prompt. It is sent as a delimited
 //   user message, capped at 4000 characters (see the handler). It is still caller-supplied text.
+// - The model can call read-only site tools (server/utils/siteTools.ts) in a short loop
+//   (server/utils/toolLoop.ts): at most 3 tool rounds, so at most 4 OpenAI calls per request.
+//   CORS, the `context` handling, the rate limit and the key fallback are unchanged.
 // - The OpenAI key is read from process.env first, then from the Cloudflare
 //   binding at event.context._platform.cloudflare.env (the Pages deployment path).
 //   The same fallback applies to OPENAI_MODEL.
 import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody } from 'h3';
+import { runToolLoop } from '../utils/toolLoop';
 
 // Request limits. The widget's real requests are far below these (message plus a persona of about 3 KB).
 // Body size: the Content-Length pre-check only stops well-behaved clients (chunked or dishonest
@@ -279,7 +283,8 @@ Personality & Communication:
 - Genuinely excited about web development and technology
 - Happy to discuss technical details or answer general questions
 
-Keep responses concise (under 150 words), friendly, and helpful. If asked about specific projects, provide details about technologies used and challenges solved. For work inquiries, direct visitors to the contact page.`;
+Keep responses concise (under 150 words), friendly, and helpful. If asked about specific projects, provide details about technologies used and challenges solved. For work inquiries, direct visitors to the contact page.
+You have read-only tools for facts about Jovylle (profile, projects, posts, search, recent commit activity). Call one when the answer needs a specific fact you do not already have, and do not guess. Answer only from tool results and the context above.`;
 
     // `context` is the host page's persona text (the widget's data-ai-context). It is caller-supplied,
     // so it is NOT placed in the system prompt. Caller text in the system role could replace the
@@ -302,42 +307,52 @@ Keep responses concise (under 150 words), friendly, and helpful. If asked about 
 
     console.log('🤖 Local API received context:', contextText ? 'Custom (' + contextText.substring(0, 50) + '...)' : 'Using default');
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${OPENAI_API_KEY}`
-      },
-      body: JSON.stringify({
-        // GPT-6 Luna: $0.10 input / $0.50 output per 1M tokens (checked against OpenAI's model page,
-        // 2026-12-05). It replaced gpt-5.6-luna ($0.20/$1.20), which one source lists as retired.
-        // Allow override via OPENAI_MODEL env (Cloudflare or host). If that variable is set to the
-        // old model name, it wins over this default, so update or remove it.
-        model: process.env.OPENAI_MODEL
-          || event.context?._platform?.cloudflare?.env?.OPENAI_MODEL
-          || 'gpt-6-luna',
-        messages: [
-          { role: 'system', content: defaultSystemContent },
-          ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),
-          { role: 'user', content: message }
-        ],
-        // The model only accepts none/low/medium/high/xhigh; 'none' keeps hidden reasoning from using up the 400-token output budget.
-        reasoning_effort: 'none',
-        max_completion_tokens: 400
-      })
+    // One model call. Tools are sent only while the loop still allows tool use (see server/utils/toolLoop.ts).
+    const callModel = async (messages, tools) => {
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${OPENAI_API_KEY}`
+        },
+        body: JSON.stringify({
+          // GPT-6 Luna: $0.10 input / $0.50 output per 1M tokens (checked against OpenAI's model page,
+          // 2026-12-05). It replaced gpt-5.6-luna ($0.20/$1.20), which one source lists as retired.
+          // Allow override via OPENAI_MODEL env (Cloudflare or host). If that variable is set to the
+          // old model name, it wins over this default, so update or remove it.
+          model: process.env.OPENAI_MODEL
+            || event.context?._platform?.cloudflare?.env?.OPENAI_MODEL
+            || 'gpt-6-luna',
+          messages,
+          ...(tools ? { tools } : {}),
+          // The model only accepts none/low/medium/high/xhigh; 'none' keeps hidden reasoning from using up the 400-token output budget.
+          reasoning_effort: 'none',
+          max_completion_tokens: 400
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        console.error('OpenAI API error:', response.status, errorData);
+        throw createError({
+          statusCode: response.status,
+          message: `OpenAI API error: ${errorData.error?.message || 'Unknown error'}`
+        });
+      }
+      return response.json();
+    };
+
+    // The model may call read-only site tools (profile, projects, posts, search, activity) before it
+    // answers. Up to MAX_TOOL_ROUNDS tool rounds, so at most 4 model calls per request.
+    const data = await runToolLoop({
+      messages: [
+        { role: 'system', content: defaultSystemContent },
+        ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),
+        { role: 'user', content: message }
+      ],
+      callModel
     });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      console.error('OpenAI API error:', response.status, errorData);
-      throw createError({
-        statusCode: response.status,
-        message: `OpenAI API error: ${errorData.error?.message || 'Unknown error'}`
-      });
-    }
-
-    const data = await response.json();
-    
     if (!data.choices || !data.choices[0] || !data.choices[0].message) {
       throw createError({
         statusCode: 500,
