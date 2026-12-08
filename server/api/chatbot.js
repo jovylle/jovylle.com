@@ -18,6 +18,9 @@
 //   The same fallback applies to OPENAI_MODEL.
 // - If OpenAI fails, up to three OpenAI-compatible fallback providers are tried in order
 //   (MODEL_FALLBACK_n_URL / _KEY / _MODEL, see getProviders). With none configured, behavior is as before.
+// - OpenCode Go can be a provider too (OPENCODE_GO_API_KEY, OPENCODE_GO_MODEL). MODEL_ORDER sets the order,
+//   for example `opencode,openai` to try Go first and OpenAI as the backup. The optional body field `sessionId` is
+//   forwarded to Go as x-opencode-session.
 import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody } from 'h3';
 import { runToolLoop } from '../utils/toolLoop';
 
@@ -108,7 +111,7 @@ function getAllowedOrigins(event) {
   return origins.length ? origins : DEFAULT_ALLOWED_ORIGINS;
 }
 
-// Model providers, tried in order. The first is OpenAI (OPENAI_API_KEY, OPENAI_MODEL). If it fails (network error, or any
+// Model providers, tried in order (default: OpenAI first; MODEL_ORDER changes it). OpenAI uses OPENAI_API_KEY, OPENAI_MODEL. If one fails (network error, or any
 // non-2xx such as 401, 402, 429, 5xx), the next one is tried. Fallbacks are any OpenAI-compatible chat-completions API
 // (OpenRouter, Groq, DeepSeek, Together, Gemini's OpenAI endpoint...), configured with three env vars each, n = 1..3:
 //   MODEL_FALLBACK_n_URL    base URL, e.g. https://openrouter.ai/api/v1  (https only; /chat/completions is appended)
@@ -118,26 +121,52 @@ function getAllowedOrigins(event) {
 const PROVIDER_COOLDOWN_MS = 60 * 1000;
 const providerDownUntil = new Map();
 
-function getProviders(event, openAiKey) {
-  const list = [];
+function getProviders(event, openAiKey, sessionId) {
+  const byName = {};
   if (openAiKey) {
-    list.push({
+    byName.openai = {
       name: 'openai',
       url: 'https://api.openai.com/v1/chat/completions',
       key: openAiKey,
       model: getEnv(event, 'OPENAI_MODEL') || 'gpt-6-luna',
-      openai: true
-    });
+      openai: true,
+      headers: {}
+    };
+  }
+  // OpenCode Go (OPENCODE_GO_API_KEY, OPENCODE_GO_MODEL, optional OPENCODE_GO_BASE_URL). Go is sold for coding agents, so the
+  // request identifies itself with its own user agent and sends a session id, as the Go docs ask of non-OpenCode clients.
+  const goKey = getEnv(event, 'OPENCODE_GO_API_KEY').trim();
+  const goModel = getEnv(event, 'OPENCODE_GO_MODEL').trim();
+  if (goKey && goModel) {
+    const goBase = (getEnv(event, 'OPENCODE_GO_BASE_URL').trim() || 'https://opencode.ai/inference/go/openai/v1').replace(/\/+$/, '');
+    if (/^https:\/\//i.test(goBase)) {
+      byName.opencode = {
+        name: 'opencode',
+        url: `${goBase}/chat/completions`,
+        key: goKey,
+        model: goModel,
+        openai: false,
+        headers: { 'x-opencode-session': sessionId, 'User-Agent': 'jovylle-site-chat/1.0' }
+      };
+    }
   }
   for (let n = 1; n <= 3; n++) {
     const base = getEnv(event, `MODEL_FALLBACK_${n}_URL`).trim().replace(/\/+$/, '');
     const key = getEnv(event, `MODEL_FALLBACK_${n}_KEY`).trim();
     const model = getEnv(event, `MODEL_FALLBACK_${n}_MODEL`).trim();
     if (/^https:\/\//i.test(base) && key && model) {
-      list.push({ name: `fallback-${n}`, url: `${base}/chat/completions`, key, model, openai: false });
+      byName[`fallback-${n}`] = { name: `fallback-${n}`, url: `${base}/chat/completions`, key, model, openai: false, headers: {} };
     }
   }
-  return list;
+  // Order: MODEL_ORDER (comma-separated names: opencode, openai, fallback-1..3). Default: openai, opencode, fallbacks.
+  // Names that are listed but not configured are skipped. Configured names missing from the list go last.
+  const wanted = (getEnv(event, 'MODEL_ORDER') || 'openai,opencode,fallback-1,fallback-2,fallback-3')
+    .split(',').map(x => x.trim()).filter(Boolean);
+  const ordered = [];
+  for (const name of [...wanted, ...Object.keys(byName)]) {
+    if (byName[name] && !ordered.includes(byName[name])) ordered.push(byName[name]);
+  }
+  return ordered;
 }
 
 function isPlainObject(value) {
@@ -255,7 +284,11 @@ export default defineEventHandler(async (event) => {
       });
     }
 
-    const providers = getProviders(event, OPENAI_API_KEY);
+    // Optional conversation id from the widget (sent to OpenCode Go as x-opencode-session). Anything else gets a random id.
+    const sessionId = typeof body.sessionId === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(body.sessionId)
+      ? body.sessionId
+      : `site-${crypto.randomUUID()}`;
+    const providers = getProviders(event, OPENAI_API_KEY, sessionId);
     if (!providers.length) {
       throw createError({
         statusCode: 500,
@@ -355,6 +388,7 @@ You have read-only tools for facts about Jovylle (profile, projects, posts, sear
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
+              ...p.headers,
               'Authorization': `Bearer ${p.key}`
             },
             body: JSON.stringify({

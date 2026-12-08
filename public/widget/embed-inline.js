@@ -903,6 +903,8 @@
   const clearBtn = shadow.querySelector('[data-action="clear"]');
   if (clearBtn) clearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearChat(); });
 
+  // One id per page load, sent with model requests so the server can group a conversation.
+  const chatSessionId = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'w' + Date.now() + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   async function sendChatMessage(preset, isRetry) {
     if (chatSendBtn.disabled && !isRetry) return;
     const message = (typeof preset === 'string' ? preset : chatInput.value).trim(); if (!message) return;
@@ -933,6 +935,7 @@
         headers:{'Content-Type':'application/json'}, 
         body: JSON.stringify({ 
           message, 
+          sessionId: askEndpoint ? chatSessionId : undefined,
           context: context,
           skills: state.skills, 
           projects: state.projects, 
