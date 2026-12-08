@@ -349,6 +349,7 @@
     .ask-mode .ask-card .ask-tech { font-size:12px; color:var(--a-muted); opacity:1; margin-top:6px; }
     .ask-mode .ask-card .ask-links { margin-top:10px; }
     .ask-mode .ask-card .ask-links a { border:1px solid var(--a-line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--a-fg); }
+    .ask-mode .ask-links a { border:1px solid var(--a-line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--a-fg); text-decoration:none; }
     .ask-mode .ask-card .ask-links a:hover { background:var(--a-soft); }
     :host(.dark-theme) .ask-mode .ask-card .ask-links a { color:var(--a-fg); border-color:var(--a-line); }
     .ask-mode .ask-strip { gap:8px; margin-top:8px; }
@@ -360,10 +361,11 @@
     .ask-mode .mystery-widget-container { max-width:calc(100vw - 40px); }
     /* Full page in ask mode: the host fills the viewport (no 40px strip), the panel is centered and not shifted by the closed-panel offsets. */
     :host(.fullscreen) { max-width:none !important; }
-    :host(.fullscreen) .ask-mode .mystery-widget-container { bottom:auto !important; right:auto !important; max-width:min(100%, 960px) !important; width:min(100%, 960px) !important; height:min(100%, calc(100vh - 40px)) !important; max-height:calc(100vh - 40px) !important; }
+    :host(.fullscreen) .ask-mode .mystery-widget-container { bottom:auto !important; right:auto !important; max-width:960px !important; width:calc(100vw - 20px) !important; height:calc(100vh - 40px) !important; height:calc(100dvh - 40px) !important; max-height:calc(100vh - 40px) !important; }
+    :host(.fullscreen) .ask-mode .ask-card img { max-height:260px; }
     @media (max-width: 640px) {
       :host(.fullscreen) { padding:0 !important; }
-      :host(.fullscreen) .ask-mode .mystery-widget-container { max-width:100% !important; width:100% !important; height:100% !important; max-height:100% !important; border-radius:0 !important; }
+      :host(.fullscreen) .ask-mode .mystery-widget-container { max-width:none !important; width:100vw !important; height:100vh !important; height:100dvh !important; max-height:100vh !important; border-radius:0 !important; }
     }
     .ask-mode * { scrollbar-width:thin; scrollbar-color:var(--a-muted) transparent; }
     @media (max-width: 480px) { .ask-mode .ask-card img { max-height:150px; } }
