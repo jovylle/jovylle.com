@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-5 lg:space-y-8 max-w-[1280px] mx-auto">
-    <section class="md:min-h-[40vh] flex_center py-8 ">
+    <section class="flex_center pt-4">
       <div class="container mx-auto block lg:flex_center">
         <!-- <div class="px-10 md:px-10">
           <img
@@ -31,7 +31,7 @@
             — it’s the best.
           </p>
           <UiDivider />
-          <div class="flex items-center gap-3">
+          <div class="flex flex-wrap items-center justify-center gap-3">
             <NuxtLink to="/contact/">
               <UiButton variant="primary">Get in touch</UiButton>
             </NuxtLink>
@@ -51,7 +51,7 @@
       </div>
     </section>
 
-    <section class="pb-10">
+    <section class="pb-12">
       <AskChips />
     </section>
   </div>
