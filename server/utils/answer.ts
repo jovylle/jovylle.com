@@ -143,11 +143,13 @@ export async function answerQuestion(question: string): Promise<Answer> {
   if (DEMO_INTENT.test(q)) {
     // Demo tool: matching projects first, then projects that have a video, then the top projects.
     const picked: CatalogProject[] = []
-    for (const p of [...ranked.map((x) => x.p), ...catalog.filter((c) => c.media.some((m) => m.kind !== 'image')), ...catalog]) {
-      if (picked.length < 3 && !picked.some((x) => x.slug === p.slug)) picked.push(p)
+    // "a sample project" asks for one; "demos" asks for a few.
+    const maxCards = /\b(sample|example)\s+project\b|\ba\s+(project|demo)\b/i.test(q) ? 1 : 2
+    for (const p of [...ranked.map((x) => x.p), ...catalog.filter((c) => c.media.some((m) => m.kind !== 'image' && !m.placeholder)), ...catalog]) {
+      if (picked.length < maxCards && !picked.some((x) => x.slug === p.slug)) picked.push(p)
     }
     // Put the ones with a playable video first, keeping match order inside each group.
-    const hasVideo = (p: CatalogProject) => p.media.some((m) => m.kind !== 'image')
+    const hasVideo = (p: CatalogProject) => p.media.some((m) => m.kind !== 'image' && !m.placeholder)
     picked.sort((a, b) => Number(hasVideo(b)) - Number(hasVideo(a)))
     const withVideo = picked.filter(hasVideo).length
     const intro = withVideo
