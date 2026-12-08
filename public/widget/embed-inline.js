@@ -877,7 +877,8 @@
     
     // Italic: *text* or _text_
     html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+    // Underscore italics only around whole words, so snake_case names (terminal_title_stripped) stay intact.
+    html = html.replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
     
     // Inline code: `code`
     html = html.replace(/`(.+?)`/g, '<code>$1</code>');

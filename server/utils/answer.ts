@@ -122,8 +122,22 @@ function bestFaq(qTokens: string[], rawQuestion: string) {
   return best?.entry || null
 }
 
+// Greetings and thanks get a short friendly reply with suggestions. Without this, keyword search matched
+// a random blog post for "hey". Only short messages count, so "hey, what do you build?" still searches.
+const GREETING = /^(hi+|hey+|hello+|hola|yo|sup|howdy|good (morning|afternoon|evening)|are you there|you there|anyone there|what'?s up|how are you|how are you doing|what are you doing|what is you doing|what you doing)\b[\s!?.,]*(there|you|are you|doing)?[\s!?.,]*$/i
+const THANKS = /^(thanks?|thank you|thx|ty|cool|nice|great|awesome|ok|okay)\b[\s!?.,]*$/i
+const MIN_SCORE = 2 // one shared body word is not enough to call a document relevant
+
 export async function answerQuestion(question: string): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
+  if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
+    const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try: ${SUGGESTIONS.slice(0, 3).join(' / ')}`
+    return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }
+  }
+  if (q.length <= 40 && THANKS.test(q)) {
+    const text = 'You are welcome. Ask anything else about my work, or use the contact page to reach me.'
+    return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }
+  }
   const qTokens = [...new Set(tokens(q))]
   if (!qTokens.length) {
     // Questions made only of filler words ("who are you?") can still equal a curated FAQ question.
@@ -173,9 +187,10 @@ export async function answerQuestion(question: string): Promise<Answer> {
       if (d.type === 'contact' && /\b(contact|reach|hire|email|message|talk|linkedin)\b/i.test(q)) score += 5
       if (d.type === 'skills' && /\b(tech|technology|technologies|stack|skills?|tools?|languages?|frameworks?)\b/i.test(q)) score += 5
       if (d.type === 'agents' && /\b(mcp|agent|agents|llms)\b/i.test(q)) score += 2
+      if (d.type === 'work' && /\b(experience|career|job|jobs|worked|history|employer|employers|company|companies)\b/i.test(q)) score += 5
       return { d, score }
     })
-    .filter((x) => x.score > 0)
+    .filter((x) => x.score >= MIN_SCORE)
     .sort((x, y) => y.score - x.score)
 
   if (!scored.length) {
