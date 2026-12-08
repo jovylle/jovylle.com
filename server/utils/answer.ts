@@ -128,7 +128,9 @@ const GREETING = /^(hi+|hey+|hello+|hola|yo|sup|howdy|good (morning|afternoon|ev
 const THANKS = /^(thanks?|thank you|thx|ty|cool|nice|great|awesome|ok|okay)\b[\s!?.,]*$/i
 const MIN_SCORE = 2 // one shared body word is not enough to call a document relevant
 
-export async function answerQuestion(question: string): Promise<Answer> {
+// loose: used when the AI model is unavailable. Accept weaker keyword matches (one shared word) and never return
+// "no answer": fall back to the contact details, so the visitor always gets something useful.
+export async function answerQuestion(question: string, opts: { loose?: boolean } = {}): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
   if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
     const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try asking:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
@@ -190,12 +192,16 @@ export async function answerQuestion(question: string): Promise<Answer> {
       if (d.type === 'work' && /\b(experience|career|job|jobs|worked|history|employer|employers|company|companies)\b/i.test(q)) score += 5
       return { d, score }
     })
-    .filter((x) => x.score >= MIN_SCORE)
+    .filter((x) => x.score >= (opts.loose ? 1 : MIN_SCORE))
     .sort((x, y) => y.score - x.score)
 
   if (!scored.length) {
     // Shows up in Cloudflare function logs. Use it to decide which questions to add to public/data/faq.json.
     console.log('ask:unmatched', q)
+    if (opts.loose) {
+      const text = `I couldn't find that in my site data. The fastest way to reach me is the contact page, or ask about my projects, skills or work history.`
+      return { answer: text, matched: true, sources: [{ type: 'page', title: 'Contact', url: `${SITE_BASE}/contact/` }], blocks: [{ type: 'text', text }, { type: 'links', links: [{ label: 'Contact', url: `${SITE_BASE}/contact/` }, { label: 'GitHub', url: 'https://github.com/jovylle' }] }] }
+    }
     return { answer: `I don't have an answer for that in my site data. Try: ${SUGGESTIONS.join(' / ')}`, matched: false, sources: [], blocks: [] }
   }
 

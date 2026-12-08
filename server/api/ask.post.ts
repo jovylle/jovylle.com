@@ -1,4 +1,4 @@
-// POST /api/ask { question }: answers from site data only (server/utils/answer.ts). Never calls a model.
+// POST /api/ask { question, loose? }: answers from site data only (server/utils/answer.ts). Never calls a model.
 // Limits: 2 KB body, 300-char question, best-effort per-IP rate limit of 30 per 10 minutes.
 // Gotcha: the rate-limit Map lives in memory, so on Cloudflare it is per isolate. A real limit needs a
 // Cloudflare WAF rule on /api/ask or a KV counter. It is not a replacement for either.
@@ -28,5 +28,6 @@ export default defineEventHandler(async (event) => {
   if (question.length > MAX_QUESTION_CHARS) throw createError({ statusCode: 400, statusMessage: `question is over ${MAX_QUESTION_CHARS} characters` })
 
   setHeader(event, 'Cache-Control', 'no-store')
-  return answerQuestion(question)
+  // loose=true is sent by the widget only after the AI model failed: weaker matches are allowed and there is always a reply.
+  return answerQuestion(question, { loose: body?.loose === true })
 })

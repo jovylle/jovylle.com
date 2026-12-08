@@ -36,7 +36,7 @@
 //                                  placeholder are not shown. A closed panel never catches page clicks.
 //                                  Also in ask mode: a status line under the title (Ready / Thinking / unavailable), animated
 //                                  thinking dots, a "From site data" or "AI answer" tag under replies, a retry button when the
-//                                  model cannot be reached, a New chat button, input focus on open (hover devices only), and the
+//                                  model cannot be reached (it first asks /api/ask again with loose:true for the closest site-data answer), a New chat button, input focus on open (hover devices only), and the
 //                                  model fallback calls this site's own /api/chatbot (same origin) unless data-chatbot-endpoint is set.
 //   data-full-page                 "false" disables the full-page toggle [enabled]
 //   data-start-full-page           "true" starts in full-page mode
@@ -376,7 +376,8 @@
     .dots i { width:5px; height:5px; border-radius:50%; background:currentColor; animation:askBounce 1.1s ease-in-out infinite; }
     .dots i:nth-child(2) { animation-delay:.15s; } .dots i:nth-child(3) { animation-delay:.3s; }
     @keyframes askBounce { 0%,60%,100% { transform:translateY(0); opacity:.45; } 30% { transform:translateY(-3px); opacity:1; } }
-    .ask-src { font-size:11px; color:var(--a-muted); margin:-4px 2px 12px; }
+    .ask-src { font-size:11px; color:var(--a-muted); margin:-4px 2px 12px; clear:both; }
+    .ask-mode > .chat-container .ask-links, .ask-mode .chat-messages > .ask-links { margin:0 0 14px; }
     .ask-mode .chat-message.error { background:transparent; border:1px solid #ef4444; color:var(--a-fg); }
     .ask-mode .chat-message.error button { margin-top:8px; display:block; font-size:12px; padding:5px 12px; border:1px solid var(--a-line); border-radius:8px; background:transparent; color:var(--a-fg); cursor:pointer; }
     .ask-mode .chat-message.error button:hover { background:var(--a-soft); }
@@ -948,8 +949,21 @@
     } catch (e) {
       typingIndicator.style.display = 'none';
       if (askEndpoint) {
-        addErrorMessage("I couldn't reach the AI model just now. Questions about my projects, skills, work history and contact details still work.", message);
+        // Fallback: ask the site-data endpoint again in loose mode (weaker matches allowed, always a reply), then
+        // offer a retry for the AI model. If that also fails, show only the error bubble.
         setStatus('down', 'AI model unavailable');
+        let shown = false;
+        try {
+          const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: message, loose: true }) });
+          if (r.ok) {
+            const d = await r.json();
+            addChatMessage('The AI model is unavailable right now. Here is the closest answer from my site data:', 'assistant');
+            addAskBlocks(Array.isArray(d.blocks) && d.blocks.length ? d.blocks : [{ type: 'text', text: d.answer }]);
+            addSourceTag('From site data (AI unavailable)');
+            shown = true;
+          }
+        } catch {}
+        if (!shown) addErrorMessage("I couldn't reach the AI model just now. Questions about my projects, skills, work history and contact details still work.", message);
       } else {
         addChatMessage("Sorry, I'm having trouble right now.", 'assistant');
       }
