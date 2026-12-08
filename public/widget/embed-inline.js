@@ -34,6 +34,10 @@
 //                                  the reaction-test leaderboard is skipped, chips are a vertical list,
 //                                  and the view scrolls to the start of each answer. Media items marked
 //                                  placeholder are not shown. A closed panel never catches page clicks.
+//                                  Also in ask mode: a status line under the title (Ready / Thinking / unavailable), animated
+//                                  thinking dots, a "From site data" or "AI answer" tag under replies, a retry button when the
+//                                  model cannot be reached, a New chat button, input focus on open (hover devices only), and the
+//                                  model fallback calls this site's own /api/chatbot (same origin) unless data-chatbot-endpoint is set.
 //   data-full-page                 "false" disables the full-page toggle [enabled]
 //   data-start-full-page           "true" starts in full-page mode
 //   data-notifications-index       notifications JSON URL. If unset, it defaults to
@@ -358,6 +362,25 @@
     .ask-mode .chat-input { border:1px solid var(--a-line) !important; border-radius:10px !important; background:transparent; color:var(--a-fg); padding:10px 12px !important; }
     .ask-mode .chat-send { background:var(--a-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
     :host(.dark-theme) .ask-mode .chat-send { color:#0b1220 !important; }
+
+    /* Status line, typing dots, source tag, error bubble (ask mode only) */
+    .ask-mode .mystery-widget-heading { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .ask-status { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--a-muted); }
+    .ask-status .dot { width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); flex:none; }
+    .ask-status.busy .dot { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.2); animation:askPulse 1s ease-in-out infinite; }
+    .ask-status.down .dot { background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.18); }
+    @keyframes askPulse { 50% { opacity:.35; } }
+    .ask-mode .typing-indicator { font-style:normal !important; color:var(--a-muted) !important; font-size:12px !important; padding:4px 2px 8px !important; display:flex; align-items:center; gap:8px; }
+    .ask-mode .typing-indicator[style*="display: none"] { display:none !important; }
+    .dots { display:inline-flex; gap:3px; }
+    .dots i { width:5px; height:5px; border-radius:50%; background:currentColor; animation:askBounce 1.1s ease-in-out infinite; }
+    .dots i:nth-child(2) { animation-delay:.15s; } .dots i:nth-child(3) { animation-delay:.3s; }
+    @keyframes askBounce { 0%,60%,100% { transform:translateY(0); opacity:.45; } 30% { transform:translateY(-3px); opacity:1; } }
+    .ask-src { font-size:11px; color:var(--a-muted); margin:-4px 2px 12px; }
+    .ask-mode .chat-message.error { background:transparent; border:1px solid #ef4444; color:var(--a-fg); }
+    .ask-mode .chat-message.error button { margin-top:8px; display:block; font-size:12px; padding:5px 12px; border:1px solid var(--a-line); border-radius:8px; background:transparent; color:var(--a-fg); cursor:pointer; }
+    .ask-mode .chat-message.error button:hover { background:var(--a-soft); }
+    @media (prefers-reduced-motion: reduce) { .ask-status .dot, .dots i { animation:none !important; } }
     .ask-mode .mystery-widget-container { max-width:calc(100vw - 40px); }
     /* Full page in ask mode: the host fills the viewport (no 40px strip), the panel is centered and not shifted by the closed-panel offsets. */
     :host(.fullscreen) { max-width:none !important; }
@@ -385,8 +408,12 @@
     </button>
     <div class="mystery-widget-container" id="widgetContainer">
       <div class="mystery-widget-header">
-        <h3 class="mystery-widget-title">${widgetTitle}</h3>
+        <div class="mystery-widget-heading">
+          <h3 class="mystery-widget-title">${widgetTitle}</h3>
+          ${askEndpoint ? '<div class="ask-status" id="askStatus" role="status" aria-live="polite"><span class="dot"></span><span class="lbl">Online and ready</span></div>' : ''}
+        </div>
         <div class="mystery-widget-tabs">
+          ${askEndpoint ? '<button class="mystery-widget-tab" data-action="clear" type="button" title="New chat" aria-label="New chat">↺</button>' : ''}
           <button class="mystery-widget-tab active" data-tab="chat" type="button">Chat</button>
           <button class="mystery-widget-tab" data-tab="notifications" type="button" style="position:relative; display:none;">
             Alerts
@@ -423,7 +450,7 @@
                 </div>
               </div>
             </div>
-            <div class="typing-indicator" id="typingIndicator" style="display:none; padding:8px 12px; color:#6c757d; font-style:italic; font-size:13px;">AI is typing...</div>
+            <div class="typing-indicator" id="typingIndicator" style="display:none; padding:8px 12px; color:#6c757d; font-style:italic; font-size:13px;">${askEndpoint ? '<span class="dots"><i></i><i></i><i></i></span> Thinking…' : 'AI is typing...'}</div>
             <div class="chat-input-container" style="display:flex; gap:8px; flex-shrink:0;">
               <input class="chat-input" id="chatInput" maxlength="2000" placeholder="Ask me anything..." style="flex:1; padding:8px 12px; border:1px solid #dee2e6; border-radius:6px; font-size:14px; outline:none;" />
               <button class="chat-send" type="button" style="padding:8px 16px; background:#6c757d; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:500;">Send</button>
@@ -483,7 +510,10 @@
   const headerTitle = shadow.querySelector('.mystery-widget-title');
   const supportLink = shadow.querySelector('.support-link');
 
-  function open() { state.isOpen = true; panel.classList.add('open'); button.setAttribute('aria-expanded','true'); }
+  function open() {
+    state.isOpen = true; panel.classList.add('open'); button.setAttribute('aria-expanded','true');
+    if (askEndpoint) { checkAskHealth(); if (window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => chatInput && chatInput.focus(), 50); }
+  }
   function close() { state.isOpen = false; panel.classList.remove('open'); button.setAttribute('aria-expanded','false'); }
   function toggle() { state.isOpen ? close() : open(); }
 
@@ -705,6 +735,9 @@
 
   function getChatbotEndpoint() {
     if (customChatbotEndpoint) return customChatbotEndpoint;
+    // Ask mode runs on this site's own pages, so use its own function. The absolute production URL made preview
+    // deployments fail (CORS) and never tested the code in front of the visitor.
+    if (askEndpoint) return '/api/chatbot';
     return 'https://jovylle.com/api/chatbot';
   }
 
@@ -832,7 +865,45 @@
     } catch { return false; }
   }
 
-  async function sendChatMessage(preset) {
+  // Status line in the header (ask mode): ok = Ready, busy = Thinking, down = model unreachable.
+  const askStatusEl = shadow.getElementById('askStatus');
+  function setStatus(kind, label) {
+    if (!askStatusEl) return;
+    askStatusEl.className = 'ask-status' + (kind === 'ok' ? '' : ' ' + kind);
+    askStatusEl.querySelector('.lbl').textContent = label;
+  }
+  let healthChecked = false;
+  // One cheap check the first time the panel opens: /api/ask answers a greeting without any model call.
+  async function checkAskHealth() {
+    if (healthChecked || !askEndpoint) return;
+    healthChecked = true;
+    try {
+      const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'hi' }) });
+      if (r.ok) setStatus('ok', 'Online and ready'); else setStatus('down', 'Offline');
+    } catch { setStatus('down', 'Offline'); }
+  }
+  function addSourceTag(label) { if (askEndpoint) { const t = el('div', label, 'ask-src'); chatMessages.appendChild(t); } }
+  function addErrorMessage(text, retryMessage) {
+    const div = el('div', '', 'chat-message assistant error');
+    div.appendChild(el('span', text));
+    const b = el('button', 'Try again'); b.type = 'button';
+    b.addEventListener('click', () => { div.remove(); sendChatMessage(retryMessage, true); });
+    div.appendChild(b);
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  function clearChat() {
+    Array.from(chatMessages.children).forEach((n) => { if (n !== chatWelcome) n.remove(); });
+    if (chatWelcome) chatWelcome.style.display = '';
+    state.hasStartedChat = false;
+    setStatus('ok', 'Online and ready');
+    chatInput.focus();
+  }
+  const clearBtn = shadow.querySelector('[data-action="clear"]');
+  if (clearBtn) clearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearChat(); });
+
+  async function sendChatMessage(preset, isRetry) {
+    if (chatSendBtn.disabled && !isRetry) return;
     const message = (typeof preset === 'string' ? preset : chatInput.value).trim(); if (!message) return;
     
     // Hide welcome content on first message
@@ -841,9 +912,12 @@
       state.hasStartedChat = true;
     }
     
-    addChatMessage(message, 'user'); chatInput.value = ''; chatSendBtn.disabled = true; typingIndicator.style.display = 'block';
+    if (!isRetry) addChatMessage(message, 'user');
+    chatInput.value = ''; chatSendBtn.disabled = true; typingIndicator.style.display = askEndpoint ? 'flex' : 'block';
+    setStatus('busy', 'Thinking…');
     if (await tryAskEndpoint(message)) {
-      typingIndicator.style.display = 'none'; chatSendBtn.disabled = false; return;
+      typingIndicator.style.display = 'none'; chatSendBtn.disabled = false;
+      addSourceTag('From site data'); setStatus('ok', 'Online and ready'); return;
     }
     try {
       const apiUrl = getChatbotEndpoint();
@@ -864,13 +938,21 @@
           aiSolutions: state.aiSolutions 
         }) 
       });
+      if (askEndpoint && !resp.ok) throw new Error('model ' + resp.status);
       const data = await resp.json();
       const ai = data.choices?.[0]?.message?.content || 'Sorry, I could not process your request.';
       typingIndicator.style.display = 'none';
       addChatMessage(ai, 'assistant');
+      addSourceTag('AI answer');
+      setStatus('ok', 'Online and ready');
     } catch (e) {
       typingIndicator.style.display = 'none';
-      addChatMessage("Sorry, I'm having trouble right now.", 'assistant');
+      if (askEndpoint) {
+        addErrorMessage("I couldn't reach the AI model just now. Questions about my projects, skills, work history and contact details still work.", message);
+        setStatus('down', 'AI model unavailable');
+      } else {
+        addChatMessage("Sorry, I'm having trouble right now.", 'assistant');
+      }
     } finally { chatSendBtn.disabled = false; }
   }
   // Simple markdown parser (no dependencies)
@@ -917,7 +999,7 @@
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
   chatSendBtn.addEventListener('click', () => sendChatMessage());
-  chatInput.addEventListener('keypress', (e)=>{ if (e.key === 'Enter') sendChatMessage(); });
+  chatInput.addEventListener('keypress', (e)=>{ if (e.key === 'Enter' && !e.isComposing) sendChatMessage(); });
 
   const askChipsBox = shadow.getElementById('askChips');
   if (askChipsBox) {

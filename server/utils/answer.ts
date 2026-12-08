@@ -131,7 +131,7 @@ const MIN_SCORE = 2 // one shared body word is not enough to call a document rel
 export async function answerQuestion(question: string): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
   if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
-    const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try: ${SUGGESTIONS.slice(0, 3).join(' / ')}`
+    const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try asking:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
     return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }
   }
   if (q.length <= 40 && THANKS.test(q)) {
