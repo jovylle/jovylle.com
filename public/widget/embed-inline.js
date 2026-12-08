@@ -358,6 +358,13 @@
     .ask-mode .chat-send { background:var(--a-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
     :host(.dark-theme) .ask-mode .chat-send { color:#0b1220 !important; }
     .ask-mode .mystery-widget-container { max-width:calc(100vw - 40px); }
+    /* Full page in ask mode: the host fills the viewport (no 40px strip), the panel is centered and not shifted by the closed-panel offsets. */
+    :host(.fullscreen) { max-width:none !important; }
+    :host(.fullscreen) .ask-mode .mystery-widget-container { bottom:auto !important; right:auto !important; max-width:min(100%, 960px) !important; width:min(100%, 960px) !important; height:min(100%, calc(100vh - 40px)) !important; max-height:calc(100vh - 40px) !important; }
+    @media (max-width: 640px) {
+      :host(.fullscreen) { padding:0 !important; }
+      :host(.fullscreen) .ask-mode .mystery-widget-container { max-width:100% !important; width:100% !important; height:100% !important; max-height:100% !important; border-radius:0 !important; }
+    }
     .ask-mode * { scrollbar-width:thin; scrollbar-color:var(--a-muted) transparent; }
     @media (max-width: 480px) { .ask-mode .ask-card img { max-height:150px; } }
   `;
@@ -531,7 +538,7 @@
 
 
   // Apply position to button and panel inside the host
-  (function applyPosition(){
+  function applyPosition() {
     if (isFullPageMode) return;
     // Reset
     Object.assign(button.style, { top: '', bottom: '', left: '', right: '' });
@@ -557,7 +564,8 @@
       panel.style.bottom = '80px';
       panel.style.right = '0';
     }
-  })();
+  }
+  applyPosition();
 
   const fullPageToggleBtn = allowFullPage ? shadow.querySelector('[data-action="fullscreen"]') : null;
 
@@ -580,10 +588,12 @@
     fullPageToggleBtn.setAttribute('aria-label', isFullPageMode ? 'Exit full page chat' : 'Enter full page chat');
   }
 
+  let savedHostCss = null;
   function enterFullPageMode() {
     if (!allowFullPage || isFullPageMode) return;
     isFullPageMode = true;
     state.isFullPage = true;
+    savedHostCss = host.style.cssText;
     host.classList.add('fullscreen');
     host.style.setProperty('width', '100vw');
     host.style.setProperty('height', '100vh');
@@ -612,13 +622,10 @@
     isFullPageMode = false;
     state.isFullPage = false;
     host.classList.remove('fullscreen');
-    host.style.removeProperty('width');
-    host.style.removeProperty('height');
-    host.style.removeProperty('top');
-    host.style.removeProperty('right');
-    host.style.removeProperty('bottom');
-    host.style.removeProperty('left');
-    host.style.removeProperty('border-radius');
+    // Restore the geometry the host had before full page (size and corner). Removing the properties one by one
+    // used to drop the original top/right too, which left the launcher off-screen.
+    if (savedHostCss !== null) host.style.cssText = savedHostCss;
+    savedHostCss = null;
     panel.style.removeProperty('top');
     panel.style.removeProperty('bottom');
     panel.style.removeProperty('left');
