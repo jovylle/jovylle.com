@@ -29,6 +29,11 @@
 //                                  endpoint (OpenAI) as before. A 429 from it is shown and does not fall
 //                                  through. Leave unset on third-party embeds: the endpoint has no CORS.
 //                                  window.JovylleInlineWidget.ask(question) opens the chat and sends a question.
+//                                  Setting it also switches the panel to "ask mode": a calmer solid-border
+//                                  style (all rules under .ask-mode), the title defaults to "Ask Jovylle",
+//                                  the reaction-test leaderboard is skipped, chips are a vertical list,
+//                                  and the view scrolls to the start of each answer. Media items marked
+//                                  placeholder are not shown. A closed panel never catches page clicks.
 //   data-full-page                 "false" disables the full-page toggle [enabled]
 //   data-start-full-page           "true" starts in full-page mode
 //   data-notifications-index       notifications JSON URL. If unset, it defaults to
@@ -59,8 +64,9 @@
   const feedbackUrl = script?.getAttribute('data-feedback-url') || '';
   const aiContext = script?.getAttribute('data-ai-context') || '';
   const askEndpoint = (script?.getAttribute('data-ask-endpoint') || '').trim();
-  const widgetTitle = script?.getAttribute('data-title') || 'Widget';
-  const showLeaderboard = script?.getAttribute('data-show-leaderboard') === 'true';
+  const widgetTitle = script?.getAttribute('data-title') || (askEndpoint ? 'Ask Jovylle' : 'Widget');
+  // The reaction-test leaderboard is skipped in ask mode: it is a different product and crowds the chat start screen.
+  const showLeaderboard = script?.getAttribute('data-show-leaderboard') === 'true' && !askEndpoint;
   const explicitNotificationIndex = (script?.getAttribute('data-notifications-index') || '').trim();
   const normalizedHost = location.hostname.replace(/^www\./, '');
   const ownsNotificationIndex = normalizedHost === 'jovylle.com' || normalizedHost.endsWith('.jovylle.com');
@@ -103,7 +109,7 @@
   const host = document.createElement('div');
   host.setAttribute('data-jovylle-inline-widget', '');
   host.style.cssText = `
-    position: fixed; z-index: 2147483647; width: ${dims.w}px; height: ${dims.h}px;
+    position: fixed; z-index: 2147483647; width: ${dims.w}px; height: ${dims.h}px;${askEndpoint ? ' max-width: calc(100vw - 40px);' : ''}
     pointer-events: none;
   `;
   const posMap = {
@@ -165,6 +171,8 @@
       .chat-welcome{
       min-height: 200px;}
     .open { opacity: 1; transform: translateY(0) scale(1); }
+    /* A closed panel is invisible (opacity 0) but still occupies its box: it must not catch clicks meant for the page. */
+    .mystery-widget-container:not(.open) { pointer-events: none; }
     .mystery-widget-header { background: #f8f9fa; padding: var(--pad-header); border-bottom: 1px solid #e9ecef; display:flex; align-items:center; justify-content: space-between; }
     .mystery-widget-title { margin:0; font-size:16px; font-weight:600; color:#495057; }
     .mystery-widget-tabs { display:flex; gap: var(--tab-gap); }
@@ -295,10 +303,67 @@
     @media (prefers-reduced-motion: reduce) {
       .mystery-widget-button, .mystery-widget-container, .mystery-widget-tab, .mystery-widget-link { transition: none !important; transform: none !important; }
     }
+
+    /* Ask mode (data-ask-endpoint): a calmer look than the dashed original. Every rule is scoped to .ask-mode,
+       so third-party embeds without the attribute keep the original styling. */
+    .ask-mode { --a-fg:#1f2937; --a-muted:#6b7280; --a-line:#e5e7eb; --a-soft:#f3f4f6; --a-accent:#2563eb; }
+    :host(.dark-theme) .ask-mode { --a-fg:#e5e7eb; --a-muted:#9ca3af; --a-line:#374151; --a-soft:#1f2937; --a-accent:#60a5fa; }
+    .ask-mode .mystery-widget-button { width:48px; height:48px; border:1px solid var(--a-line); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    .ask-mode .mystery-widget-button svg { width:18px; height:18px; }
+    .ask-mode .mystery-widget-container { bottom:60px; border:1px solid var(--a-line); border-radius:14px; box-shadow:0 12px 36px rgba(15,23,42,.18); color:var(--a-fg); height:calc(100% - 60px); max-height:calc(100% - 60px); }
+    .ask-mode .mystery-widget-header { background:transparent; border-bottom:1px solid var(--a-line); padding:12px 14px; }
+    .ask-mode .mystery-widget-title { font-size:15px; color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .mystery-widget-title { color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .mystery-widget-header { background:transparent; border-bottom-color:var(--a-line); }
+    .ask-mode .mystery-widget-tabs { gap:4px; }
+    .ask-mode .mystery-widget-tab { border:1px solid transparent; background:transparent; color:var(--a-muted); padding:5px 9px; border-radius:8px; font-size:13px; }
+    .ask-mode .mystery-widget-tab:hover { background:var(--a-soft); }
+    .ask-mode .mystery-widget-tab.active { background:var(--a-soft); color:var(--a-fg); border-color:transparent; }
+    :host(.dark-theme) .ask-mode .mystery-widget-tab { background:transparent; border-color:transparent; color:var(--a-muted); }
+    :host(.dark-theme) .ask-mode .mystery-widget-tab.active { background:var(--a-soft); color:var(--a-fg); }
+    .ask-mode .mystery-widget-content { padding:12px 14px; }
+    .ask-mode .chat-welcome { min-height:0; }
+    .ask-mode .ask-chips { margin:0 0 14px; flex-direction:column; gap:8px; }
+    .ask-mode .ask-chips::before { content:'Ask about my work'; font-size:12px; color:var(--a-muted); margin-bottom:2px; }
+    .ask-mode .ask-chips button { text-align:left; font-size:14px; padding:10px 12px; border:1px solid var(--a-line); border-radius:10px; background:transparent; color:var(--a-fg); }
+    .ask-mode .ask-chips button:hover { background:var(--a-soft); }
+    :host(.dark-theme) .ask-mode .ask-chips button { background:transparent; color:var(--a-fg); border-color:var(--a-line); }
+    .ask-mode .mystery-widget-section h4 { display:none; }
+    .ask-mode .mystery-widget-section { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+    .ask-mode .mystery-widget-link { display:inline-block; margin:0; padding:5px 10px; border:1px solid var(--a-line); border-radius:999px; font-size:12px; color:var(--a-muted); }
+    .ask-mode .mystery-widget-link:hover { background:var(--a-soft); transform:none; }
+    .ask-mode .support-link { display:none; }
+    .ask-mode .icon-inline { margin-right:4px; }
+    .ask-mode .chat-message { border:none; border-radius:12px; padding:9px 12px; font-size:14px; max-width:92%; margin-bottom:10px; }
+    .ask-mode .chat-message.user { background:var(--a-accent); color:#fff; }
+    .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .chat-message.user { background:var(--a-accent); color:#0b1220; }
+    :host(.dark-theme) .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
+    .ask-mode .chat-message a { color:var(--a-accent); }
+    .ask-mode .ask-card { border:1px solid var(--a-line); border-radius:12px; padding:10px; margin:0 0 12px; background:transparent; color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .ask-card { background:transparent; border-color:var(--a-line); color:var(--a-fg); }
+    .ask-mode .ask-card img { max-height:170px; }
+    .ask-mode .ask-card video, .ask-mode .ask-card iframe, .ask-mode .ask-card .ask-play { max-height:180px; }
+    .ask-mode .ask-card h5 { margin:10px 0 4px; font-size:15px; }
+    .ask-mode .ask-card p { font-size:13px; line-height:1.5; }
+    .ask-mode .ask-card .ask-tech { font-size:12px; color:var(--a-muted); opacity:1; margin-top:6px; }
+    .ask-mode .ask-card .ask-links { margin-top:10px; }
+    .ask-mode .ask-card .ask-links a { border:1px solid var(--a-line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--a-fg); }
+    .ask-mode .ask-card .ask-links a:hover { background:var(--a-soft); }
+    :host(.dark-theme) .ask-mode .ask-card .ask-links a { color:var(--a-fg); border-color:var(--a-line); }
+    .ask-mode .ask-strip { gap:8px; margin-top:8px; }
+    .ask-mode .ask-thumb { width:64px; height:44px; border:2px solid transparent; border-radius:8px; opacity:.75; }
+    .ask-mode .ask-thumb.on { border-color:var(--a-accent); opacity:1; }
+    .ask-mode .chat-input { border:1px solid var(--a-line) !important; border-radius:10px !important; background:transparent; color:var(--a-fg); padding:10px 12px !important; }
+    .ask-mode .chat-send { background:var(--a-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
+    :host(.dark-theme) .ask-mode .chat-send { color:#0b1220 !important; }
+    .ask-mode .mystery-widget-container { max-width:calc(100vw - 40px); }
+    .ask-mode * { scrollbar-width:thin; scrollbar-color:var(--a-muted) transparent; }
+    @media (max-width: 480px) { .ask-mode .ask-card img { max-height:150px; } }
   `;
 
   const container = document.createElement('div');
-  container.className = 'mystery-widget ' + (density === 'compact' ? 'compact' : 'comfortable');
+  container.className = 'mystery-widget ' + (density === 'compact' ? 'compact' : 'comfortable') + (askEndpoint ? ' ask-mode' : '');
   const fullscreenTabButton = allowFullPage
     ? `<button class="mystery-widget-tab" data-action="fullscreen" type="button" title="Expand to full page">⛶</button>`
     : '';
@@ -660,7 +725,7 @@
     const wrap = el('div', '', 'ask-main');
     if (item.kind === 'video' && safeUrl(item.src)) {
       const vid = document.createElement('video');
-      vid.src = item.src; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+      vid.src = item.poster ? item.src : item.src + '#t=0.5'; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
       if (item.poster && safeUrl(item.poster)) vid.poster = item.poster;
       wrap.appendChild(vid);
     } else if (item.kind === 'youtube' && /^[\w-]{6,20}$/.test(item.src)) {
@@ -685,7 +750,7 @@
   }
 
   function buildMediaViewer(items) {
-    const list = (items || []).filter((m) => m && (m.kind === 'youtube' || safeUrl(m.src)));
+    const list = (items || []).filter((m) => m && !m.placeholder && (m.kind === 'youtube' || safeUrl(m.src)));
     if (!list.length) return null;
     const viewer = el('div', '', 'ask-viewer');
     let main = mediaMain(list[0]);
@@ -730,13 +795,18 @@
   }
 
   function addAskBlocks(blocks) {
+    const before = chatMessages.lastElementChild;
     blocks.forEach((b) => {
       if (b.type === 'text') addChatMessage(b.text, 'assistant');
       else if (b.type === 'project') { chatMessages.appendChild(buildProjectCard(b)); }
       else if (b.type === 'media') { const card = el('div', '', 'ask-card'); const v = buildMediaViewer(b.items); if (v) { card.appendChild(v); chatMessages.appendChild(card); } }
       else if (b.type === 'links') { chatMessages.appendChild(buildLinks(b.links)); }
     });
-    chatMessages.scrollTop = chatMessages.scrollHeight;
+    // Scroll to the start of this answer (the question above it stays in view), not to the end of a long card list.
+    const first = before ? before.nextElementSibling : chatMessages.firstElementChild;
+    const anchor = before && before.classList.contains('user') ? before : first;
+    if (anchor) chatMessages.scrollTop += anchor.getBoundingClientRect().top - chatMessages.getBoundingClientRect().top - 4;
+    else chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
   // Returns true when the site-data answerer handled the message (so no model call is made).
