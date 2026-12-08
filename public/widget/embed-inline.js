@@ -310,8 +310,11 @@
 
     /* Ask mode (data-ask-endpoint): a calmer look than the dashed original. Every rule is scoped to .ask-mode,
        so third-party embeds without the attribute keep the original styling. */
-    .ask-mode { --a-fg:#1f2937; --a-muted:#6b7280; --a-line:#e5e7eb; --a-soft:#f3f4f6; --a-accent:#2563eb; }
-    :host(.dark-theme) .ask-mode { --a-fg:#e5e7eb; --a-muted:#9ca3af; --a-line:#374151; --a-soft:#1f2937; --a-accent:#60a5fa; }
+    /* Palette follows the site (tailwind.config.js): navy #0D2438 / #102D44 / #1E3851, light #F7F8FC, divider #E9ECEF, steel #7395AE. */
+    .ask-mode { --a-fg:#0D2438; --a-muted:#5B6B7B; --a-line:#E9ECEF; --a-soft:#F1F3F7; --a-accent:#0D2438; --a-on-accent:#FFFFFF; }
+    :host(.dark-theme) .ask-mode { --a-fg:#E7EDF3; --a-muted:#9FB1C2; --a-line:#2B4660; --a-soft:#1E3851; --a-accent:#7395AE; --a-on-accent:#0D2438; }
+    :host(.dark-theme) .ask-mode .mystery-widget-container { --widget-bg:#102D44; --widget-border:#2B4660; }
+    :host(.dark-theme) .ask-mode .mystery-widget-button { background:#102D44; border-color:#2B4660; color:#E7EDF3; }
     .ask-mode .mystery-widget-button { width:48px; height:48px; border:1px solid var(--a-line); box-shadow:0 2px 8px rgba(0,0,0,.08); }
     .ask-mode .mystery-widget-button svg { width:18px; height:18px; }
     .ask-mode .mystery-widget-container { bottom:60px; border:1px solid var(--a-line); border-radius:14px; box-shadow:0 12px 36px rgba(15,23,42,.18); color:var(--a-fg); height:calc(100% - 60px); max-height:calc(100% - 60px); }
@@ -339,9 +342,9 @@
     .ask-mode .support-link { display:none; }
     .ask-mode .icon-inline { margin-right:4px; }
     .ask-mode .chat-message { border:none; border-radius:12px; padding:9px 12px; font-size:14px; max-width:92%; margin-bottom:10px; }
-    .ask-mode .chat-message.user { background:var(--a-accent); color:#fff; }
+    .ask-mode .chat-message.user { background:var(--a-accent); color:var(--a-on-accent); }
     .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
-    :host(.dark-theme) .ask-mode .chat-message.user { background:var(--a-accent); color:#0b1220; }
+    :host(.dark-theme) .ask-mode .chat-message.user { background:var(--a-accent); color:var(--a-on-accent); }
     :host(.dark-theme) .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
     .ask-mode .chat-message a { color:var(--a-accent); }
     .ask-mode .ask-card { border:1px solid var(--a-line); border-radius:12px; padding:10px; margin:0 0 12px; background:transparent; color:var(--a-fg); }
@@ -360,8 +363,8 @@
     .ask-mode .ask-thumb { width:64px; height:44px; border:2px solid transparent; border-radius:8px; opacity:.75; }
     .ask-mode .ask-thumb.on { border-color:var(--a-accent); opacity:1; }
     .ask-mode .chat-input { border:1px solid var(--a-line) !important; border-radius:10px !important; background:transparent; color:var(--a-fg); padding:10px 12px !important; }
-    .ask-mode .chat-send { background:var(--a-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
-    :host(.dark-theme) .ask-mode .chat-send { color:#0b1220 !important; }
+    .ask-mode .chat-send { background:var(--a-accent) !important; color:var(--a-on-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
+    .ask-mode .chat-send:hover { opacity:.88; }
 
     /* Status line, typing dots, source tag, error bubble (ask mode only) */
     .ask-mode .mystery-widget-heading { display:flex; flex-direction:column; gap:2px; min-width:0; }
