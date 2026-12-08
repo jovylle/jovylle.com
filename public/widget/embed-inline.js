@@ -858,12 +858,20 @@
   // Returns true when the site-data answerer handled the message (so no model call is made).
   async function tryAskEndpoint(message) {
     if (!askEndpoint) return false;
+    const askStartedAt = Date.now();
     try {
       const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: message }) });
       if (r.status === 429) { addChatMessage('Too many questions. Try again in a few minutes.', 'assistant'); return true; }
       if (!r.ok) return false;
       const data = await r.json();
       if (!data.matched) return false;
+      // Site-data replies come back in milliseconds. A short pause (about 0.7 to 1.8 s, longer for longer answers) keeps
+      // the "Thinking…" state visible so the reply does not jump in. The reply is still tagged "From site data".
+      if (askEndpoint) {
+        const chars = (Array.isArray(data.blocks) ? data.blocks : []).reduce((n, b) => n + (b && b.type === 'text' ? String(b.text || '').length : 0), 0) || String(data.answer || '').length;
+        const wait = Math.min(1800, 700 + chars * 6) - (Date.now() - askStartedAt);
+        if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+      }
       addAskBlocks(Array.isArray(data.blocks) && data.blocks.length ? data.blocks : [{ type: 'text', text: data.answer }]);
       return true;
     } catch { return false; }

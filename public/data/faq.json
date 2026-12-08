@@ -65,17 +65,27 @@
         "How does this chat work?",
         "Is this chat AI?",
         "Are you a real AI?",
-        "Do you use ChatGPT?"
+        "Do you use ChatGPT?",
+        "What model are you?",
+        "Which AI model or provider powers this chat?",
+        "What model does this chat use?"
       ],
       "keywords": [
-        "chatbot",
-        "model",
-        "llm",
-        "openai",
         "bot",
+        "chatbot",
+        "claude",
+        "deepseek",
+        "gpt",
+        "llm",
+        "model",
+        "modle",
+        "openai",
+        "opencode",
+        "powered",
+        "provider",
         "real"
       ],
-      "answer": "This chat answers from the data on my site first: my profile, projects, posts and agent activity. It only calls an AI model when nothing on the site matches your question, so most answers cost nothing and come straight from my own content."
+      "answer": "This chat answers from the data on my site first: my profile, projects, posts and agent activity. Those replies are tagged \"From site data\" and cost nothing. When nothing on the site matches, it asks an AI model: DeepSeek V4.1 Flash through OpenCode Go, with OpenAI as the backup. Those replies are tagged \"AI answer\"."
     },
     {
       "id": "mcp-server",

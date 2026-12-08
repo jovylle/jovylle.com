@@ -126,6 +126,11 @@ function bestFaq(qTokens: string[], rawQuestion: string) {
 // a random blog post for "hey". Only short messages count, so "hey, what do you build?" still searches.
 const GREETING = /^(hi+|hey+|hello+|hola|yo|sup|howdy|good (morning|afternoon|evening)|are you there|you there|anyone there|what'?s up|how are you|how are you doing|what are you doing|what is you doing|what you doing)\b[\s!?.,]*(there|you|are you|doing)?[\s!?.,]*$/i
 const THANKS = /^(thanks?|thank you|thx|ty|cool|nice|great|awesome|ok|okay)\b[\s!?.,]*$/i
+// Questions about the assistant itself ("what model are you", "which provider is this chat") get the curated
+// how-this-chat-works answer. Keyword search used to answer them with unrelated project cards.
+const ABOUT_ASSISTANT = /\b(model|modle|llm|provider|powered by|what ai|which ai)\b/i
+const ABOUT_ASSISTANT_SUBJECT = /\b(you|your|this|that|chat|bot|assistant|feature|behind|jovylle used|are)\b/i
+const NOT_ABOUT_ASSISTANT = /\b(project|app|viewer|tool|repo|built|build|portfolio|post)\b/i
 const MIN_SCORE = 2 // one shared body word is not enough to call a document relevant
 
 // loose: used when the AI model is unavailable. Accept weaker keyword matches (one shared word) and never return
@@ -135,6 +140,10 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
   if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
     const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try asking:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
     return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }
+  }
+  if (q.length <= 140 && ABOUT_ASSISTANT.test(q) && ABOUT_ASSISTANT_SUBJECT.test(q) && !NOT_ABOUT_ASSISTANT.test(q)) {
+    const entry = getFaq().find((f) => f.id === 'how-this-chat-works')
+    if (entry) return faqResponse(entry, await getCatalog())
   }
   if (q.length <= 40 && THANKS.test(q)) {
     const text = 'You are welcome. Ask anything else about my work, or use the contact page to reach me.'
@@ -179,8 +188,16 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
     }
   }
 
-  const scored = (await buildDocs())
-    .map((d) => {
+  const allDocs = await buildDocs()
+  // A word that appears in many documents ("jovylle", "ai", "project") says little about what the visitor wants. Of the
+  // informative words in the question, a document must contain at least half, unless a topic boost below applies.
+  // Otherwise one shared word is enough to return an unrelated post. Words found in no document count as missing.
+  const docTokens = allDocs.map((d) => new Set([...tokens(d.title), ...tokens(d.text)]))
+  const df = new Map<string, number>()
+  for (const set of docTokens) for (const t of set) df.set(t, (df.get(t) || 0) + 1)
+  const informative = qTokens.filter((t) => (df.get(t) || 0) / allDocs.length <= 0.12)
+  const scored = allDocs
+    .map((d, i) => {
       const title = new Set(tokens(d.title))
       const body = new Set(tokens(d.text))
       let score = 0
@@ -190,6 +207,11 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
       if (d.type === 'skills' && /\b(tech|technology|technologies|stack|skills?|tools?|languages?|frameworks?)\b/i.test(q)) score += 5
       if (d.type === 'agents' && /\b(mcp|agent|agents|llms)\b/i.test(q)) score += 2
       if (d.type === 'work' && /\b(experience|career|job|jobs|worked|history|employer|employers|company|companies)\b/i.test(q)) score += 5
+      const boosted = score > qTokens.reduce((n, t) => n + (title.has(t) ? 3 : 0) + (body.has(t) ? 1 : 0), 0)
+      if (!opts.loose && !boosted && informative.length) {
+        const covered = informative.filter((t) => docTokens[i].has(t)).length
+        if (covered / informative.length < 0.5) score = 0
+      }
       return { d, score }
     })
     .filter((x) => x.score >= (opts.loose ? 1 : MIN_SCORE))
@@ -212,7 +234,7 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
   }
   const text = top.map((d) => `${d.title}: ${d.text}`.trim()).join('\n\n')
   // Project cards for strong project matches (a title or tech hit), so "what did you build with X" shows links.
-  const cards = ranked.filter((x) => x.score >= 2).slice(0, 2).map((x) => projectBlock(x.p))
+  const cards = ranked.filter((x) => x.score >= 3).slice(0, 2).map((x) => projectBlock(x.p))
   return {
     answer: text,
     matched: true,
