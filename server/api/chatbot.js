@@ -16,6 +16,8 @@
 // - The OpenAI key is read from process.env first, then from the Cloudflare
 //   binding at event.context._platform.cloudflare.env (the Pages deployment path).
 //   The same fallback applies to OPENAI_MODEL.
+// - If OpenAI fails, up to three OpenAI-compatible fallback providers are tried in order
+//   (MODEL_FALLBACK_n_URL / _KEY / _MODEL, see getProviders). With none configured, behavior is as before.
 import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody } from 'h3';
 import { runToolLoop } from '../utils/toolLoop';
 
@@ -104,6 +106,38 @@ function getAllowedOrigins(event) {
     .map(o => o.trim().replace(/\/+$/, ''))
     .filter(Boolean);
   return origins.length ? origins : DEFAULT_ALLOWED_ORIGINS;
+}
+
+// Model providers, tried in order. The first is OpenAI (OPENAI_API_KEY, OPENAI_MODEL). If it fails (network error, or any
+// non-2xx such as 401, 402, 429, 5xx), the next one is tried. Fallbacks are any OpenAI-compatible chat-completions API
+// (OpenRouter, Groq, DeepSeek, Together, Gemini's OpenAI endpoint...), configured with three env vars each, n = 1..3:
+//   MODEL_FALLBACK_n_URL    base URL, e.g. https://openrouter.ai/api/v1  (https only; /chat/completions is appended)
+//   MODEL_FALLBACK_n_KEY    API key
+//   MODEL_FALLBACK_n_MODEL  model id
+// A provider that failed is skipped for 60 seconds (per isolate) so a dead provider does not add latency to every question.
+const PROVIDER_COOLDOWN_MS = 60 * 1000;
+const providerDownUntil = new Map();
+
+function getProviders(event, openAiKey) {
+  const list = [];
+  if (openAiKey) {
+    list.push({
+      name: 'openai',
+      url: 'https://api.openai.com/v1/chat/completions',
+      key: openAiKey,
+      model: getEnv(event, 'OPENAI_MODEL') || 'gpt-6-luna',
+      openai: true
+    });
+  }
+  for (let n = 1; n <= 3; n++) {
+    const base = getEnv(event, `MODEL_FALLBACK_${n}_URL`).trim().replace(/\/+$/, '');
+    const key = getEnv(event, `MODEL_FALLBACK_${n}_KEY`).trim();
+    const model = getEnv(event, `MODEL_FALLBACK_${n}_MODEL`).trim();
+    if (/^https:\/\//i.test(base) && key && model) {
+      list.push({ name: `fallback-${n}`, url: `${base}/chat/completions`, key, model, openai: false });
+    }
+  }
+  return list;
 }
 
 function isPlainObject(value) {
@@ -221,7 +255,8 @@ export default defineEventHandler(async (event) => {
       });
     }
 
-    if (!OPENAI_API_KEY) {
+    const providers = getProviders(event, OPENAI_API_KEY);
+    if (!providers.length) {
       throw createError({
         statusCode: 500,
         message: 'OpenAI API key not configured'
@@ -309,37 +344,49 @@ You have read-only tools for facts about Jovylle (profile, projects, posts, sear
 
     // One model call. Tools are sent only while the loop still allows tool use (see server/utils/toolLoop.ts).
     const callModel = async (messages, tools) => {
-      const response = await fetch('https://api.openai.com/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENAI_API_KEY}`
-        },
-        body: JSON.stringify({
-          // GPT-6 Luna: $0.10 input / $0.50 output per 1M tokens (checked against OpenAI's model page,
-          // 2026-12-05). It replaced gpt-5.6-luna ($0.20/$1.20), which one source lists as retired.
-          // Allow override via OPENAI_MODEL env (Cloudflare or host). If that variable is set to the
-          // old model name, it wins over this default, so update or remove it.
-          model: process.env.OPENAI_MODEL
-            || event.context?._platform?.cloudflare?.env?.OPENAI_MODEL
-            || 'gpt-6-luna',
-          messages,
-          ...(tools ? { tools } : {}),
-          // The model only accepts none/low/medium/high/xhigh; 'none' keeps hidden reasoning from using up the 400-token output budget.
-          reasoning_effort: 'none',
-          max_completion_tokens: 400
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        console.error('OpenAI API error:', response.status, errorData);
-        throw createError({
-          statusCode: response.status,
-          message: `OpenAI API error: ${errorData.error?.message || 'Unknown error'}`
-        });
+      const now = Date.now();
+      // Providers not in cooldown first. If every provider is cooling down, try them all anyway.
+      const ready = providers.filter(p => (providerDownUntil.get(p.name) || 0) <= now);
+      const order = ready.length ? ready : providers;
+      let lastError;
+      for (const p of order) {
+        try {
+          const response = await fetch(p.url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${p.key}`
+            },
+            body: JSON.stringify({
+              // OpenAI default: GPT-6 Luna ($0.10 input / $0.50 output per 1M tokens, checked against OpenAI's model
+              // page, 2026-12-05). It replaced gpt-5.6-luna, which one source lists as retired. OPENAI_MODEL (Cloudflare
+              // or host env) overrides it. If that variable is set to the old name, it wins, so update or remove it.
+              model: p.model,
+              messages,
+              ...(tools ? { tools } : {}),
+              // OpenAI only: the model accepts none/low/medium/high/xhigh, and 'none' keeps hidden reasoning from using
+              // up the 400-token output budget. Other providers get the widely supported max_tokens instead.
+              ...(p.openai
+                ? { reasoning_effort: 'none', max_completion_tokens: 400 }
+                : { max_tokens: 400 })
+            })
+          });
+          if (!response.ok) {
+            const errorData = await response.json().catch(() => ({}));
+            console.error(`Model provider ${p.name} error:`, response.status, errorData?.error?.message || '');
+            throw createError({
+              statusCode: response.status,
+              message: `${p.openai ? 'OpenAI' : 'Model provider'} API error: ${errorData.error?.message || 'Unknown error'}`
+            });
+          }
+          return await response.json();
+        } catch (err) {
+          lastError = err;
+          providerDownUntil.set(p.name, Date.now() + PROVIDER_COOLDOWN_MS);
+          console.error(`Model provider ${p.name} failed, trying the next one if any.`);
+        }
       }
-      return response.json();
+      throw lastError;
     };
 
     // The model may call read-only site tools (profile, projects, posts, search, activity) before it
