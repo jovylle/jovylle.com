@@ -16,7 +16,19 @@
           <ul class="font-general-regular space-y-3">
             <li v-for="item in s.items" :key="item.text" class="flex">
               <i :class="['bx', item.icon, 'mr-4 text-2xl text-gray-500 dark:text-m4']"></i>
-              <span>{{ item.text }}</span>
+              <span>
+                {{ item.text }}
+                <span v-if="item.links" class="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-base">
+                  <a
+                    v-for="l in item.links"
+                    :key="l.url"
+                    :href="l.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="whitespace-nowrap underline decoration-dashed underline-offset-4"
+                  >{{ l.label }} <span aria-hidden="true" class="text-xs opacity-60">↗</span></a>
+                </span>
+              </span>
             </li>
           </ul>
         </div>
@@ -29,6 +41,25 @@
 const updated = 'December 2026'
 
 const sections = [
+  {
+    title: 'Tools I made for macOS',
+    items: [
+      {
+        icon: 'bx-window-alt',
+        text: 'MenubarWindows: window tabs in the menu bar\'s rarely used space. Notch-aware, or top left. A free macOS app.',
+        links: [
+          { label: 'Download', url: 'https://github.com/jovylle/menubar-windows/releases/latest' },
+          { label: 'Source', url: 'https://github.com/jovylle/menubar-windows' },
+          { label: 'Homebrew tap', url: 'https://github.com/jovylle/homebrew-tap' },
+        ],
+      },
+      {
+        icon: 'bx-bell',
+        text: 'agent-ask-notify-tooling: macOS popups and banners that let an AI coding agent ask you a question outside its own window.',
+        links: [{ label: 'Source', url: 'https://github.com/jovylle/agent-ask-notify-tooling' }],
+      },
+    ],
+  },
   {
     title: 'AI agents and models',
     items: [
