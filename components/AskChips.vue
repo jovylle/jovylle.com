@@ -1,5 +1,5 @@
 <!--
-  Prompt chips on the home page: four questions in an even two-column grid (one column on phones). The copy invites
+  Prompt chips on the home page: three questions in an even two-column grid (an odd last chip centers on its own row) (one column on phones). The copy invites
   visitors to test the chat, not to browse a showcase. Contact is left out on purpose: the "Get in touch" button covers it.
   Every question here must keep matching an answer in server/utils/answer.ts or public/data/faq.json; check after editing.
   No random placement, tilt or animation.
@@ -22,7 +22,6 @@ const prompts = [
   'Show me something cool',
   'How does this chat work?',
   'Can an AI agent use this site?',
-  'What have you been shipping lately?',
 ]
 async function ask(question) {
   for (let i = 0; i < 20 && !window.JovylleInlineWidget; i++) await new Promise((r) => setTimeout(r, 200))
@@ -34,7 +33,10 @@ async function ask(question) {
 .ask { max-width: 42rem; margin: 0 auto; padding: 0 1rem; text-align: center; }
 .ask-label { font-size: 0.8rem; opacity: 0.6; margin: 0 0 0.75rem; letter-spacing: 0.02em; }
 .ask-row { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
-@media (min-width: 560px) { .ask-row { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 560px) {
+  .ask-row { grid-template-columns: 1fr 1fr; }
+  .ask-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; min-width: calc(50% - 0.25rem); }
+}
 .ask-chip {
   font-size: 0.85rem; line-height: 1.2; padding: 0.55rem 0.9rem; letter-spacing: 0.01em; border-radius: 999px;
   border: 1px solid #d1d5db; background: transparent; color: inherit; cursor: pointer;

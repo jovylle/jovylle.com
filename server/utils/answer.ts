@@ -92,7 +92,6 @@ const SUGGESTIONS = [
   'Show me something cool',
   'How does this chat work?',
   'Can an AI agent use this site?',
-  'What have you been shipping lately?',
   'Which technologies do you use?',
   'How can I contact you?',
   'What is your work experience?',

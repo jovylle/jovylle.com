@@ -340,6 +340,7 @@
     .ask-mode .mystery-widget-link { display:inline-block; margin:0; padding:5px 10px; border:1px solid var(--a-line); border-radius:999px; font-size:12px; color:var(--a-muted); }
     .ask-mode .mystery-widget-link:hover { background:var(--a-soft); transform:none; }
     .ask-mode .support-link { display:none; }
+    .ask-mode .mystery-widget-link[href="https://jovylle.com"] { display:none; } /* a link to the site you are already on */
     .ask-mode .icon-inline { margin-right:4px; }
     .ask-mode .chat-message { border:none; border-radius:12px; padding:9px 12px; font-size:14px; max-width:92%; margin-bottom:10px; }
     .ask-mode .chat-message.user { background:var(--a-accent); color:var(--a-on-accent); }
@@ -1031,7 +1032,7 @@
 
   const askChipsBox = shadow.getElementById('askChips');
   if (askChipsBox) {
-    ['Show me something cool', 'How does this chat work?', 'Can an AI agent use this site?', 'What have you been shipping lately?'].forEach((q) => {
+    ['Show me something cool', 'How does this chat work?', 'Can an AI agent use this site?'].forEach((q) => {
       const b = el('button', q); b.type = 'button';
       b.addEventListener('click', () => sendChatMessage(q));
       askChipsBox.appendChild(b);
