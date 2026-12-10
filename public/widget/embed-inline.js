@@ -331,7 +331,7 @@
     .ask-mode .mystery-widget-content { padding:12px 14px; }
     .ask-mode .chat-welcome { min-height:0; }
     .ask-mode .ask-chips { margin:0 0 14px; flex-direction:column; gap:8px; }
-    .ask-mode .ask-chips::before { content:'Ask about my work'; font-size:12px; color:var(--a-muted); margin-bottom:2px; }
+    .ask-mode .ask-chips::before { content:'Try asking'; font-size:12px; color:var(--a-muted); margin-bottom:2px; }
     .ask-mode .ask-chips button { text-align:left; font-size:14px; padding:10px 12px; border:1px solid var(--a-line); border-radius:10px; background:transparent; color:var(--a-fg); }
     .ask-mode .ask-chips button:hover { background:var(--a-soft); }
     :host(.dark-theme) .ask-mode .ask-chips button { background:transparent; color:var(--a-fg); border-color:var(--a-line); }
@@ -456,7 +456,7 @@
             </div>
             <div class="typing-indicator" id="typingIndicator" style="display:none; padding:8px 12px; color:#6c757d; font-style:italic; font-size:13px;">${askEndpoint ? '<span class="dots"><i></i><i></i><i></i></span> Thinking…' : 'AI is typing...'}</div>
             <div class="chat-input-container" style="display:flex; gap:8px; flex-shrink:0;">
-              <input class="chat-input" id="chatInput" maxlength="2000" placeholder="Ask me anything..." style="flex:1; padding:8px 12px; border:1px solid #dee2e6; border-radius:6px; font-size:14px; outline:none;" />
+              <input class="chat-input" id="chatInput" maxlength="2000" placeholder="${askEndpoint ? 'Ask this site anything…' : 'Ask me anything...'}" style="flex:1; padding:8px 12px; border:1px solid #dee2e6; border-radius:6px; font-size:14px; outline:none;" />
               <button class="chat-send" type="button" style="padding:8px 16px; background:#6c757d; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:500;">Send</button>
             </div>
           </div>
@@ -1031,7 +1031,7 @@
 
   const askChipsBox = shadow.getElementById('askChips');
   if (askChipsBox) {
-    ['Show me a sample project', 'What do you build with AI agents?', 'Which technologies do you use?', 'How can I contact you?'].forEach((q) => {
+    ['Show me something cool', 'How does this chat work?', 'Can an AI agent use this site?', 'What have you been shipping lately?'].forEach((q) => {
       const b = el('button', q); b.type = 'button';
       b.addEventListener('click', () => sendChatMessage(q));
       askChipsBox.appendChild(b);

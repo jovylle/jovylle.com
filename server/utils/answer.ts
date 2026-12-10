@@ -15,7 +15,7 @@ export type Block =
   | { type: 'media'; items: MediaItem[] }
   | { type: 'links'; links: { label: string; url: string }[] }
 export type Answer = { answer: string; matched: boolean; sources: { type: string; title: string; url?: string }[]; blocks: Block[] }
-const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b/i
+const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b|\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i
 
 const projectBlock = (p: CatalogProject): Block => ({
   type: 'project', slug: p.slug, title: p.title, description: p.description, tech: p.tech, links: p.links, media: p.media,
@@ -89,10 +89,11 @@ async function buildDocs(): Promise<Doc[]> {
 }
 
 const SUGGESTIONS = [
-  'Show me a sample project',
-  'What do you build with AI agents?',
+  'Show me something cool',
+  'How does this chat work?',
+  'Can an AI agent use this site?',
+  'What have you been shipping lately?',
   'Which technologies do you use?',
-  'Tell me about your projects',
   'How can I contact you?',
   'What is your work experience?',
 ]
@@ -131,6 +132,7 @@ const THANKS = /^(thanks?|thank you|thx|ty|cool|nice|great|awesome|ok|okay)\b[\s
 const ABOUT_ASSISTANT = /\b(model|modle|llm|provider|powered by|what ai|which ai)\b/i
 const ABOUT_ASSISTANT_SUBJECT = /\b(you|your|this|that|chat|bot|assistant|feature|behind|jovylle used|are)\b/i
 const NOT_ABOUT_ASSISTANT = /\b(project|app|viewer|tool|repo|built|build|portfolio|post)\b/i
+const LEAD_PROJECT_SLUG = 'project-factory'
 const MIN_SCORE = 2 // one shared body word is not enough to call a document relevant
 
 // loose: used when the AI model is unavailable. Accept weaker keyword matches (one shared word) and never return
@@ -138,7 +140,7 @@ const MIN_SCORE = 2 // one shared body word is not enough to call a document rel
 export async function answerQuestion(question: string, opts: { loose?: boolean } = {}): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
   if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
-    const text = `Hi! I'm Jovylle's portfolio assistant. I answer from his site data. Try asking:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
+    const text = `Hey! This is a small experiment: an assistant that lives on Jovylle's site. Ask it anything, or try:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
     return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }
   }
   if (q.length <= 140 && ABOUT_ASSISTANT.test(q) && ABOUT_ASSISTANT_SUBJECT.test(q) && !NOT_ABOUT_ASSISTANT.test(q)) {
@@ -163,14 +165,18 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
   const faq = bestFaq(qTokens, q)
   if (faq) return faqResponse(faq, catalog)
 
-  const ranked = catalog.map((p) => ({ p, score: scoreProject(p, qTokens) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
+  // "Show me something cool" has no topic: do not rank projects by the filler words in it, show the lead project.
+  const OPEN_ENDED = /\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i.test(q)
+  const ranked = OPEN_ENDED ? [] : catalog.map((p) => ({ p, score: scoreProject(p, qTokens) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
 
   if (DEMO_INTENT.test(q)) {
     // Demo tool: matching projects first, then projects that have a video, then the top projects.
     const picked: CatalogProject[] = []
     // "a sample project" asks for one; "demos" asks for a few.
-    const maxCards = /\b(sample|example)\s+project\b|\ba\s+(project|demo)\b/i.test(q) ? 1 : 2
-    for (const p of [...ranked.map((x) => x.p), ...catalog.filter((c) => c.media.some((m) => m.kind !== 'image' && !m.placeholder)), ...catalog]) {
+    const maxCards = /\b(sample|example)\s+project\b|\ba\s+(project|demo)\b|\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i.test(q) ? 1 : 2
+    // Open-ended asks start with the lead project (edit LEAD_PROJECT_SLUG), then fall back to the usual order.
+    const lead = OPEN_ENDED ? catalog.filter((c) => c.slug === LEAD_PROJECT_SLUG) : []
+    for (const p of [...lead, ...ranked.map((x) => x.p), ...catalog.filter((c) => c.media.some((m) => m.kind !== 'image' && !m.placeholder)), ...catalog]) {
       if (picked.length < maxCards && !picked.some((x) => x.slug === p.slug)) picked.push(p)
     }
     // Put the ones with a playable video first, keeping match order inside each group.
@@ -178,8 +184,8 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
     picked.sort((a, b) => Number(hasVideo(b)) - Number(hasVideo(a)))
     const withVideo = picked.filter(hasVideo).length
     const intro = withVideo
-      ? 'Here are some of my projects. Press play on a card to watch a demo, or open the link to try it.'
-      : 'Here are some of my projects. I have no video for these yet, so each card links to the live app or repo.'
+      ? 'Here is one to start with. Press play to watch the demo, or open the link and try it yourself.'
+      : 'Here is one to start with. There is no demo video yet, so the card links straight to the live app or repo. Go poke at it.'
     return {
       answer: `${intro}\n\n${picked.map((p) => `${p.title}: ${p.links[0]?.url || ''}`).join('\n')}`,
       matched: true,

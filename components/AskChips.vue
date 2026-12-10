@@ -1,6 +1,7 @@
 <!--
-  Prompt chips on the home page: four questions in an even two-column grid (one column on phones). Contact and demos are
-  left out on purpose: the "Get in touch" button and the sample-project chip already cover them.
+  Prompt chips on the home page: four questions in an even two-column grid (one column on phones). The copy invites
+  visitors to test the chat, not to browse a showcase. Contact is left out on purpose: the "Get in touch" button covers it.
+  Every question here must keep matching an answer in server/utils/answer.ts or public/data/faq.json; check after editing.
   No random placement, tilt or animation.
   Clicking one opens the site's floating widget (public/widget/embed-inline.js) on its chat tab and sends the
   question via window.JovylleInlineWidget.ask. That script loads after mount, so a click waits up to 4 seconds
@@ -9,7 +10,7 @@
 -->
 <template>
   <div class="ask" aria-label="Questions you can ask">
-    <p class="ask-label">Ask about my work</p>
+    <p class="ask-label">Go on, try it. Ask this site anything.</p>
     <div class="ask-row">
       <button v-for="c in prompts" :key="c" type="button" class="ask-chip" @click="ask(c)">{{ c }}</button>
     </div>
@@ -18,10 +19,10 @@
 
 <script setup>
 const prompts = [
-  'Show me a sample project',
-  'What do you build with AI agents?',
-  'Which technologies do you use?',
-  'What is your work experience?',
+  'Show me something cool',
+  'How does this chat work?',
+  'Can an AI agent use this site?',
+  'What have you been shipping lately?',
 ]
 async function ask(question) {
   for (let i = 0; i < 20 && !window.JovylleInlineWidget; i++) await new Promise((r) => setTimeout(r, 200))
