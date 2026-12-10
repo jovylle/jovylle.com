@@ -1,5 +1,7 @@
 <!--
-  Prompt chips on the home page: a tidy, centered, wrapping row. No random placement, tilt or animation.
+  Prompt chips on the home page: four questions in an even two-column grid (one column on phones). Contact and demos are
+  left out on purpose: the "Get in touch" button and the sample-project chip already cover them.
+  No random placement, tilt or animation.
   Clicking one opens the site's floating widget (public/widget/embed-inline.js) on its chat tab and sends the
   question via window.JovylleInlineWidget.ask. That script loads after mount, so a click waits up to 4 seconds
   for it. The chips sit in normal flow right under the nav buttons, so they never overlap other content and
@@ -19,8 +21,6 @@ const prompts = [
   'Show me a sample project',
   'What do you build with AI agents?',
   'Which technologies do you use?',
-  'Do you have any demos I can watch?',
-  'How can I contact you?',
   'What is your work experience?',
 ]
 async function ask(question) {
@@ -30,11 +30,12 @@ async function ask(question) {
 </script>
 
 <style scoped>
-.ask { max-width: 40rem; margin: 0 auto; padding: 0 1rem; text-align: center; }
+.ask { max-width: 42rem; margin: 0 auto; padding: 0 1rem; text-align: center; }
 .ask-label { font-size: 0.8rem; opacity: 0.6; margin: 0 0 0.75rem; letter-spacing: 0.02em; }
-.ask-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.ask-row { display: grid; grid-template-columns: 1fr; gap: 0.5rem; }
+@media (min-width: 560px) { .ask-row { grid-template-columns: 1fr 1fr; } }
 .ask-chip {
-  font-size: 0.85rem; line-height: 1.2; padding: 0.45rem 0.9rem; border-radius: 999px;
+  font-size: 0.85rem; line-height: 1.2; padding: 0.55rem 0.9rem; letter-spacing: 0.01em; border-radius: 999px;
   border: 1px solid #d1d5db; background: transparent; color: inherit; cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }

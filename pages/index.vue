@@ -10,43 +10,27 @@
             alt="programmer person"
           />
         </div> -->
-        <div class=" lg:pr-0 p-5 sm:p-10 space-y-4 flex items-center flex-col text-center">
-          <h1 class="text-3xl sm:text-4xl font-semibold uppercase my_hover">
+        <div class="px-5 pt-10 pb-6 sm:px-10 flex items-center flex-col text-center gap-3">
+          <h1 class="text-3xl sm:text-4xl font-semibold uppercase my_hover my-0">
             It's me, Jovylle
           </h1>
-          <p class="text-xl dark:text-ternary-light py-3 max-w-[300px]">AI Engineer — Agent Systems &amp; Automation</p>
+          <p class="text-xl dark:text-ternary-light max-w-[460px] mt-3">AI Engineer — Agent Systems &amp; Automation</p>
           <p class="text-sm text-gray-600 dark:text-gray-400 max-w-[400px]">
             I build LLM agents, MCP servers and the pipelines that keep them running in production
           </p>
-          <p class="text-xs text-gray-500 dark:text-gray-400">
-            Check out
-            <a
-              href="https://github.com/jovylle"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-gray-700 dark:text-gray-200 underline decoration-dashed decoration-1"
-            >
-              github.com/jovylle
-            </a>
-            — it’s the best.
-          </p>
-          <UiDivider />
-          <div class="flex flex-wrap items-center justify-center gap-3">
+          <div class="mt-4">
             <NuxtLink to="/contact/">
               <UiButton variant="primary">Get in touch</UiButton>
             </NuxtLink>
-            <NuxtLink to="/highlights/">
-              <UiButton variant="outline-dashed">AI & Solutions</UiButton>
-            </NuxtLink>
-            <a href="https://hub.jovylle.com" target="_blank" rel="noopener noreferrer">
-              <UiButton variant="outline-dashed">
-                Blog & Hub <span aria-hidden="true" class="text-xs opacity-60 ml-0.5">↗</span>
-              </UiButton>
-            </a>
-            <NuxtLink to="/personal-projects/">
-              <UiButton variant="outline-dashed">Projects Archive</UiButton>
-            </NuxtLink>
           </div>
+          <!-- The site header is hidden on the home page, so these links are the way to the rest of the site. -->
+          <nav aria-label="Explore" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-base">
+            <NuxtLink to="/highlights/" class="home-link">AI &amp; Solutions</NuxtLink>
+            <NuxtLink to="/personal-projects/" class="home-link">Projects Archive</NuxtLink>
+            <NuxtLink to="/agents/" class="home-link">Agents</NuxtLink>
+            <a href="https://hub.jovylle.com" target="_blank" rel="noopener noreferrer" class="home-link">Blog &amp; Hub <span aria-hidden="true" class="text-xs opacity-60">↗</span></a>
+            <a href="https://github.com/jovylle" target="_blank" rel="noopener noreferrer" class="home-link">GitHub <span aria-hidden="true" class="text-xs opacity-60">↗</span></a>
+          </nav>
         </div>
       </div>
     </section>
@@ -82,4 +66,7 @@
   // console.log('server apis');
 
 </script>
-<style></style>
+<style scoped>
+.home-link { text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: #9ca3af; }
+.home-link:hover { text-decoration-color: currentColor; }
+</style>
