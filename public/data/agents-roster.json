@@ -1,0 +1,86 @@
+{
+  "_readme": "The crew shown on /agents and used by the site chat. Edit this file to change the page. groups[].agents[]: name, model (what runs it), does (one or two plain sentences).",
+  "intro": "I don't work alone. These are the AI agents I use to plan, write, review and research, and what each one is good for.",
+  "groups": [
+    {
+      "title": "Plan and orchestrate",
+      "agents": [
+        {
+          "name": "Orchestrator",
+          "model": "Claude Sonnet or Opus",
+          "does": "Plans the work, splits it into pieces, hands each piece to a worker, reviews what comes back and talks to me. It does not do the bulk work itself."
+        }
+      ]
+    },
+    {
+      "title": "Write code",
+      "agents": [
+        {
+          "name": "Claude Code worker",
+          "model": "Claude Haiku 5.5",
+          "does": "The default worker for bounded jobs: edits, searches, builds and test runs."
+        },
+        {
+          "name": "OpenCode worker",
+          "model": "DeepSeek V4.1 Flash through OpenCode Go",
+          "does": "Cheap and fast for bulk edits and first drafts."
+        },
+        {
+          "name": "Kiro agent",
+          "model": "Claude Haiku or Sonnet 5.5",
+          "does": "Spec-driven features and bug fixes, in the IDE and the terminal."
+        }
+      ]
+    },
+    {
+      "title": "Review",
+      "agents": [
+        {
+          "name": "Semantic reviewer",
+          "model": "Claude Sonnet",
+          "does": "Reads a diff like a colleague would, then writes a review and a verdict."
+        },
+        {
+          "name": "Visual reviewers",
+          "model": "Claude Haiku 5.5",
+          "does": "Open the site in a real browser, take screenshots and report layout and wording problems. They checked this site's chat widget, including full page and mobile."
+        }
+      ]
+    },
+    {
+      "title": "Research",
+      "agents": [
+        {
+          "name": "Research worker",
+          "model": "Gemini Flash",
+          "does": "Read-only reading and searching, so the other agents get facts before they build."
+        }
+      ]
+    },
+    {
+      "title": "Run in the background",
+      "agents": [
+        {
+          "name": "Hermes",
+          "model": "Any model through OpenCode",
+          "does": "An agent runner for longer jobs. I wrote a plugin that lets it use OpenCode's model catalog."
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "agents": [
+        {
+          "name": "This site's chat",
+          "model": "Site data first, then DeepSeek V4.1 Flash, then OpenAI",
+          "does": "Answers from the data on this site for free. When nothing matches, it asks a model that can look things up with the same tools as the MCP server."
+        },
+        {
+          "name": "MCP server",
+          "model": "No model, read-only",
+          "does": "Lets other agents read this site: profile, projects, posts and pages."
+        }
+      ]
+    }
+  ]
+}

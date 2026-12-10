@@ -4,7 +4,7 @@
 //   fallback for questions `ask` could not answer).
 // Rules: every tool must stay read-only and public. Never add a tool that writes, sends or spends.
 import { answerQuestion } from './answer'
-import { getActivity, getHighlights, getPosts, getProfile, getTimeline, PAGES, SITE_BASE } from './agentSite'
+import { getRoster, getHighlights, getPosts, getProfile, getTimeline, PAGES, SITE_BASE } from './agentSite'
 
 export const MAX_QUERY = 200
 
@@ -23,8 +23,8 @@ export const TOOLS = [
     inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
   },
   {
-    name: 'get_agent_activity',
-    description: 'Recent commit activity across the repos Jovylle builds with coding agents. Public repos show subjects; private repos are counted only.',
+    name: 'list_agents',
+    description: 'The AI agents Jovylle works with (orchestrator, coders, reviewers, researchers) and what each one does.',
     inputSchema: { type: 'object', properties: {} },
   },
   {
@@ -64,8 +64,8 @@ export async function callTool(name: string, args: Record<string, any>) {
         posts: posts.filter(has),
       })
     }
-    case 'get_agent_activity':
-      return text(getActivity())
+    case 'list_agents':
+      return text(getRoster())
     case 'ask': {
       const r = await answerQuestion(String(args.question || ''))
       return { ...text(`${r.answer}\n\nSources: ${r.sources.map((x) => x.url).filter(Boolean).join(', ') || 'none'}`), isError: !r.matched }

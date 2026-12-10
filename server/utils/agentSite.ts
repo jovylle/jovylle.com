@@ -7,7 +7,7 @@ import highlights from '../../public/data/highlights.json'
 import faqData from '../../public/data/faq.json'
 import demos from '../../public/data/project-demos.json'
 import projectsSnapshot from '../../public/data/personal-projects.snapshot.json'
-import activity from '../../public/data/agent-activity.json'
+import roster from '../../public/data/agents-roster.json'
 
 export const SITE_BASE = 'https://jovylle.com'
 const BLOG_INDEX = 'https://content.jovylle.com/data/blogs/index.json'
@@ -19,7 +19,7 @@ export const PAGES = [
   { path: '/', title: 'Home', about: 'Landing page.' },
   { path: '/highlights', title: 'AI & Solutions', about: 'Technical problems solved and systems built.' },
   { path: '/personal-projects', title: 'Projects', about: 'Catalog of personal projects and tools.' },
-  { path: '/agents', title: 'Agents', about: 'Live feed of the work my coding agents and I ship.' },
+  { path: '/agents', title: 'Agents', about: 'The AI agents I work with to plan, write, review and research, and a read-only MCP server for yours.' },
   { path: '/impact', title: 'Impact', about: 'Outcomes and results.' },
   { path: '/ecosystem', title: 'Ecosystem', about: 'How the projects connect as one platform.' },
   { path: '/resume', title: 'Resume', about: 'Experience, skills and education.' },
@@ -38,7 +38,7 @@ export const getProfile = (): Json => ({
 
 export const getTimeline = (): any[] => (resume as Json).timeline || []
 
-export const getActivity = (): Json => activity as Json
+export const getRoster = (): Json => roster as Json
 
 // Highlights come from the content CDN so they stay current; the bundled copy is the fallback.
 // Both CDN reads are cached in memory for 5 minutes so /mcp calls cannot hammer the CDN.
@@ -111,21 +111,13 @@ export function toMarkdownHighlights(items: any[]): string {
     .join('\n\n')
 }
 
-export function toMarkdownActivity(): string {
-  const a = getActivity()
-  const lines = [
-    `Generated ${a.generatedAt}. Since ${a.since}.`,
-    `${a.totals?.commits ?? 0} commits across ${a.totals?.repos ?? 0} repositories (${a.totals?.publicRepos ?? 0} public).`,
+export function toMarkdownRoster(): string {
+  const r = getRoster()
+  return [
+    r.intro,
     '',
-    ...(a.publicRepos || []).flatMap((r: any) => [
-      `### ${r.name}${r.url ? ` (${r.url})` : ''}`,
-      r.description || '',
-      `${r.commits} commits, last on ${r.lastCommit || 'n/a'}`,
-      ...(r.recent || []).map((c: any) => `- ${c.date.slice(0, 10)} ${c.subject}`),
-      '',
-    ]),
-  ]
-  return lines.join('\n')
+    ...(r.groups || []).flatMap((g: any) => [`### ${g.title}`, ...(g.agents || []).map((x: any) => `- ${x.name} (${x.model}): ${x.does}`), '']),
+  ].join('\n')
 }
 
 export type MediaItem = { kind: 'image' | 'video' | 'youtube'; src: string; poster?: string; caption?: string; placeholder?: boolean }

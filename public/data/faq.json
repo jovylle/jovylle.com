@@ -114,20 +114,26 @@
       ]
     },
     {
-      "id": "agent-activity",
+      "id": "agents-crew",
       "questions": [
-        "How much do you build with agents?",
-        "How many commits do you make?",
-        "What have you built recently?"
+        "What agents do you use?",
+        "Which AI agents do you work with?",
+        "Who reviews your code?",
+        "How do you use AI agents?"
       ],
       "keywords": [
-        "commits",
-        "recent",
-        "activity",
-        "shipping",
-        "lately"
+        "agents",
+        "crew",
+        "reviewer",
+        "orchestrator",
+        "coding",
+        "workers",
+        "claude",
+        "opencode",
+        "kiro",
+        "hermes"
       ],
-      "answer": "I ship with coding agents every day. The Agents page shows my real commit history across all my repositories, with recent commits from the public ones.",
+      "answer": "I work with a small crew of AI agents: an orchestrator that plans and delegates, workers that write code (Claude Code, OpenCode, Kiro), reviewers that read diffs and check the site in a real browser, and a research worker. The Agents page lists each one and what it does.",
       "links": [
         {
           "label": "Agents page",

@@ -4,7 +4,7 @@
 // overlap with the question, and return the best matches with their source links. If nothing scores,
 // say so and suggest questions. It never invents text: every sentence comes from a document.
 // Prototype limits: keyword matching only, English only, no follow-up memory.
-import { PAGES, SITE_BASE, getActivity, getCatalog, getFaq, getHighlights, getPosts, getProfile, getTimeline, type CatalogProject, type MediaItem } from './agentSite'
+import { PAGES, SITE_BASE, getRoster, getCatalog, getFaq, getHighlights, getPosts, getProfile, getTimeline, type CatalogProject, type MediaItem } from './agentSite'
 
 export const MAX_QUESTION_CHARS = 300
 
@@ -46,7 +46,7 @@ const tokens = (s: string) =>
 async function buildDocs(): Promise<Doc[]> {
   const p = getProfile()
   const [highlights, posts] = await Promise.all([getHighlights(), getPosts()])
-  const a = getActivity()
+  const roster: any = getRoster()
   const docs: Doc[] = []
 
   docs.push({ type: 'profile', title: `${p.name}, ${p.title}`, text: (p.summary || []).join(' '), url: SITE_BASE })
@@ -68,8 +68,8 @@ async function buildDocs(): Promise<Doc[]> {
   for (const post of posts) docs.push({ type: 'post', title: post.title, text: post.excerpt, url: post.url })
   docs.push({
     type: 'agents',
-    title: 'Agent activity',
-    text: `${a.totals?.commits ?? 0} commits across ${a.totals?.repos ?? 0} repositories since ${a.since}, built with coding agents. Public repos: ${(a.publicRepos || []).map((r: any) => r.name).join(', ')}.`,
+    title: 'The agents I work with',
+    text: (roster.groups || []).map((g: any) => `${g.title}: ${(g.agents || []).map((x: any) => `${x.name} (${x.model})`).join(', ')}.`).join(' '),
     url: `${SITE_BASE}/agents`,
   })
   docs.push({
