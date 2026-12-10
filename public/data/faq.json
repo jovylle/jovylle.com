@@ -74,18 +74,16 @@
         "bot",
         "chatbot",
         "claude",
-        "deepseek",
         "gpt",
         "llm",
         "model",
         "modle",
         "openai",
-        "opencode",
         "powered",
         "provider",
         "real"
       ],
-      "answer": "This chat answers from the data on my site first: my profile, projects, posts and agent activity. Those replies are tagged \"From site data\" and cost nothing. When nothing on the site matches, it asks an AI model: DeepSeek V4.1 Flash through OpenCode Go, with OpenAI as the backup. Those replies are tagged \"AI answer\"."
+      "answer": "This chat answers from the data on my site first: my profile, projects, posts and my team of agents. Those replies are tagged \"From site data\" and cost nothing. When nothing on the site matches, it asks an AI model, with a backup model if the first one fails. Those replies are tagged \"AI answer\"."
     },
     {
       "id": "mcp-server",
@@ -101,7 +99,7 @@
         "llms",
         "api"
       ],
-      "answer": "Yes. This site has a read-only MCP server at https://jovylle.com/mcp with tools for my profile, projects, posts and agent activity, plus llms.txt for plain-text access. Add it to Claude Code with: claude mcp add --transport http jovylle https://jovylle.com/mcp",
+      "answer": "Yes. This site has a read-only MCP server at https://jovylle.com/mcp with tools for my profile, projects, posts and agents, plus llms.txt for plain-text access. Add that URL to any MCP client that supports HTTP servers. No sign-in needed.",
       "links": [
         {
           "label": "Agents page",
@@ -127,13 +125,9 @@
         "reviewer",
         "orchestrator",
         "coding",
-        "workers",
-        "claude",
-        "opencode",
-        "kiro",
-        "hermes"
+        "workers"
       ],
-      "answer": "I work with a small crew of AI agents: an orchestrator that plans and delegates, workers that write code (Claude Code, OpenCode, Kiro), reviewers that read diffs and check the site in a real browser, and a research worker. The Agents page lists each one and what it does.",
+      "answer": "I work with a small crew of AI agents: an orchestrator that plans and delegates, workers that write code, reviewers that read diffs and check the site in a real browser, and a research worker. The Agents page lists each one and what it does.",
       "links": [
         {
           "label": "Agents page",

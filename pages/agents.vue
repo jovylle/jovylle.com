@@ -25,9 +25,9 @@
 
     <h3 class="text-lg font-semibold mt-12 mb-3 !my-0 pt-12">Point your agent at this site</h3>
     <p class="text-sm text-gray-700 dark:text-gray-300">
-      This site has a read-only MCP server and plain-text indexes. Add it to Claude Code, Kiro or any MCP client:
+      This site has a read-only MCP server and plain-text indexes. Add this URL to any MCP client that supports HTTP servers. No sign-in needed:
     </p>
-    <pre class="mt-3 p-4 rounded bg-gray-900 text-gray-100 text-sm overflow-x-auto"><code>claude mcp add --transport http jovylle https://jovylle.com/mcp</code></pre>
+    <pre class="mt-3 p-4 rounded bg-gray-900 text-gray-100 text-sm overflow-x-auto"><code>https://jovylle.com/mcp</code></pre>
     <p class="text-sm mt-3">
       Tools: get_profile, list_projects, get_project, list_posts, search, ask, list_pages. Text versions:
       <a href="/llms.txt" class="underline">llms.txt</a>,

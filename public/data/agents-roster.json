@@ -1,5 +1,5 @@
 {
-  "_readme": "The crew shown on /agents and used by the site chat. Edit this file to change the page. groups[].agents[]: name, model (what runs it), does (one or two plain sentences).",
+  "_readme": "The crew shown on /agents and used by the site chat. Edit this file to change the page. groups[].agents[]: name, model (a plain description of the model tier, no product names on purpose), does (one or two plain sentences).",
   "intro": "I don't work alone. These are the AI agents I use to plan, write, review and research, and what each one is good for.",
   "groups": [
     {
@@ -7,7 +7,7 @@
       "agents": [
         {
           "name": "Orchestrator",
-          "model": "Claude Sonnet or Opus",
+          "model": "A strong reasoning model",
           "does": "Plans the work, splits it into pieces, hands each piece to a worker, reviews what comes back and talks to me. It does not do the bulk work itself."
         }
       ]
@@ -16,19 +16,19 @@
       "title": "Write code",
       "agents": [
         {
-          "name": "Claude Code worker",
-          "model": "Claude Haiku 5.5",
+          "name": "Coding worker",
+          "model": "A small, fast model",
           "does": "The default worker for bounded jobs: edits, searches, builds and test runs."
         },
         {
-          "name": "OpenCode worker",
-          "model": "DeepSeek V4.1 Flash through OpenCode Go",
+          "name": "Bulk worker",
+          "model": "A low-cost model",
           "does": "Cheap and fast for bulk edits and first drafts."
         },
         {
-          "name": "Kiro agent",
-          "model": "Claude Haiku or Sonnet 5.5",
-          "does": "Spec-driven features and bug fixes, in the IDE and the terminal."
+          "name": "Spec and bug-fix agent",
+          "model": "A mid-size model",
+          "does": "Spec-driven features and bug fixes, in the editor and the terminal."
         }
       ]
     },
@@ -37,12 +37,12 @@
       "agents": [
         {
           "name": "Semantic reviewer",
-          "model": "Claude Sonnet",
+          "model": "A strong reasoning model",
           "does": "Reads a diff like a colleague would, then writes a review and a verdict."
         },
         {
           "name": "Visual reviewers",
-          "model": "Claude Haiku 5.5",
+          "model": "A small, fast model",
           "does": "Open the site in a real browser, take screenshots and report layout and wording problems. They checked this site's chat widget, including full page and mobile."
         }
       ]
@@ -52,7 +52,7 @@
       "agents": [
         {
           "name": "Research worker",
-          "model": "Gemini Flash",
+          "model": "A fast model",
           "does": "Read-only reading and searching, so the other agents get facts before they build."
         }
       ]
@@ -61,9 +61,9 @@
       "title": "Run in the background",
       "agents": [
         {
-          "name": "Hermes",
-          "model": "Any model through OpenCode",
-          "does": "An agent runner for longer jobs. I wrote a plugin that lets it use OpenCode's model catalog."
+          "name": "Background runner",
+          "model": "Any model",
+          "does": "Runs longer jobs on its own, so I can pick the result up later and read what it did."
         }
       ]
     },
@@ -72,7 +72,7 @@
       "agents": [
         {
           "name": "This site's chat",
-          "model": "Site data first, then DeepSeek V4.1 Flash, then OpenAI",
+          "model": "Site data first, then an AI model, with a backup if it fails",
           "does": "Answers from the data on this site for free. When nothing matches, it asks a model that can look things up with the same tools as the MCP server."
         },
         {
