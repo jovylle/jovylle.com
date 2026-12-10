@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
+Disallow: /impact
 
 Sitemap: https://jovylle.com/sitemap.xml
 

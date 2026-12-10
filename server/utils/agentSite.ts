@@ -20,7 +20,6 @@ export const PAGES = [
   { path: '/highlights', title: 'AI & Solutions', about: 'Technical problems solved and systems built.' },
   { path: '/personal-projects', title: 'Projects', about: 'Catalog of personal projects and tools.' },
   { path: '/agents', title: 'Agents', about: 'The AI agents I work with to plan, write, review and research, and a read-only MCP server for yours.' },
-  { path: '/impact', title: 'Impact', about: 'Outcomes and results.' },
   { path: '/ecosystem', title: 'Ecosystem', about: 'How the projects connect as one platform.' },
   { path: '/resume', title: 'Resume', about: 'Experience, skills and education.' },
   { path: '/uses', title: 'Uses', about: 'Tools and setup.' },

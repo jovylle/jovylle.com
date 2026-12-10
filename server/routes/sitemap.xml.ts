@@ -15,7 +15,6 @@ const TOP_LEVEL_ROUTES = [
   '/resume',
   '/contact',
   '/ecosystem',
-  '/impact',
   '/highlights',
   '/agents',
   '/personal-projects',

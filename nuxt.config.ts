@@ -135,7 +135,6 @@ export default defineNuxtConfig({
         "/contact",
         "/game",
         "/resume",
-        "/impact",
         "/agents",
         "/llms.txt",
         "/llms-full.txt",
