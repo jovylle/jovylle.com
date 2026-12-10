@@ -18,19 +18,7 @@
           <p class="text-sm text-gray-600 dark:text-gray-400 max-w-[400px]">
             LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.
           </p>
-          <div class="mt-4">
-            <NuxtLink to="/contact/">
-              <UiButton variant="primary">Get in touch</UiButton>
-            </NuxtLink>
-          </div>
-          <!-- The site header is hidden on the home page, so these links are the way to the rest of the site. -->
-          <nav aria-label="Explore" class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-base">
-            <NuxtLink to="/highlights/" class="home-link">AI &amp; Solutions</NuxtLink>
-            <NuxtLink to="/personal-projects/" class="home-link">Projects Archive</NuxtLink>
-            <NuxtLink to="/agents/" class="home-link">Agents</NuxtLink>
-            <a href="https://hub.jovylle.com" target="_blank" rel="noopener noreferrer" class="home-link">Blog &amp; Hub <span aria-hidden="true" class="text-xs opacity-60">↗</span></a>
-            <a href="https://github.com/jovylle" target="_blank" rel="noopener noreferrer" class="home-link">GitHub <span aria-hidden="true" class="text-xs opacity-60">↗</span></a>
-          </nav>
+          <HomeIconLinks class="mt-5" />
         </div>
       </div>
     </section>
