@@ -8,7 +8,7 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "AI engineer in Cebu, Philippines. I build and operate LLM agent systems in production: agent orchestration, MCP servers, RAG, and autonomous delivery pipelines — plus the full-stack work underneath them.",
+            "A portfolio you can talk to. Jovylle Bermudez, AI engineer in Cebu, builds LLM agents, MCP servers and autonomous pipelines. Ask the site anything.",
         },
         {
           name: "keywords",
@@ -22,7 +22,7 @@ export default defineNuxtConfig({
         {
           property: "og:description",
           content:
-            "AI engineer in Cebu building LLM agent systems in production: orchestration, MCP servers, RAG, and autonomous delivery pipelines.",
+            "A portfolio you can talk to. Ask it anything. AI engineer in Cebu building LLM agents, MCP servers and autonomous pipelines.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -48,7 +48,7 @@ export default defineNuxtConfig({
         {
           name: "twitter:description",
           content:
-            "AI engineer in Cebu building LLM agent systems in production: orchestration, MCP servers, RAG, and autonomous delivery pipelines.",
+            "A portfolio you can talk to. Ask it anything. AI engineer in Cebu building LLM agents, MCP servers and autonomous pipelines.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
