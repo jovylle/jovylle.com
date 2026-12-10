@@ -3,7 +3,7 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "AI Engineer — Agent Systems & Automation | Jovylle Bermudez, Cebu",
+      title: "Jovylle Bermudez — AI engineer in Cebu",
       meta: [
         {
           name: "description",
@@ -17,7 +17,7 @@ export default defineNuxtConfig({
         },
         {
           property: "og:title",
-          content: "AI Engineer — Agent Systems & Automation | Jovylle Bermudez, Cebu",
+          content: "Jovylle Bermudez — AI engineer in Cebu",
         },
         {
           property: "og:description",
@@ -41,10 +41,10 @@ export default defineNuxtConfig({
         },
         {
           property: "og:image:alt",
-          content: "Jovylle Bermudez — AI Engineer, Agent Systems & Automation, Cebu",
+          content: "Jovylle Bermudez, AI engineer in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "AI Engineer — Agent Systems & Automation | Jovylle Bermudez, Cebu" },
+        { name: "twitter:title", content: "Jovylle Bermudez — AI engineer in Cebu" },
         {
           name: "twitter:description",
           content:
@@ -65,7 +65,7 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Jovylle Bermudez",
-            jobTitle: "AI Engineer — Agent Systems & Automation",
+            jobTitle: "AI Engineer",
             description:
               "AI engineer in Cebu, Philippines, building and operating LLM agent systems in production: agent orchestration, MCP servers, retrieval-augmented generation, and autonomous delivery pipelines, on a nine-year full-stack foundation.",
             url: "https://jovylle.com",

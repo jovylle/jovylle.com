@@ -5,7 +5,7 @@ const personSchema = {
   name: 'Jovylle Bermudez',
   alternateName: 'Jo Bermudez',
   url: 'https://jovylle.com',
-  jobTitle: 'AI Engineer — Agent Systems & Automation',
+  jobTitle: 'AI Engineer',
   addressCountry: 'PH',
   sameAs: ['https://facebook.com/twero'],
 }

@@ -14,9 +14,9 @@
           <h1 class="text-3xl sm:text-4xl font-semibold uppercase my_hover my-0">
             It's me, Jovylle
           </h1>
-          <p class="text-xl dark:text-ternary-light max-w-[460px] mt-3">AI Engineer — Agent Systems &amp; Automation</p>
+          <p class="text-xl dark:text-ternary-light max-w-[460px] mt-3">I build AI agents that do real work</p>
           <p class="text-sm text-gray-600 dark:text-gray-400 max-w-[400px]">
-            I build LLM agents, MCP servers and the pipelines that keep them running in production
+            LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.
           </p>
           <div class="mt-4">
             <NuxtLink to="/contact/">
