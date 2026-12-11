@@ -3,9 +3,7 @@
   visitors to test the chat, not to browse a showcase. Contact is left out on purpose: the "Get in touch" button covers it.
   Every question here must keep matching an answer in server/utils/answer.ts or public/data/faq.json; check after editing.
   No random placement, tilt or animation.
-  Clicking one opens the site's floating widget (public/widget/embed-inline.js) on its chat tab and sends the
-  question via window.JovylleInlineWidget.ask. That script loads after mount, so a click waits up to 4 seconds
-  for it. The chips sit in normal flow right under the nav buttons, so they never overlap other content and
+  Clicking one sends the question to the home thread (composables/useHomeChat.js). The chips sit in normal flow right under the nav buttons, so they never overlap other content and
   stay above the fold on a laptop.
 -->
 <template>
@@ -18,15 +16,14 @@
 </template>
 
 <script setup>
+import { useHomeChat } from '~/composables/useHomeChat'
 const prompts = [
   'Show me something cool',
   'How does this chat work?',
   'Can an AI agent use this site?',
 ]
-async function ask(question) {
-  for (let i = 0; i < 20 && !window.JovylleInlineWidget; i++) await new Promise((r) => setTimeout(r, 200))
-  window.JovylleInlineWidget?.ask(question)
-}
+const { send } = useHomeChat()
+const ask = (question) => send(question)
 </script>
 
 <style scoped>

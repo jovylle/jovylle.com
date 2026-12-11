@@ -117,8 +117,9 @@
 // 'jovylle-widget-theme' window event whenever it changes (also once at load, with the saved or OS theme). This layout
 // listens and copies it into darkMode, and calls JovylleInlineWidget.setTheme when the page toggle is used.
 //
-// Home console: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), so the chat becomes a full-page console after
-// the first message. On other routes it calls setHomeMode(false) and the chat is the top-right launcher and panel.
+// Home chat: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), which hides the widget launcher, because the home
+// page has its own scrollable thread (pages/index.vue). On other routes it calls setHomeMode(false) and the chat is the
+// top-right launcher and panel.
 //
 // Widget injection: mounted() appends embed-inline.js with top-right and medium, but only
 // if no `script[data-jovylle-embed]` exists. The plugin at plugins/widget-embed.client.ts

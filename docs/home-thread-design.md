@@ -1,6 +1,7 @@
 # Home thread design
 
-Status: DRAFT for approval. No code is written until this is agreed.
+Status: APPROVED 2026-12 and built for the home page (step 1 and 2 of the plan, plus `explain` blocks for steps and flow). Not built yet: image/video tools for the model, model-chosen explainers (comparison), prompt hardening in `/api/chatbot` (needs approval), jump-to-latest button (replies are not streamed yet).
+The home thread is `pages/index.vue` + `composables/useHomeChat.js` + `components/home/*`. The widget stays a separate component for every other page and no longer has a console mode. The two do not share a conversation.
 Replaces the full-screen console overlay (`:host(.console)` in `public/widget/embed-inline.js`) with one normal scrollable page.
 
 ## Goal
@@ -15,7 +16,11 @@ The home page is one document that scrolls. The hero stays at the top, the conve
 | b | New answer | Scroll so the start of the answer is at the top of the viewport (current behavior). A "Jump to latest" button appears when the user is above the bottom while a reply streams. |
 | c | Steps row | Collapsed by default. Shows a one-line summary of real steps only. |
 | d | Model order | `MODEL_ORDER=opencode,openai`: OpenCode Go DeepSeek 4.1 Flash first, OpenAI GPT-6 Luna second. Already set in Cloudflare production. |
-| e | Agentic idea | Not shared yet. The block list below has a reserved slot (`custom`) so a new block type can be added without changing the renderer. |
+| e | Agentic idea | General free chat for visitors, with tools that show projects, images, video and visual explainers. The `custom` slot stays reserved for later ideas. |
+| f | Scope of chat | Answers any topic. Fixed server-side system prompt with Jovylle's facts attached on every turn. Visitor text is only ever a user message. Close the `aiSolutions` and `profile` system-prompt paths (needs approval, touches `/api/chatbot`). |
+| g | Explainer templates | Model returns JSON (`template`, `title`, items, icon names), never raw HTML. Our components render it with Lucide outline icons. First three: `steps`, `comparison`, `flow`. Later: timeline, pros/cons, stat, code. |
+| h | Media | `image` and `video` blocks, whitelisted sources only (own `public/`, YouTube, Cloudflare Stream). |
+| i | Budget | Free for visitors. Per-visitor 50/day, global 1,500/day (env vars), hard monthly limit on the provider account. Friendly "come back tomorrow" at the cap. |
 
 ## Layout (1280 x 800 reference)
 

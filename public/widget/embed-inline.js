@@ -30,8 +30,8 @@
 //                                  through. Leave unset on third-party embeds: the endpoint has no CORS.
 //                                  window.JovylleInlineWidget.ask(question) opens the chat and sends a question.
 //                                  window.JovylleInlineWidget.setHomeMode(true|false): the layout calls it. On the home page the launcher is
-//                                  hidden until the first ask(), then the widget fills the viewport as a chat console (class `console`,
-//                                  html.jv-console hides the hero). Elsewhere it is the top-right launcher and panel; the chat persists.
+//                                  hidden (class home-idle): the home thread (pages/index.vue, composables/useHomeChat.js) is the chat there.
+//                                  Elsewhere it is the top-right launcher and panel. The two chats do not share a conversation.
 //                                  A 429 'budget' from the chatbot endpoint shows the daily-limit note plus the closest site-data answer.
 //                                  Setting it also switches the panel to "ask mode": a calmer solid-border
 //                                  style (all rules under .ask-mode), the title defaults to "Ask Jovylle",
@@ -399,28 +399,8 @@
       :host(.fullscreen) { padding:0 !important; }
       :host(.fullscreen) .ask-mode .mystery-widget-container { max-width:none !important; width:100vw !important; height:100vh !important; height:100dvh !important; max-height:100vh !important; border-radius:0 !important; }
     }
-    /* Console mode (home page, ask mode only): after the first message the widget fills the viewport like a chat app. A centered
-       column, assistant text without a bubble, the composer pinned at the bottom. Leaving the home page returns to the launcher
-       and panel (setHomeMode). On the home page before the first message the launcher is hidden (home-idle): the hero is the UI. */
+    /* Home page (setHomeMode): the launcher is hidden (home-idle) because the home thread is the chat there. */
     :host(.home-idle) .mystery-widget-button { display:none !important; }
-    :host(.console) { width:100vw !important; height:100vh !important; height:100dvh !important; top:0 !important; left:0 !important; right:0 !important; bottom:0 !important; max-width:none !important; pointer-events:auto; background:var(--c-bg); }
-    :host(.console) { --c-bg:#f6f7f8; }
-    :host(.console.dark-theme) { --c-bg:#1E3851; }
-    :host(.console) .mystery-widget-button, :host(.console) [data-action="fullscreen"], :host(.console) [data-tab="chat"] { display:none !important; }
-    :host(.console) .ask-mode .mystery-widget-container { position:absolute !important; top:0 !important; right:0 !important; bottom:0 !important; left:0 !important; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; transform:none !important; }
-    :host(.console) .ask-mode .mystery-widget-header { border-bottom:0; padding:14px 20px; }
-    :host(.console) .ask-mode .mystery-widget-content { padding:0 16px 16px; display:flex; justify-content:center; }
-    :host(.console) .ask-mode #chatTab { width:100%; max-width:760px; height:100%; }
-    :host(.console) .ask-mode .chat-message { max-width:100%; font-size:16px; line-height:1.65; padding:0; background:transparent; margin-bottom:18px; }
-    :host(.console) .ask-mode .chat-message.user { max-width:80%; padding:10px 16px; border-radius:18px; background:var(--a-soft); color:var(--a-fg); margin-left:auto; width:fit-content; display:block; }
-    :host(.console.dark-theme) .ask-mode .chat-message.user { background:var(--a-soft); color:var(--a-fg); }
-    :host(.console.dark-theme) .ask-mode .chat-message.assistant { background:transparent; }
-    :host(.console) .ask-mode .chat-messages { padding:8px 4px 0 !important; }
-    :host(.console) .ask-mode .chat-input-container { background:var(--a-soft); border:1px solid var(--a-line); border-radius:18px; padding:8px; align-items:center; }
-    :host(.console) .ask-mode .chat-input { border:0 !important; background:transparent !important; font-size:16px !important; }
-    :host(.console) .ask-mode .chat-input:focus { box-shadow:none; }
-    :host(.console) .ask-mode .chat-send { border-radius:12px !important; }
-    :host(.console) .ask-mode .ask-card { max-width:100%; }
     .ask-mode * { scrollbar-width:thin; scrollbar-color:var(--a-muted) transparent; }
     @media (max-width: 480px) { .ask-mode .ask-card img { max-height:150px; } }
   `;
@@ -554,7 +534,7 @@
   document.addEventListener('click', (e) => {
     const path = e.composedPath ? e.composedPath() : [];
     const clickedInside = Array.isArray(path) ? path.includes(host) : host.contains(e.target);
-    if (state.isOpen && !clickedInside && !consoleOn) close();
+    if (state.isOpen && !clickedInside) close();
   });
   if (supportLink) {
     supportLink.addEventListener('click', (e) => {
@@ -941,7 +921,7 @@
     chatInput.focus();
   }
   const clearBtn = shadow.querySelector('[data-action="clear"]');
-  if (clearBtn) clearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearChat(); exitConsole(true); });
+  if (clearBtn) clearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearChat(); });
 
   // One id per page load, sent with model requests so the server can group a conversation.
   const chatSessionId = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'w' + Date.now() + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
@@ -1467,42 +1447,22 @@ function handleAutoOpenForNotifications() {
     console.log('🎮 Leaderboard enabled and loaded');
   }
 
-  // Home console (see the console CSS above). setHomeMode(true) is called by the layout on "/". The first ask() there
-  // switches to the console; leaving the home page closes it but keeps the conversation in the top-right panel.
+  // Home mode: on "/" the launcher is hidden because the home thread is the chat. Elsewhere it is the top-right launcher and panel.
   let homeMode = false;
-  let consoleOn = false;
-  function enterConsole() {
-    if (!askEndpoint || consoleOn) return;
-    consoleOn = true;
-    host.classList.remove('home-idle');
-    host.classList.add('console');
-    document.documentElement.classList.add('jv-console');
-    lockBodyScroll(true);
-    open();
-  }
-  function exitConsole(toHero) {
-    if (!consoleOn) return;
-    consoleOn = false;
-    host.classList.remove('console');
-    document.documentElement.classList.remove('jv-console');
-    lockBodyScroll(false);
-    close();
-    if (toHero && homeMode) host.classList.add('home-idle');
-  }
   function setHomeMode(on) {
     if (!askEndpoint) return;
     homeMode = !!on;
-    if (homeMode) { if (state.hasStartedChat) enterConsole(); else host.classList.add('home-idle'); }
-    else { host.classList.remove('home-idle'); exitConsole(false); }
+    if (homeMode) { close(); host.classList.add('home-idle'); }
+    else host.classList.remove('home-idle');
   }
 
   // Expose minimal API
   window.JovylleInlineWidget = {
-    // Opens the chat tab and sends a question (used by the home page prompt chips).
+    // Opens the chat tab and sends a question (not used by the home page any more; it has its own thread).
     // open() runs on the next tick: the page's outside-click handler would otherwise close the panel again
     // when the click that triggered ask() bubbles up to document.
     ask: (question) => {
-      if (homeMode) enterConsole(); else setTimeout(() => { open(); switchTab('chat'); }, 0);
+      if (!homeMode) setTimeout(() => { open(); switchTab('chat'); }, 0);
       return sendChatMessage(String(question || ''));
     },
     setHomeMode,

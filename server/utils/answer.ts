@@ -14,6 +14,8 @@ export type Block =
   | { type: 'project'; slug: string; title: string; description: string; tech: string[]; links: { label: string; url: string }[]; media: MediaItem[] }
   | { type: 'media'; items: MediaItem[] }
   | { type: 'links'; links: { label: string; url: string }[] }
+  // Visual explainer drawn by the home thread (components/home/ExplainCard.vue). JSON only, never HTML. The widget ignores it.
+  | { type: 'explain'; template: 'steps' | 'comparison' | 'flow'; title: string; items: { icon?: string; title: string; text?: string; points?: string[] }[] }
 export type Answer = { answer: string; matched: boolean; sources: { type: string; title: string; url?: string }[]; blocks: Block[] }
 const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b|\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i
 
@@ -97,12 +99,35 @@ const SUGGESTIONS = [
   'What is your work experience?',
 ]
 
+// Curated explainers shown under an FAQ answer, keyed by FAQ id. Icon names must exist in components/home/ExplainCard.vue.
+const EXPLAINERS: Record<string, Block> = {
+  'how-this-chat-works': {
+    type: 'explain', template: 'steps', title: 'How a question is answered',
+    items: [
+      { icon: 'inbox', title: 'Your question arrives', text: 'Slash commands and common questions are matched first.' },
+      { icon: 'database', title: 'Site data answers if it can', text: 'Profile, projects, posts and agents. Free, tagged "From site data".' },
+      { icon: 'cpu', title: 'Otherwise an AI model answers', text: 'Counted against a daily limit, tagged "AI answer".' },
+      { icon: 'shield', title: 'If the model is down', text: 'You still get the closest answer from site data.' },
+    ],
+  },
+  'mcp-server': {
+    type: 'explain', template: 'flow', title: 'How an agent reads this site',
+    items: [
+      { icon: 'cpu', title: 'Your agent', text: 'Any MCP client' },
+      { icon: 'globe', title: '/mcp', text: 'Read-only server' },
+      { icon: 'file', title: 'Tools', text: 'Profile, projects, posts, search' },
+    ],
+  },
+}
+
 function faqResponse(faq: ReturnType<typeof getFaq>[number], catalog: CatalogProject[]): Answer {
   const cards = (faq.projects || []).map((slug) => catalog.find((c) => c.slug === slug)).filter(Boolean).map((p) => projectBlock(p as CatalogProject))
   const blocks: Block[] = [{ type: 'text', text: faq.answer }]
   if (faq.media?.length) blocks.push({ type: 'media', items: faq.media })
   if (faq.links?.length) blocks.push({ type: 'links', links: faq.links })
   blocks.push(...cards)
+  const explainer = EXPLAINERS[faq.id]
+  if (explainer) blocks.splice(1, 0, explainer)
   return { answer: faq.answer, matched: true, sources: (faq.links || []).map((l) => ({ type: 'faq', title: l.label, url: l.url })), blocks }
 }
 

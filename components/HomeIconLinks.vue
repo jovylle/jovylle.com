@@ -4,8 +4,8 @@
   clue. Icons are inline SVG (Feather style, 24x24 stroke icons), so there is no icon font or network request.
   To add a link, add an entry to `links`. `external: true` opens a new tab.
   Internal links also carry a `prompt` (a slash command answered from site data, no model call). Clicking one sends the
-  prompt to the home chat (window.JovylleInlineWidget.ask) instead of navigating. If the widget has not loaded yet, the
-  click falls through to the normal link, so the page still works without it.
+  prompt to the home thread (composables/useHomeChat.js) instead of navigating. Without JavaScript the click is a normal link,
+  so the page still works.
 -->
 <template>
   <nav class="icons" aria-label="Explore">
@@ -28,12 +28,14 @@
 
 <script setup>
 import { resolveComponent } from 'vue'
+import { useHomeChat } from '~/composables/useHomeChat'
 const NuxtLink = resolveComponent('NuxtLink')
+const { send } = useHomeChat()
 
 function onClick(e, l) {
-  if (l.external || !l.prompt || !window.JovylleInlineWidget?.setHomeMode) return
+  if (l.external || !l.prompt) return
   e.preventDefault()
-  window.JovylleInlineWidget.ask(l.prompt)
+  send(l.prompt)
 }
 
 const links = [
