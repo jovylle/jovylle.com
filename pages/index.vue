@@ -172,11 +172,11 @@ watch(() => messages.value.length, async (n, old) => {
 
 <style scoped>
 .home {
-  --jv-border: var(--jvd-border, #d6dbe1); --jv-card: var(--jvd-card, rgba(13, 36, 56, 0.04)); --jv-bubble: var(--jvd-bubble, #e8edf2); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff);
+  --jv-border: var(--jvd-border, #d6dbe1); --jv-card: var(--jvd-card, rgba(13, 36, 56, 0.04)); --jv-bubble: var(--jvd-bubble, #e8edf2); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8);
   position: relative; max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
 }
 /* Dark values live on the .dark ancestor (layouts/default.vue); `:global(.dark) .home` is compiled wrongly by the scoped-CSS pass. */
-:global(.dark) { --jvd-border: #2c4258; --jvd-card: rgba(255, 255, 255, 0.05); --jvd-bubble: #1d3247; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; }
+:global(.dark) { --jvd-border: #2c4258; --jvd-card: rgba(255, 255, 255, 0.05); --jvd-bubble: #1d3247; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; --jvd-page: #1e3851; }
 
 /* Theme toggle: outline icon button, same border and radius as .home-bar__new */
 .theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
@@ -206,6 +206,8 @@ watch(() => messages.value.length, async (n, old) => {
   background: var(--jv-bubble); backdrop-filter: blur(6px);
 }
 .home--started .composer__input { font-size: 1rem; }
+/* Solid strip under the fixed composer so thread text does not show through the 16px gap below it. */
+.home--started .composer::after { content: ''; position: absolute; left: -100vw; right: -100vw; top: 100%; height: 40px; background: var(--jv-page); z-index: -1; }
 
 /* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */
 .jump {
