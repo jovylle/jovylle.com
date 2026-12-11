@@ -1,7 +1,7 @@
 <!--
   Home page: one scrollable chat page. Idle (empty thread): hero, icon row, ask box and chips. After the first message the
-  hero stays at the top of the page in a smaller form (title, role, icon row, New chat, theme toggle; scroll up to reach the
-  buttons), the conversation grows below it as normal document scroll (no overlay, no scroll lock) and the
+  hero stays at the top of the page exactly as it was (title, role, description, icon row, plus New chat and the theme toggle;
+  scroll up to reach the buttons), the conversation grows below it as normal document scroll (no overlay, no scroll lock) and the
   ask box becomes a composer fixed to the bottom of the viewport (position: fixed, not sticky: the layout root has
   overflow-hidden, which would stop sticky from working). The thread has bottom padding so the last reply is never hidden.
   State and sending live in composables/useHomeChat.js. Replies are typed blocks drawn by components/home/ChatBlocks.vue.
@@ -33,7 +33,7 @@
       <button v-if="started" type="button" class="home-bar__new home-bar__new--corner" @click="newChat">New chat</button>
       <h1 class="home-hero__title">It's me, Jovylle</h1>
       <p class="home-hero__role">I build AI agents that do real work</p>
-      <p v-if="!started" class="home-hero__sub">LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.</p>
+      <p class="home-hero__sub">LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.</p>
       <HomeIconLinks class="home-hero__icons" />
     </section>
 
@@ -68,7 +68,7 @@
     </form>
 
     <section v-if="!started" class="home-chips"><AskChips /></section>
-    <p v-if="!started" class="home-note">free daily questions · AI can be wrong</p>
+    <p class="home-note">free daily questions · AI can be wrong</p>
   </div>
 </template>
 
@@ -208,12 +208,8 @@ html.jv-thread .footer-section { display: none; }
 .home-hero__role { margin: 0.5rem 0 0; font-size: 1.25rem; max-width: 460px; }
 .home-hero__sub { margin: 0; font-size: 0.875rem; max-width: 400px; opacity: 0.7; letter-spacing: 0.02em; }
 .home-hero__icons { margin-top: 1.25rem; }
-/* Started: same hero, smaller, so the icon row stays reachable by scrolling up. */
-.home--started .home-hero { padding-top: 4rem; gap: 0.25rem; }
-.home--started .home-hero__title { font-size: 1.5rem; }
-.home--started .home-hero__role { font-size: 1rem; margin-top: 0.25rem; }
-.home--started .home-hero__icons { margin-top: 0.75rem; }
 .home-chips { margin-top: 1.5rem; }
+.home--started .home-note { margin: 0 0 6rem; }
 .home-note { text-align: center; font-size: 0.7rem; opacity: 0.5; margin: 3rem 0 0; letter-spacing: 0.04em; }
 
 /* Composer: idle = pill under the hero; started = bar fixed to the bottom */
