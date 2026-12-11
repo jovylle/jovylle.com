@@ -2,7 +2,8 @@
   /agents: the crew of AI agents I work with (who plans, writes, reviews and researches), not a commit feed.
   Content comes from public/data/agents-roster.json, bundled at build time. Edit that file to change the page.
   The same roster feeds the MCP tool list_agents, /llms-full.txt and the chat. Commit activity is no longer published.
-  The MCP section has a button that opens the MCP Test Bench with this site's /mcp URL prefilled (see testerUrl in the script).
+  The MCP section has a button that opens the MCP Test Bench with this site's /mcp URL prefilled (see testerUrl in the script),
+  plus plain links to the official MCP Inspector and to mcptest.io (no prefill: the visitor pastes the URL shown above).
 -->
 <template>
   <section class="mx-auto p-6 max-w-5xl">
@@ -40,6 +41,14 @@
         class="text-sm text-gray-800 dark:text-gray-200 underline decoration-dashed decoration-1 underline-offset-4"
       >
         or use the official MCP Inspector
+      </a>
+      <a
+        href="https://mcptest.io"
+        target="_blank"
+        rel="noopener"
+        class="text-sm text-gray-800 dark:text-gray-200 underline decoration-dashed decoration-1 underline-offset-4"
+      >
+        or mcptest.io (paste the URL above)
       </a>
     </div>
     <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
