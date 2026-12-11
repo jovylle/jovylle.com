@@ -1,0 +1,78 @@
+// Read-only tools over the public site data. One definition, two users:
+// - server/routes/mcp.ts exposes them to MCP clients (all tools, including `ask`).
+// - server/api/chatbot.js gives the model the same tools (all except `ask`: the model is already the
+//   fallback for questions `ask` could not answer).
+// Rules: every tool must stay read-only and public. Never add a tool that writes, sends or spends.
+import { answerQuestion } from './answer'
+import { getRoster, getHighlights, getPosts, getProfile, getTimeline, PAGES, SITE_BASE } from './agentSite'
+
+export const MAX_QUERY = 200
+
+export const TOOLS = [
+  { name: 'get_profile', description: 'Who Jovylle is: title, location, summary, skills, education.', inputSchema: { type: 'object', properties: {} } },
+  { name: 'list_projects', description: 'List project highlights (title, tag, year, short description).', inputSchema: { type: 'object', properties: {} } },
+  {
+    name: 'get_project',
+    description: 'Get one project highlight in full by title (case-insensitive substring match).',
+    inputSchema: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] },
+  },
+  { name: 'list_posts', description: 'List published blog posts with excerpt and URL.', inputSchema: { type: 'object', properties: {} } },
+  {
+    name: 'search',
+    description: 'Keyword search across profile, work timeline, projects and posts.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+  },
+  {
+    name: 'list_agents',
+    description: 'The AI agents Jovylle works with (orchestrator, coders, reviewers, researchers) and what each one does.',
+    inputSchema: { type: 'object', properties: {} },
+  },
+  {
+    name: 'ask',
+    description: 'Ask a plain-English question about Jovylle. Answers come from site data only, with source links. No model is called.',
+    inputSchema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
+  },
+  { name: 'list_pages', description: 'List the pages of jovylle.com.', inputSchema: { type: 'object', properties: {} } },
+]
+
+const text = (value: unknown) => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] })
+
+export async function callTool(name: string, args: Record<string, any>) {
+  switch (name) {
+    case 'get_profile':
+      return text(getProfile())
+    case 'list_projects': {
+      const items = await getHighlights()
+      return text(items.map((h) => ({ title: h.title, tag: h.tag, year: h.year, description: h.description })))
+    }
+    case 'get_project': {
+      const q = String(args.title || '').slice(0, MAX_QUERY).toLowerCase()
+      const hit = (await getHighlights()).find((h) => String(h.title).toLowerCase().includes(q))
+      return hit ? text(hit) : { ...text(`No project matches "${q}". Use list_projects.`), isError: true }
+    }
+    case 'list_posts':
+      return text(await getPosts())
+    case 'search': {
+      const q = String(args.query || '').slice(0, MAX_QUERY).toLowerCase().trim()
+      if (!q) return { ...text('query is required'), isError: true }
+      const [highlights, posts] = await Promise.all([getHighlights(), getPosts()])
+      const has = (v: unknown) => JSON.stringify(v).toLowerCase().includes(q)
+      return text({
+        profile: has(getProfile()) ? getProfile().summary : [],
+        timeline: getTimeline().filter(has),
+        projects: highlights.filter(has).map((h) => ({ title: h.title, tag: h.tag, description: h.description })),
+        posts: posts.filter(has),
+      })
+    }
+    case 'list_agents':
+      return text(getRoster())
+    case 'ask': {
+      const r = await answerQuestion(String(args.question || ''))
+      return { ...text(`${r.answer}\n\nSources: ${r.sources.map((x) => x.url).filter(Boolean).join(', ') || 'none'}`), isError: !r.matched }
+    }
+    case 'list_pages':
+      return text(PAGES.map((p) => ({ ...p, url: `${SITE_BASE}${p.path}` })))
+    default:
+      return null
+  }
+}

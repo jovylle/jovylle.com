@@ -22,6 +22,26 @@
 //   data-ai-context                system context sent as `context` to the chat endpoint.
 //                                  Empty uses a generic prompt built from skills/projects.
 //   data-chatbot-endpoint          override chat URL [https://jovylle.com/api/chatbot]
+//   data-ask-endpoint              optional URL of the site-data answerer (own site only: "/api/ask").
+//                                  When set, every chat message goes there first. If it matches, the reply
+//                                  (text plus project cards with video demos and links) is shown and no
+//                                  model is called. If nothing matches, the message goes to the chatbot
+//                                  endpoint (OpenAI) as before. A 429 from it is shown and does not fall
+//                                  through. Leave unset on third-party embeds: the endpoint has no CORS.
+//                                  window.JovylleInlineWidget.ask(question) opens the chat and sends a question.
+//                                  window.JovylleInlineWidget.setHomeMode(true|false): the layout calls it. On the home page the launcher is
+//                                  hidden (class home-idle): the home thread (pages/index.vue, composables/useHomeChat.js) is the chat there.
+//                                  Elsewhere it is the top-right launcher and panel. The two chats do not share a conversation.
+//                                  A 429 'budget' from the chatbot endpoint shows the daily-limit note plus the closest site-data answer.
+//                                  Setting it also switches the panel to "ask mode": a calmer solid-border
+//                                  style (all rules under .ask-mode), the title defaults to "Ask Jovylle",
+//                                  the reaction-test leaderboard is skipped, chips are a vertical list,
+//                                  and the view scrolls to the start of each answer. Media items marked
+//                                  placeholder are not shown. A closed panel never catches page clicks.
+//                                  Also in ask mode: a status line under the title (Ready / Thinking / unavailable), animated
+//                                  thinking dots, a "From site data" or "AI answer" tag under replies, a retry button when the
+//                                  model cannot be reached (it first asks /api/ask again with loose:true for the closest site-data answer), a New chat button, input focus on open (hover devices only), and the
+//                                  model fallback calls this site's own /api/chatbot (same origin) unless data-chatbot-endpoint is set.
 //   data-full-page                 "false" disables the full-page toggle [enabled]
 //   data-start-full-page           "true" starts in full-page mode
 //   data-notifications-index       notifications JSON URL. If unset, it defaults to
@@ -51,8 +71,10 @@
   const showOnly = script?.getAttribute('data-show-only');
   const feedbackUrl = script?.getAttribute('data-feedback-url') || '';
   const aiContext = script?.getAttribute('data-ai-context') || '';
-  const widgetTitle = script?.getAttribute('data-title') || 'Widget';
-  const showLeaderboard = script?.getAttribute('data-show-leaderboard') === 'true';
+  const askEndpoint = (script?.getAttribute('data-ask-endpoint') || '').trim();
+  const widgetTitle = script?.getAttribute('data-title') || (askEndpoint ? 'Ask Jovylle' : 'Widget');
+  // The reaction-test leaderboard is skipped in ask mode: it is a different product and crowds the chat start screen.
+  const showLeaderboard = script?.getAttribute('data-show-leaderboard') === 'true' && !askEndpoint;
   const explicitNotificationIndex = (script?.getAttribute('data-notifications-index') || '').trim();
   const normalizedHost = location.hostname.replace(/^www\./, '');
   const ownsNotificationIndex = normalizedHost === 'jovylle.com' || normalizedHost.endsWith('.jovylle.com');
@@ -85,13 +107,17 @@
     medium: { w: 320, h: 420 },
     large: { w: 360, h: 520 },
   };
-  const dims = sizes[size] || sizes.medium;
+  // With data-ask-endpoint the chat shows cards and video, which need room: a taller, wider panel
+  // that still fits the viewport. Without it the size attribute applies as before.
+  const dims = askEndpoint
+    ? { w: Math.max(280, Math.min(420, window.innerWidth - 40)), h: Math.max(380, Math.min(640, window.innerHeight - 140)) }
+    : (sizes[size] || sizes.medium);
 
   // Root host (isolated via shadow DOM)
   const host = document.createElement('div');
   host.setAttribute('data-jovylle-inline-widget', '');
   host.style.cssText = `
-    position: fixed; z-index: 2147483647; width: ${dims.w}px; height: ${dims.h}px;
+    position: fixed; z-index: 2147483647; width: ${dims.w}px; height: ${dims.h}px;${askEndpoint ? ' max-width: calc(100vw - 40px);' : ''}
     pointer-events: none;
   `;
   const posMap = {
@@ -148,11 +174,13 @@
       border: 3px dashed var(--widget-border, #e9ecef);
       opacity: 0; transform: translateY(8px) scale(.98);
       transition: opacity .2s ease, transform .2s ease; overflow: hidden;
-      display: flex; flex-direction: column; max-height: calc(100% - 80px);
+      display: flex; flex-direction: column; max-height: calc(100% - 80px);${askEndpoint ? ' height: calc(100% - 80px);' : ''}
     }
       .chat-welcome{
       min-height: 200px;}
     .open { opacity: 1; transform: translateY(0) scale(1); }
+    /* A closed panel is invisible (opacity 0) but still occupies its box: it must not catch clicks meant for the page. */
+    .mystery-widget-container:not(.open) { pointer-events: none; }
     .mystery-widget-header { background: #f8f9fa; padding: var(--pad-header); border-bottom: 1px solid #e9ecef; display:flex; align-items:center; justify-content: space-between; }
     .mystery-widget-title { margin:0; font-size:16px; font-weight:600; color:#495057; }
     .mystery-widget-tabs { display:flex; gap: var(--tab-gap); }
@@ -173,6 +201,33 @@
     .chat-message { margin-bottom:8px; padding:8px 12px; border-radius:8px; max-width:85%; word-wrap:break-word; border:3px dashed #e9ecef; line-height:1.5; }
     .chat-message.user { align-self:flex-end; background:#f0f4f8; color:#0f172a; border-color:#dee2e6; }
     .chat-message.assistant { align-self:flex-start; background:#ffffff; color:#495057; border-color:var(--widget-border, #e9ecef); }
+    .ask-card { margin: 0 0 8px 0; padding: 8px; border: 3px dashed #dee2e6; border-radius: 8px; background:#ffffff; color:#495057; max-width: 100%; }
+    .ask-card video, .ask-card img, .ask-card iframe { width:100%; border-radius:6px; display:block; background:#111827; }
+    .ask-card img { max-height:150px; object-fit:cover; }
+    .ask-card video, .ask-card iframe, .ask-card .ask-play { max-height:200px; }
+    .ask-card img.ask-zoom { cursor: zoom-in; }
+    .ask-viewer { margin-bottom: 4px; }
+    .ask-strip { display:flex; gap:6px; margin-top:6px; overflow-x:auto; }
+    .ask-thumb { flex:none; width:44px; height:32px; border:2px solid #dee2e6; border-radius:5px; background:#111827 center/cover no-repeat; color:#fff; font-size:12px; cursor:pointer; padding:0; }
+    .ask-thumb.on { border-color:#667eea; }
+    .ask-caption { font-size:11px; opacity:.7; margin-top:4px; }
+    .ask-lightbox { position:absolute; inset:0; z-index:50; display:none; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(0,0,0,.88); padding:16px; cursor:zoom-out; }
+    .ask-lightbox img { max-width:100%; max-height:80%; object-fit:contain; background:none; }
+    .ask-lightbox p, .ask-lightbox-hint { color:#e5e7eb; font-size:12px; margin:0; }
+    .ask-card iframe { aspect-ratio: 16 / 9; border:0; }
+    .ask-card h5 { margin:8px 0 2px 0; font-size:14px; font-weight:600; }
+    .ask-card p { margin:2px 0; font-size:12px; line-height:1.4; }
+    .ask-card h5 + p { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .ask-card .ask-tech { opacity:.65; font-size:11px; }
+    .ask-card .ask-badge { display:inline-block; font-size:10px; color:#92400e; background:#fef3c7; border-radius:4px; padding:1px 6px; margin-top:4px; }
+    .ask-card .ask-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+    .ask-card .ask-links a { font-size:11px; padding:2px 8px; border:2px dashed #adb5bd; border-radius:6px; color:#495057; text-decoration:none; }
+    .ask-card .ask-play { width:100%; aspect-ratio:16 / 9; background:#111827; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:13px; }
+    .ask-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+    .ask-chips button { font-size:11px; padding:4px 10px; border:1px solid #adb5bd; border-radius:999px; background:#fff; color:#495057; cursor:pointer; }
+    :host(.dark-theme) .ask-card { background:#1a1a1a; color:#cccccc; border-color:#404040; }
+    :host(.dark-theme) .ask-card .ask-links a { color:#cccccc; border-color:#555; }
+    :host(.dark-theme) .ask-chips button { background:#1a1a1a; color:#cccccc; border-color:#555; }
     .chat-message strong { font-weight:700; }
     .chat-message em { font-style:italic; }
     .chat-message code { background:#f1f3f5; padding:2px 4px; border-radius:3px; font-family:monospace; font-size:0.9em; }
@@ -256,10 +311,102 @@
     @media (prefers-reduced-motion: reduce) {
       .mystery-widget-button, .mystery-widget-container, .mystery-widget-tab, .mystery-widget-link { transition: none !important; transform: none !important; }
     }
+
+    /* Ask mode (data-ask-endpoint): a calmer look than the dashed original. Every rule is scoped to .ask-mode,
+       so third-party embeds without the attribute keep the original styling. */
+    /* Palette follows the site (tailwind.config.js): navy #0D2438 / #102D44 / #1E3851, light #F7F8FC, divider #E9ECEF, steel #7395AE. */
+    .ask-mode { --a-fg:#0D2438; --a-muted:#5B6B7B; --a-line:#E9ECEF; --a-soft:#F1F3F7; --a-accent:#0D2438; --a-on-accent:#FFFFFF; }
+    :host(.dark-theme) .ask-mode { --a-fg:#E7EDF3; --a-muted:#9FB1C2; --a-line:#2B4660; --a-soft:#1E3851; --a-accent:#7395AE; --a-on-accent:#0D2438; }
+    :host(.dark-theme) .ask-mode .mystery-widget-container { --widget-bg:#102D44; --widget-border:#2B4660; }
+    :host(.dark-theme) .ask-mode .mystery-widget-button { background:#102D44; border-color:#2B4660; color:#E7EDF3; }
+    .ask-mode .mystery-widget-button { width:48px; height:48px; border:1px solid var(--a-line); box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    .ask-mode .mystery-widget-button svg { width:18px; height:18px; }
+    .ask-mode .mystery-widget-container { bottom:60px; border:1px solid var(--a-line); border-radius:14px; box-shadow:0 12px 36px rgba(15,23,42,.18); color:var(--a-fg); height:calc(100% - 60px); max-height:calc(100% - 60px); }
+    .ask-mode .mystery-widget-header { background:transparent; border-bottom:1px solid var(--a-line); padding:12px 14px; }
+    .ask-mode .mystery-widget-title { font-size:15px; color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .mystery-widget-title { color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .mystery-widget-header { background:transparent; border-bottom-color:var(--a-line); }
+    .ask-mode .mystery-widget-tabs { gap:4px; }
+    .ask-mode .mystery-widget-tab { border:1px solid transparent; background:transparent; color:var(--a-muted); padding:5px 9px; border-radius:8px; font-size:13px; }
+    .ask-mode .mystery-widget-tab:hover { background:var(--a-soft); }
+    .ask-mode .mystery-widget-tab.active { background:var(--a-soft); color:var(--a-fg); border-color:transparent; }
+    :host(.dark-theme) .ask-mode .mystery-widget-tab { background:transparent; border-color:transparent; color:var(--a-muted); }
+    :host(.dark-theme) .ask-mode .mystery-widget-tab.active { background:var(--a-soft); color:var(--a-fg); }
+    .ask-mode .mystery-widget-content { padding:12px 14px; }
+    .ask-mode .chat-welcome { min-height:0; }
+    .ask-mode .ask-chips { margin:0 0 14px; flex-direction:column; gap:8px; }
+    .ask-mode .ask-chips::before { content:'Try asking'; font-size:12px; color:var(--a-muted); margin-bottom:2px; }
+    .ask-mode .ask-chips button { text-align:left; font-size:14px; padding:10px 12px; border:1px solid var(--a-line); border-radius:10px; background:transparent; color:var(--a-fg); }
+    .ask-mode .ask-chips button:hover { background:var(--a-soft); }
+    :host(.dark-theme) .ask-mode .ask-chips button { background:transparent; color:var(--a-fg); border-color:var(--a-line); }
+    .ask-mode .mystery-widget-section h4 { display:none; }
+    .ask-mode .mystery-widget-section { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+    .ask-mode .mystery-widget-link { display:inline-block; margin:0; padding:5px 10px; border:1px solid var(--a-line); border-radius:999px; font-size:12px; color:var(--a-muted); }
+    .ask-mode .mystery-widget-link:hover { background:var(--a-soft); transform:none; }
+    .ask-mode .support-link { display:none; }
+    .ask-mode .mystery-widget-link[href="https://jovylle.com"] { display:none; } /* a link to the site you are already on */
+    .ask-mode .icon-inline { margin-right:4px; }
+    .ask-mode .chat-message { border:none; border-radius:12px; padding:9px 12px; font-size:14px; max-width:92%; margin-bottom:10px; }
+    .ask-mode .chat-message.user { background:var(--a-accent); color:var(--a-on-accent); }
+    .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .chat-message.user { background:var(--a-accent); color:var(--a-on-accent); }
+    :host(.dark-theme) .ask-mode .chat-message.assistant { background:var(--a-soft); color:var(--a-fg); }
+    .ask-mode .chat-message a { color:var(--a-accent); }
+    .ask-mode .ask-card { border:1px solid var(--a-line); border-radius:12px; padding:10px; margin:0 0 12px; background:transparent; color:var(--a-fg); }
+    :host(.dark-theme) .ask-mode .ask-card { background:transparent; border-color:var(--a-line); color:var(--a-fg); }
+    .ask-mode .ask-card img { max-height:170px; }
+    .ask-mode .ask-card video, .ask-mode .ask-card iframe, .ask-mode .ask-card .ask-play { max-height:180px; }
+    .ask-mode .ask-card h5 { margin:10px 0 4px; font-size:15px; }
+    .ask-mode .ask-card p { font-size:13px; line-height:1.5; }
+    .ask-mode .ask-card .ask-tech { font-size:12px; color:var(--a-muted); opacity:1; margin-top:6px; }
+    .ask-mode .ask-card .ask-links { margin-top:10px; }
+    .ask-mode .ask-card .ask-links a { border:1px solid var(--a-line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--a-fg); }
+    .ask-mode .ask-links a { border:1px solid var(--a-line); border-radius:8px; padding:5px 10px; font-size:12px; color:var(--a-fg); text-decoration:none; }
+    .ask-mode .ask-card .ask-links a:hover { background:var(--a-soft); }
+    :host(.dark-theme) .ask-mode .ask-card .ask-links a { color:var(--a-fg); border-color:var(--a-line); }
+    .ask-mode .ask-strip { gap:8px; margin-top:8px; }
+    .ask-mode .ask-thumb { width:64px; height:44px; border:2px solid transparent; border-radius:8px; opacity:.75; }
+    .ask-mode .ask-thumb.on { border-color:var(--a-accent); opacity:1; }
+    .ask-mode .chat-input { border:1px solid var(--a-line) !important; border-radius:10px !important; background:transparent; color:var(--a-fg); padding:10px 12px !important; }
+    .ask-mode .chat-send { background:var(--a-accent) !important; color:var(--a-on-accent) !important; border-radius:10px !important; padding:10px 16px !important; }
+    .ask-mode .chat-send:hover { opacity:.88; }
+
+    /* Status line, typing dots, source tag, error bubble (ask mode only) */
+    .ask-mode .mystery-widget-heading { display:flex; flex-direction:column; gap:2px; min-width:0; }
+    .ask-status { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--a-muted); }
+    .ask-status .dot { width:7px; height:7px; border-radius:50%; background:#22c55e; box-shadow:0 0 0 3px rgba(34,197,94,.18); flex:none; }
+    .ask-status.busy .dot { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.2); animation:askPulse 1s ease-in-out infinite; }
+    .ask-status.down .dot { background:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.18); }
+    @keyframes askPulse { 50% { opacity:.35; } }
+    .ask-mode .typing-indicator { font-style:normal !important; color:var(--a-muted) !important; font-size:12px !important; padding:4px 2px 8px !important; display:flex; align-items:center; gap:8px; }
+    .ask-mode .typing-indicator[style*="display: none"] { display:none !important; }
+    .dots { display:inline-flex; gap:3px; }
+    .dots i { width:5px; height:5px; border-radius:50%; background:currentColor; animation:askBounce 1.1s ease-in-out infinite; }
+    .dots i:nth-child(2) { animation-delay:.15s; } .dots i:nth-child(3) { animation-delay:.3s; }
+    @keyframes askBounce { 0%,60%,100% { transform:translateY(0); opacity:.45; } 30% { transform:translateY(-3px); opacity:1; } }
+    .ask-src { font-size:11px; color:var(--a-muted); margin:-4px 2px 12px; clear:both; }
+    .ask-mode > .chat-container .ask-links, .ask-mode .chat-messages > .ask-links { margin:0 0 14px; }
+    .ask-mode .chat-message.error { background:transparent; border:1px solid #ef4444; color:var(--a-fg); }
+    .ask-mode .chat-message.error button { margin-top:8px; display:block; font-size:12px; padding:5px 12px; border:1px solid var(--a-line); border-radius:8px; background:transparent; color:var(--a-fg); cursor:pointer; }
+    .ask-mode .chat-message.error button:hover { background:var(--a-soft); }
+    @media (prefers-reduced-motion: reduce) { .ask-status .dot, .dots i { animation:none !important; } }
+    .ask-mode .mystery-widget-container { max-width:calc(100vw - 40px); }
+    /* Full page in ask mode: the host fills the viewport (no 40px strip), the panel is centered and not shifted by the closed-panel offsets. */
+    :host(.fullscreen) { max-width:none !important; }
+    :host(.fullscreen) .ask-mode .mystery-widget-container { bottom:auto !important; right:auto !important; max-width:960px !important; width:calc(100vw - 20px) !important; height:calc(100vh - 40px) !important; height:calc(100dvh - 40px) !important; max-height:calc(100vh - 40px) !important; }
+    :host(.fullscreen) .ask-mode .ask-card img { max-height:260px; }
+    @media (max-width: 640px) {
+      :host(.fullscreen) { padding:0 !important; }
+      :host(.fullscreen) .ask-mode .mystery-widget-container { max-width:none !important; width:100vw !important; height:100vh !important; height:100dvh !important; max-height:100vh !important; border-radius:0 !important; }
+    }
+    /* Home page (setHomeMode): the launcher is hidden (home-idle) because the home thread is the chat there. */
+    :host(.home-idle) .mystery-widget-button { display:none !important; }
+    .ask-mode * { scrollbar-width:thin; scrollbar-color:var(--a-muted) transparent; }
+    @media (max-width: 480px) { .ask-mode .ask-card img { max-height:150px; } }
   `;
 
   const container = document.createElement('div');
-  container.className = 'mystery-widget ' + (density === 'compact' ? 'compact' : 'comfortable');
+  container.className = 'mystery-widget ' + (density === 'compact' ? 'compact' : 'comfortable') + (askEndpoint ? ' ask-mode' : '');
   const fullscreenTabButton = allowFullPage
     ? `<button class="mystery-widget-tab" data-action="fullscreen" type="button" title="Expand to full page">⛶</button>`
     : '';
@@ -272,8 +419,12 @@
     </button>
     <div class="mystery-widget-container" id="widgetContainer">
       <div class="mystery-widget-header">
-        <h3 class="mystery-widget-title">${widgetTitle}</h3>
+        <div class="mystery-widget-heading">
+          <h3 class="mystery-widget-title">${widgetTitle}</h3>
+          ${askEndpoint ? '<div class="ask-status" id="askStatus" role="status" aria-live="polite"><span class="dot"></span><span class="lbl">Online and ready</span></div>' : ''}
+        </div>
         <div class="mystery-widget-tabs">
+          ${askEndpoint ? '<button class="mystery-widget-tab" data-action="clear" type="button" title="New chat" aria-label="New chat">↺</button>' : ''}
           <button class="mystery-widget-tab active" data-tab="chat" type="button">Chat</button>
           <button class="mystery-widget-tab" data-tab="notifications" type="button" style="position:relative; display:none;">
             Alerts
@@ -289,6 +440,7 @@
             <div class="chat-messages" id="chatMessages" style="flex:1; overflow-y:auto; padding:0; background:transparent; border:none; margin-bottom:8px; border-radius:0; min-height:0;">
               <!-- Quick Links shown here initially -->
               <div id="chatWelcome" class="chat-welcome">
+                ${askEndpoint ? '<div class="ask-chips" id="askChips" aria-label="Suggested questions"></div>' : ''}
                 <div class="mystery-widget-section">
                   <h4 style="margin:0 0 8px 0; font-size:14px; font-weight:600; color:#495057;">
                     <span class="icon-inline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 1 7 0l2 2a5 5 0 0 1-7 7l-2-2"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l2-2"/></svg></span>
@@ -309,9 +461,9 @@
                 </div>
               </div>
             </div>
-            <div class="typing-indicator" id="typingIndicator" style="display:none; padding:8px 12px; color:#6c757d; font-style:italic; font-size:13px;">AI is typing...</div>
+            <div class="typing-indicator" id="typingIndicator" style="display:none; padding:8px 12px; color:#6c757d; font-style:italic; font-size:13px;">${askEndpoint ? '<span class="dots"><i></i><i></i><i></i></span> Thinking…' : 'AI is typing...'}</div>
             <div class="chat-input-container" style="display:flex; gap:8px; flex-shrink:0;">
-              <input class="chat-input" id="chatInput" maxlength="2000" placeholder="Ask me anything..." style="flex:1; padding:8px 12px; border:1px solid #dee2e6; border-radius:6px; font-size:14px; outline:none;" />
+              <input class="chat-input" id="chatInput" maxlength="2000" placeholder="${askEndpoint ? 'Ask this site anything…' : 'Ask me anything...'}" style="flex:1; padding:8px 12px; border:1px solid #dee2e6; border-radius:6px; font-size:14px; outline:none;" />
               <button class="chat-send" type="button" style="padding:8px 16px; background:#6c757d; color:#fff; border:none; border-radius:6px; cursor:pointer; font-size:14px; font-weight:500;">Send</button>
             </div>
           </div>
@@ -348,6 +500,8 @@
   function setTheme(theme) {
     if (theme === 'dark') host.classList.add('dark-theme'); else host.classList.remove('dark-theme');
     localStorage.setItem('jovylle-widget-theme', theme);
+    // The site layout listens, so the page and the widget share one theme.
+    try { window.dispatchEvent(new CustomEvent('jovylle-widget-theme', { detail: { theme } })); } catch {}
   }
   const savedTheme = localStorage.getItem('jovylle-widget-theme');
   const initTheme = initialThemeAttr || savedTheme || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
@@ -369,7 +523,10 @@
   const headerTitle = shadow.querySelector('.mystery-widget-title');
   const supportLink = shadow.querySelector('.support-link');
 
-  function open() { state.isOpen = true; panel.classList.add('open'); button.setAttribute('aria-expanded','true'); }
+  function open() {
+    state.isOpen = true; panel.classList.add('open'); button.setAttribute('aria-expanded','true');
+    if (askEndpoint) { checkAskHealth(); if (window.matchMedia && matchMedia('(hover: hover)').matches) setTimeout(() => chatInput && chatInput.focus(), 50); }
+  }
   function close() { state.isOpen = false; panel.classList.remove('open'); button.setAttribute('aria-expanded','false'); }
   function toggle() { state.isOpen ? close() : open(); }
 
@@ -426,7 +583,7 @@
 
 
   // Apply position to button and panel inside the host
-  (function applyPosition(){
+  function applyPosition() {
     if (isFullPageMode) return;
     // Reset
     Object.assign(button.style, { top: '', bottom: '', left: '', right: '' });
@@ -452,7 +609,8 @@
       panel.style.bottom = '80px';
       panel.style.right = '0';
     }
-  })();
+  }
+  applyPosition();
 
   const fullPageToggleBtn = allowFullPage ? shadow.querySelector('[data-action="fullscreen"]') : null;
 
@@ -475,10 +633,12 @@
     fullPageToggleBtn.setAttribute('aria-label', isFullPageMode ? 'Exit full page chat' : 'Enter full page chat');
   }
 
+  let savedHostCss = null;
   function enterFullPageMode() {
     if (!allowFullPage || isFullPageMode) return;
     isFullPageMode = true;
     state.isFullPage = true;
+    savedHostCss = host.style.cssText;
     host.classList.add('fullscreen');
     host.style.setProperty('width', '100vw');
     host.style.setProperty('height', '100vh');
@@ -507,13 +667,10 @@
     isFullPageMode = false;
     state.isFullPage = false;
     host.classList.remove('fullscreen');
-    host.style.removeProperty('width');
-    host.style.removeProperty('height');
-    host.style.removeProperty('top');
-    host.style.removeProperty('right');
-    host.style.removeProperty('bottom');
-    host.style.removeProperty('left');
-    host.style.removeProperty('border-radius');
+    // Restore the geometry the host had before full page (size and corner). Removing the properties one by one
+    // used to drop the original top/right too, which left the launcher off-screen.
+    if (savedHostCss !== null) host.style.cssText = savedHostCss;
+    savedHostCss = null;
     panel.style.removeProperty('top');
     panel.style.removeProperty('bottom');
     panel.style.removeProperty('left');
@@ -591,11 +748,186 @@
 
   function getChatbotEndpoint() {
     if (customChatbotEndpoint) return customChatbotEndpoint;
+    // Ask mode runs on this site's own pages, so use its own function. The absolute production URL made preview
+    // deployments fail (CORS) and never tested the code in front of the visitor.
+    if (askEndpoint) return '/api/chatbot';
     return 'https://jovylle.com/api/chatbot';
   }
 
-  async function sendChatMessage() {
-    const message = chatInput.value.trim(); if (!message) return;
+  // ---- Site-data answers (data-ask-endpoint). Built with DOM calls, never innerHTML, so API text cannot inject markup. ----
+  const safeUrl = (u) => /^https?:\/\//i.test(String(u)) || String(u).startsWith('/');
+  function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+
+  // Media viewer: one main slot plus a thumbnail strip when there is more than one item.
+  // Images open in a lightbox on click; videos use native controls; YouTube loads only after Play.
+  let lightbox = null;
+  function openLightbox(src, caption) {
+    if (!lightbox) {
+      lightbox = el('div', '', 'ask-lightbox');
+      lightbox.addEventListener('click', () => { lightbox.style.display = 'none'; });
+      panel.appendChild(lightbox);
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lightbox) lightbox.style.display = 'none'; });
+    }
+    lightbox.textContent = '';
+    const img = document.createElement('img'); img.src = src; img.alt = caption || '';
+    lightbox.appendChild(img);
+    if (caption) lightbox.appendChild(el('p', caption));
+    lightbox.appendChild(el('span', 'Click or press Esc to close', 'ask-lightbox-hint'));
+    lightbox.style.display = 'flex';
+  }
+
+  function mediaMain(item) {
+    const wrap = el('div', '', 'ask-main');
+    if (item.kind === 'video' && safeUrl(item.src)) {
+      const vid = document.createElement('video');
+      vid.src = item.poster ? item.src : item.src + '#t=0.5'; vid.controls = true; vid.preload = 'metadata'; vid.setAttribute('playsinline', '');
+      if (item.poster && safeUrl(item.poster)) vid.poster = item.poster;
+      wrap.appendChild(vid);
+    } else if (item.kind === 'youtube' && /^[\w-]{6,20}$/.test(item.src)) {
+      const play = el('button', '▶ Play demo', 'ask-play'); play.type = 'button';
+      play.addEventListener('click', () => {
+        const f = document.createElement('iframe');
+        f.src = 'https://www.youtube-nocookie.com/embed/' + item.src + '?autoplay=1';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture'; f.allowFullscreen = true; f.title = 'Project demo';
+        play.replaceWith(f);
+      });
+      wrap.appendChild(play);
+    } else if (item.kind === 'image' && safeUrl(item.src)) {
+      const img = document.createElement('img'); img.src = item.src; img.alt = item.caption || ''; img.loading = 'lazy';
+      img.className = 'ask-zoom'; img.title = 'Click to enlarge';
+      img.addEventListener('click', () => openLightbox(item.src, item.caption));
+      img.addEventListener('error', () => { wrap.style.display = 'none'; });
+      wrap.appendChild(img);
+    }
+    if (item.placeholder) wrap.appendChild(el('span', 'Placeholder' + (item.caption ? ': ' + item.caption : ''), 'ask-badge'));
+    else if (item.caption) wrap.appendChild(el('p', item.caption, 'ask-caption'));
+    return wrap;
+  }
+
+  function buildMediaViewer(items) {
+    const list = (items || []).filter((m) => m && !m.placeholder && (m.kind === 'youtube' || safeUrl(m.src)));
+    if (!list.length) return null;
+    const viewer = el('div', '', 'ask-viewer');
+    let main = mediaMain(list[0]);
+    viewer.appendChild(main);
+    if (list.length > 1) {
+      const strip = el('div', '', 'ask-strip');
+      list.forEach((m, i) => {
+        const t = el('button', m.kind === 'image' ? '' : (m.kind === 'youtube' ? '▶' : '▶'), 'ask-thumb'); t.type = 'button';
+        t.setAttribute('aria-label', (m.kind === 'image' ? 'Image ' : 'Video ') + (i + 1));
+        if (m.kind === 'image' && safeUrl(m.src)) t.style.backgroundImage = 'url("' + m.src.replace(/"/g, '%22') + '")';
+        if (i === 0) t.classList.add('on');
+        t.addEventListener('click', () => {
+          strip.querySelectorAll('.ask-thumb').forEach((n) => n.classList.remove('on')); t.classList.add('on');
+          const next = mediaMain(m); main.replaceWith(next); main = next;
+        });
+        strip.appendChild(t);
+      });
+      viewer.appendChild(strip);
+    }
+    return viewer;
+  }
+
+  function buildLinks(links) {
+    const row = el('div', '', 'ask-links');
+    (links || []).forEach((l) => {
+      if (!l || !safeUrl(l.url)) return;
+      const a = el('a', (l.label || 'Open') + ' ↗'); a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      row.appendChild(a);
+    });
+    return row;
+  }
+
+  function buildProjectCard(b) {
+    const card = el('div', '', 'ask-card');
+    const viewer = buildMediaViewer(b.media);
+    if (viewer) card.appendChild(viewer);
+    card.appendChild(el('h5', b.title));
+    if (b.description) card.appendChild(el('p', b.description));
+    if (b.tech && b.tech.length) card.appendChild(el('p', b.tech.join(' · '), 'ask-tech'));
+    card.appendChild(buildLinks(b.links));
+    return card;
+  }
+
+  function addAskBlocks(blocks) {
+    const before = chatMessages.lastElementChild;
+    blocks.forEach((b) => {
+      if (b.type === 'text') addChatMessage(b.text, 'assistant');
+      else if (b.type === 'project') { chatMessages.appendChild(buildProjectCard(b)); }
+      else if (b.type === 'media') { const card = el('div', '', 'ask-card'); const v = buildMediaViewer(b.items); if (v) { card.appendChild(v); chatMessages.appendChild(card); } }
+      else if (b.type === 'links') { chatMessages.appendChild(buildLinks(b.links)); }
+    });
+    // Scroll to the start of this answer (the question above it stays in view), not to the end of a long card list.
+    const first = before ? before.nextElementSibling : chatMessages.firstElementChild;
+    const anchor = before && before.classList.contains('user') ? before : first;
+    if (anchor) chatMessages.scrollTop += anchor.getBoundingClientRect().top - chatMessages.getBoundingClientRect().top - 4;
+    else chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  // Returns true when the site-data answerer handled the message (so no model call is made).
+  async function tryAskEndpoint(message) {
+    if (!askEndpoint) return false;
+    const askStartedAt = Date.now();
+    try {
+      const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: message }) });
+      if (r.status === 429) { addChatMessage('Too many questions. Try again in a few minutes.', 'assistant'); return true; }
+      if (!r.ok) return false;
+      const data = await r.json();
+      if (!data.matched) return false;
+      // Site-data replies come back in milliseconds. A short pause (about 0.7 to 1.8 s, longer for longer answers) keeps
+      // the "Thinking…" state visible so the reply does not jump in. The reply is still tagged "From site data".
+      if (askEndpoint) {
+        const chars = (Array.isArray(data.blocks) ? data.blocks : []).reduce((n, b) => n + (b && b.type === 'text' ? String(b.text || '').length : 0), 0) || String(data.answer || '').length;
+        const wait = Math.min(1800, 700 + chars * 6) - (Date.now() - askStartedAt);
+        if (wait > 0) await new Promise((res) => setTimeout(res, wait));
+      }
+      addAskBlocks(Array.isArray(data.blocks) && data.blocks.length ? data.blocks : [{ type: 'text', text: data.answer }]);
+      return true;
+    } catch { return false; }
+  }
+
+  // Status line in the header (ask mode): ok = Ready, busy = Thinking, down = model unreachable.
+  const askStatusEl = shadow.getElementById('askStatus');
+  function setStatus(kind, label) {
+    if (!askStatusEl) return;
+    askStatusEl.className = 'ask-status' + (kind === 'ok' ? '' : ' ' + kind);
+    askStatusEl.querySelector('.lbl').textContent = label;
+  }
+  let healthChecked = false;
+  // One cheap check the first time the panel opens: /api/ask answers a greeting without any model call.
+  async function checkAskHealth() {
+    if (healthChecked || !askEndpoint) return;
+    healthChecked = true;
+    try {
+      const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: 'hi' }) });
+      if (r.ok) setStatus('ok', 'Online and ready'); else setStatus('down', 'Offline');
+    } catch { setStatus('down', 'Offline'); }
+  }
+  function addSourceTag(label) { if (askEndpoint) { const t = el('div', label, 'ask-src'); chatMessages.appendChild(t); } }
+  function addErrorMessage(text, retryMessage) {
+    const div = el('div', '', 'chat-message assistant error');
+    div.appendChild(el('span', text));
+    const b = el('button', 'Try again'); b.type = 'button';
+    b.addEventListener('click', () => { div.remove(); sendChatMessage(retryMessage, true); });
+    div.appendChild(b);
+    chatMessages.appendChild(div);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  function clearChat() {
+    Array.from(chatMessages.children).forEach((n) => { if (n !== chatWelcome) n.remove(); });
+    if (chatWelcome) chatWelcome.style.display = '';
+    state.hasStartedChat = false;
+    setStatus('ok', 'Online and ready');
+    chatInput.focus();
+  }
+  const clearBtn = shadow.querySelector('[data-action="clear"]');
+  if (clearBtn) clearBtn.addEventListener('click', (e) => { e.stopPropagation(); clearChat(); });
+
+  // One id per page load, sent with model requests so the server can group a conversation.
+  const chatSessionId = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'w' + Date.now() + Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
+  async function sendChatMessage(preset, isRetry) {
+    if (chatSendBtn.disabled && !isRetry) return;
+    const message = (typeof preset === 'string' ? preset : chatInput.value).trim(); if (!message) return;
     
     // Hide welcome content on first message
     if (!state.hasStartedChat && chatWelcome) {
@@ -603,7 +935,14 @@
       state.hasStartedChat = true;
     }
     
-    addChatMessage(message, 'user'); chatInput.value = ''; chatSendBtn.disabled = true; typingIndicator.style.display = 'block';
+    if (!isRetry) addChatMessage(message, 'user');
+    chatInput.value = ''; chatSendBtn.disabled = true; typingIndicator.style.display = askEndpoint ? 'flex' : 'block';
+    setStatus('busy', 'Thinking…');
+    let budgetHit = false;
+    if (await tryAskEndpoint(message)) {
+      typingIndicator.style.display = 'none'; chatSendBtn.disabled = false;
+      addSourceTag('From site data'); setStatus('ok', 'Online and ready'); return;
+    }
     try {
       const apiUrl = getChatbotEndpoint();
       
@@ -617,19 +956,41 @@
         headers:{'Content-Type':'application/json'}, 
         body: JSON.stringify({ 
           message, 
+          sessionId: askEndpoint ? chatSessionId : undefined,
           context: context,
           skills: state.skills, 
           projects: state.projects, 
           aiSolutions: state.aiSolutions 
         }) 
       });
+      if (askEndpoint && !resp.ok) { if (resp.status === 429 && /budget/i.test(resp.statusText + (await resp.clone().text().catch(() => '')))) budgetHit = true; throw new Error('model ' + resp.status); }
       const data = await resp.json();
       const ai = data.choices?.[0]?.message?.content || 'Sorry, I could not process your request.';
       typingIndicator.style.display = 'none';
       addChatMessage(ai, 'assistant');
+      addSourceTag('AI answer');
+      setStatus('ok', 'Online and ready');
     } catch (e) {
       typingIndicator.style.display = 'none';
-      addChatMessage("Sorry, I'm having trouble right now.", 'assistant');
+      if (askEndpoint) {
+        // Fallback: ask the site-data endpoint again in loose mode (weaker matches allowed, always a reply), then
+        // offer a retry for the AI model. If that also fails, show only the error bubble.
+        setStatus('down', budgetHit ? 'AI limit reached for today' : 'AI model unavailable');
+        let shown = false;
+        try {
+          const r = await fetch(askEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: message, loose: true }) });
+          if (r.ok) {
+            const d = await r.json();
+            addChatMessage(budgetHit ? 'The AI part of this chat has hit its daily limit. Here is the closest answer from my site data:' : 'The AI model is unavailable right now. Here is the closest answer from my site data:', 'assistant');
+            addAskBlocks(Array.isArray(d.blocks) && d.blocks.length ? d.blocks : [{ type: 'text', text: d.answer }]);
+            addSourceTag('From site data (AI unavailable)');
+            shown = true;
+          }
+        } catch {}
+        if (!shown) addErrorMessage("I couldn't reach the AI model just now. Questions about my projects, skills, work history and contact details still work.", message);
+      } else {
+        addChatMessage("Sorry, I'm having trouble right now.", 'assistant');
+      }
     } finally { chatSendBtn.disabled = false; }
   }
   // Simple markdown parser (no dependencies)
@@ -645,7 +1006,8 @@
     
     // Italic: *text* or _text_
     html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
-    html = html.replace(/_(.+?)_/g, '<em>$1</em>');
+    // Underscore italics only around whole words, so snake_case names (terminal_title_stripped) stay intact.
+    html = html.replace(/(^|[\s(])_([^_\n]+?)_(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>');
     
     // Inline code: `code`
     html = html.replace(/`(.+?)`/g, '<code>$1</code>');
@@ -674,8 +1036,17 @@
     // Ensure newest message is visible within the scroll container only
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
-  chatSendBtn.addEventListener('click', sendChatMessage);
-  chatInput.addEventListener('keypress', (e)=>{ if (e.key === 'Enter') sendChatMessage(); });
+  chatSendBtn.addEventListener('click', () => sendChatMessage());
+  chatInput.addEventListener('keypress', (e)=>{ if (e.key === 'Enter' && !e.isComposing) sendChatMessage(); });
+
+  const askChipsBox = shadow.getElementById('askChips');
+  if (askChipsBox) {
+    ['Show me something cool', 'How does this chat work?', 'Can an AI agent use this site?'].forEach((q) => {
+      const b = el('button', q); b.type = 'button';
+      b.addEventListener('click', () => sendChatMessage(q));
+      askChipsBox.appendChild(b);
+    });
+  }
 
   // Apply configuration flags
   (function applyConfig(){
@@ -1076,8 +1447,25 @@ function handleAutoOpenForNotifications() {
     console.log('🎮 Leaderboard enabled and loaded');
   }
 
+  // Home mode: on "/" the launcher is hidden because the home thread is the chat. Elsewhere it is the top-right launcher and panel.
+  let homeMode = false;
+  function setHomeMode(on) {
+    if (!askEndpoint) return;
+    homeMode = !!on;
+    if (homeMode) { close(); host.classList.add('home-idle'); }
+    else host.classList.remove('home-idle');
+  }
+
   // Expose minimal API
   window.JovylleInlineWidget = {
+    // Opens the chat tab and sends a question (not used by the home page any more; it has its own thread).
+    // open() runs on the next tick: the page's outside-click handler would otherwise close the panel again
+    // when the click that triggered ask() bubbles up to document.
+    ask: (question) => {
+      if (!homeMode) setTimeout(() => { open(); switchTab('chat'); }, 0);
+      return sendChatMessage(String(question || ''));
+    },
+    setHomeMode,
     open, close, toggle, 
     switchTab, // 'chat' or 'notifications'
     setTheme,

@@ -5,7 +5,7 @@ const personSchema = {
   name: 'Jovylle Bermudez',
   alternateName: 'Jo Bermudez',
   url: 'https://jovylle.com',
-  jobTitle: 'AI Engineer — Agent Systems & Automation',
+  jobTitle: 'AI Engineer',
   addressCountry: 'PH',
   sameAs: ['https://facebook.com/twero'],
 }
@@ -25,7 +25,7 @@ useHead({
     {
       name: 'description',
       content:
-        'AI engineer in Cebu, Philippines — building LLM agent systems, MCP servers and autonomous delivery pipelines in production.',
+        'A portfolio you can talk to. Jovylle Bermudez, AI engineer in Cebu, builds LLM agents, MCP servers and autonomous pipelines. Ask the site anything.',
     },
     () => ({ property: 'og:url', content: canonical.value }),
   ],

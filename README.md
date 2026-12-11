@@ -177,7 +177,7 @@ The widget integrates with the **Reaction Test Game** hosted at `fast.jovylle.co
 
 ### 🤖 AI Chat Backend
 
-The AI chat uses OpenAI GPT-5.6 Luna (`gpt-5.6-luna` at $0.20/$1.20 per 1M tokens) and provides information about:
+The AI chat uses OpenAI GPT-6 Luna (`gpt-6-luna` at $0.10/$0.50 per 1M tokens) and provides information about:
 - Developer skills and technologies
 - Project portfolio
 - General development questions
@@ -186,6 +186,8 @@ The AI chat uses OpenAI GPT-5.6 Luna (`gpt-5.6-luna` at $0.20/$1.20 per 1M token
 **Production**: Uses Cloudflare Pages Function `/api/chatbot` (override model via `OPENAI_MODEL` env)
 
 **Chat env vars**:
+- `OPENCODE_GO_API_KEY`, `OPENCODE_GO_MODEL`, `OPENCODE_GO_BASE_URL` (optional): use OpenCode Go as a model provider. `MODEL_ORDER` (comma-separated: `opencode`, `openai`, `fallback-1`..`fallback-3`) sets the order tried, for example `opencode,openai` for Go first and OpenAI as the backup. Requests to Go send a `jovylle-site-chat/1.0` user agent and an `x-opencode-session` header. Go is sold for coding agents, so check its terms before relying on it for a public chat.
+- `MODEL_FALLBACK_n_URL`, `MODEL_FALLBACK_n_KEY`, `MODEL_FALLBACK_n_MODEL` (optional, n = 1 to 3): backup models tried in order when OpenAI fails (network error or any non-2xx). Any OpenAI-compatible chat API over https, for example OpenRouter. A failed provider is skipped for 60 seconds. Set them as Cloudflare Pages secrets, never in the repo.
 - `CHATBOT_ALLOWED_ORIGINS` (optional): comma-separated browser origins allowed to call `/api/chatbot`. Unset, it defaults to `https://jovylle.com`, `https://www.jovylle.com`, `https://hub.jovylle.com`, `http://localhost:3000`, `http://localhost:3001`, `http://localhost:3999`, `http://127.0.0.1:3000`, and `http://127.0.0.1:3999`. Setting it replaces the default list, so include jovylle.com yourself. Other origins get 403. Third-party embeds stop working unless their origin is listed.
 - Limits: request body 32 KB (413), message 2000 characters (400), and a best-effort rate limit of 20 requests per 10 minutes per IP (429). The rate limit is per isolate on Cloudflare, so use Cloudflare rate limiting rules for a hard limit. Requests with no client IP share one bucket of 200 per 10 minutes.
 - Caller `context` is capped at 4000 characters (extra text is cut). It is sent as a delimited user message, not in the system prompt. The `<<<CONTEXT` and `CONTEXT>>>` markers are removed from it first.

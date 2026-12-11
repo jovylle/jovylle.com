@@ -1,0 +1,101 @@
+{
+  "_readme": "The crew shown on /agents and used by the site chat. Edit this file to change the page. groups[].agents[]: name, model (a plain description of the model tier, no product names on purpose), does (one or two plain sentences).",
+  "intro": "I don't work alone. These are the AI agents I use to plan, write, review and research, and what each one is good for.",
+  "groups": [
+    {
+      "title": "Plan and orchestrate",
+      "agents": [
+        {
+          "name": "Orchestrator",
+          "model": "A strong reasoning model",
+          "does": "Plans the work, splits it into pieces, hands each piece to a worker, reviews what comes back and talks to me. It does not do the bulk work itself."
+        }
+      ]
+    },
+    {
+      "title": "Write code",
+      "agents": [
+        {
+          "name": "Coding worker",
+          "model": "A small, fast model",
+          "does": "The default worker for bounded jobs: edits, searches, builds and test runs."
+        },
+        {
+          "name": "Bulk worker",
+          "model": "A low-cost model",
+          "does": "Cheap and fast for bulk edits and first drafts."
+        },
+        {
+          "name": "Spec and bug-fix agent",
+          "model": "A mid-size model",
+          "does": "Spec-driven features and bug fixes, in the editor and the terminal."
+        }
+      ]
+    },
+    {
+      "title": "Review",
+      "agents": [
+        {
+          "name": "Semantic reviewer",
+          "model": "A strong reasoning model",
+          "does": "Reads a diff like a colleague would, then writes a review and a verdict."
+        },
+        {
+          "name": "Visual reviewers",
+          "model": "A small, fast model",
+          "does": "Open the site in a real browser, take screenshots and report layout and wording problems. They checked this site's chat widget, including full page and mobile."
+        }
+      ]
+    },
+    {
+      "title": "Ship work end to end",
+      "agents": [
+        {
+          "name": "Bug-to-PR agents",
+          "model": "A mix of model tiers",
+          "does": "Take a bug, fix it, review their own change and keep working until it is ready as a pull request."
+        },
+        {
+          "name": "Auto-Forge",
+          "model": "Low-cost models",
+          "does": "Develops something new every day on its own, so there is always a fresh build to look at."
+        }
+      ]
+    },
+    {
+      "title": "Research",
+      "agents": [
+        {
+          "name": "Research worker",
+          "model": "A fast model",
+          "does": "Read-only reading and searching, so the other agents get facts before they build."
+        }
+      ]
+    },
+    {
+      "title": "Run in the background",
+      "agents": [
+        {
+          "name": "Background runner",
+          "model": "Any model",
+          "does": "Runs longer jobs on its own, so I can pick the result up later and read what it did."
+        }
+      ]
+    },
+    {
+      "title": "On this site",
+      "agents": [
+        {
+          "name": "This site's chat",
+          "model": "Site data first, then an AI model, with a backup if it fails",
+          "does": "Answers from the data on this site for free. When nothing matches, it asks a model that can look things up with the same tools as the MCP server."
+        },
+        {
+          "name": "MCP server",
+          "model": "No model, read-only",
+          "does": "Lets other agents read this site: profile, projects, posts and pages."
+        }
+      ]
+    }
+  ]
+}

@@ -100,7 +100,7 @@ flowchart TB
 
 **Problem:** Sunflower Land players need a fast, visual way to plan Desert digs when the in-game API only shows today.
 
-**Role in the platform:** Highest-traffic standalone product in the ecosystem — the only tool with steady, verified daily traffic (see [live usage](/impact)). Companion hub at [hub.d1g.uk](https://hub.d1g.uk) for saved/shared community grids. Shares the uft1/d1g domain family with other tools.
+**Role in the platform:** Highest-traffic standalone product in the ecosystem — the only tool with steady, verified daily traffic. Companion hub at [hub.d1g.uk](https://hub.d1g.uk) for saved/shared community grids. Shares the uft1/d1g domain family with other tools.
 
 **Case study:** [GitHub — sfl-crab](https://github.com/jovylle/sfl-crab) · [User feedback](https://d1g.uk/feedbacks)
 
@@ -215,7 +215,7 @@ flowchart TB
 
 | Metric | Source | Note |
 |--------|--------|------|
-| d1g.uk visitors | Cloudflare Analytics | Verified export, bots excluded — see [live usage](/impact) for the current number |
+| d1g.uk visitors | Cloudflare Analytics | Verified export, bots excluded — current number not published |
 | Portfolio traffic | Cloudflare Analytics | Regular daily usage; no public DAU/WAU figure |
 | Playbase leaderboard | `cms-db` (Cloudflare D1) via `/api/scores` | Public JSON API; four games tracked |
 | Content freshness | GitHub → Cloudflare Worker | Encrypted commit → decrypt-on-read or build-time export |

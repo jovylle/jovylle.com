@@ -13,10 +13,10 @@
     "Remote-first across contract, in-house and private enterprise work; mentors developers through code review and ships daily with coding agents."
   ],
   "skills": {
-    "languages": ["PHP", "JavaScript (ES6+)", "Java", "TypeScript", "Python", "HTML", "CSS"],
-    "frameworks": ["Vue.js", "Nuxt.js", "React.js", "Laravel", "CodeIgniter", "Node.js", "Express.js", "TailwindCSS", "GSAP", "Sal.js", "Gatsby.js", "Jest"],
+    "languages": ["PHP", "JavaScript (ES6+)", "Java", "Ruby", "TypeScript", "Python", "HTML", "CSS"],
+    "frameworks": ["Vue.js", "Nuxt.js", "React.js", "Laravel", "CodeIgniter", "Ruby on Rails", "Node.js", "Express.js", "TailwindCSS", "GSAP", "Sal.js", "Gatsby.js", "Jest"],
     "databases_and_apis": ["MySQL", "GraphQL", "GroQ", "REST", "OpenAI API", "Strapi", "PayloadCMS"],
-    "web_and_cloud": ["Chrome Extensions", "Web Performance Optimization", "SEO", "Serverless (Azure, GCP)", "Azure Pipelines", "AWS Bedrock", "AWS Kinesis Data Streams", "Amazon S3"],
+    "web_and_cloud": ["Chrome Extensions", "Web Performance Optimization", "SEO", "Serverless (Azure, GCP)", "Azure Pipelines", "Azure Event Grid", "AWS Bedrock", "AWS Kinesis Data Streams", "Amazon S3"],
     "devops_and_version_control": ["Git", "GitHub", "SSH", "Netlify", "Vercel", "A2 Hosting"],
     "other": ["AI Chatbots", "Automation (n8n, Serverless Workflows)", "Storybook", "AWS Lambda", "DynamoDB", "Code Reviews", "Mentorship", "UI/UX Design Collaboration"]
   },
@@ -67,6 +67,22 @@
       "highlights": [
         "Stabilized critical payment workflows and admin reporting dashboards.",
         "Improved UX through Figma-to-code implementation and performance tuning."
+      ]
+    },
+    {
+      "id": "rails-contract",
+      "company": "Confidential Client (contract)",
+      "role": "Full-Stack / Back-End Developer",
+      "range": "About 1 year (contract)",
+      "start": "",
+      "end": "",
+      "location": "Remote",
+      "short_description": "Contract work on a Ruby on Rails application for a client.",
+      "long_description": "● Worked for a year as a contractor on a Ruby on Rails application for a client.\n● Built and maintained production features in Ruby and Rails.\n● Worked with Azure Event Grid and related Azure services.",
+      "technologies": ["Ruby", "Ruby on Rails", "Azure Event Grid"],
+      "highlights": [
+        "Shipped production Ruby on Rails work as a contractor.",
+        "Hands-on with Azure Event Grid and event-driven services."
       ]
     },
     {

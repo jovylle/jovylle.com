@@ -1,0 +1,58 @@
+{
+  "_readme": "Media for projects, keyed by the slug in content.jovylle.com/data/personal-projects.json. Each entry has media: a list of {kind, src, poster?, caption?, placeholder?}. kind is 'image', 'video' (mp4 URL or /demos/file.mp4) or 'youtube' (src is the video id). The project's thumbnail is appended automatically as the last image. Projects with no entry show their thumbnail only.",
+  "demos": {
+    "project-factory": {
+      "media": [
+        {
+          "kind": "video",
+          "src": "/demos/placeholder.mp4",
+          "caption": "Player test clip. Replace with a real walkthrough.",
+          "placeholder": true
+        }
+      ]
+    },
+    "menubar-windows": {
+      "media": [
+        {
+          "kind": "video",
+          "src": "/demos/menubar-windows/demo.mp4",
+          "caption": "Window tabs in the menu bar."
+        },
+        {
+          "kind": "image",
+          "src": "/demos/menubar-windows/hero.png",
+          "caption": "Tabs beside the notch."
+        },
+        {
+          "kind": "image",
+          "src": "/demos/menubar-windows/settings-tabs.png",
+          "caption": "Settings."
+        }
+      ]
+    },
+    "macwindowhopper": {
+      "media": [
+        {
+          "kind": "image",
+          "src": "/demos/macwindowhopper/hop-hints-dark.png",
+          "caption": "Hint letters for each window."
+        },
+        {
+          "kind": "image",
+          "src": "/demos/macwindowhopper/look-dark.png",
+          "caption": "Looks."
+        },
+        {
+          "kind": "image",
+          "src": "/demos/macwindowhopper/settings-dark.png",
+          "caption": "Settings."
+        },
+        {
+          "kind": "image",
+          "src": "/demos/macwindowhopper/diagnostics.png",
+          "caption": "Diagnostics explain why a switch fails."
+        }
+      ]
+    }
+  }
+}

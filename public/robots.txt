@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /impact
 
 Sitemap: https://jovylle.com/sitemap.xml
+
+# For agents: https://jovylle.com/llms.txt and MCP at https://jovylle.com/mcp

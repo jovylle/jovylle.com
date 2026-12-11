@@ -856,12 +856,6 @@ useHead({
 
       <!-- Footer Note -->
       <div class="text-center mt-16 pt-8 border-t border-gray-200 dark:border-gray-700 space-y-3">
-        <p class="text-sm">
-          <NuxtLink to="/impact/" class="text-emerald-700 dark:text-emerald-400 underline decoration-dashed font-medium">
-            Live usage metrics
-          </NuxtLink>
-          <span class="text-gray-600 dark:text-gray-400"> — verified Cloudflare traffic, updated daily</span>
-        </p>
         <p class="text-sm text-gray-600 dark:text-gray-400">
           This is a comprehensive archive of personal projects. Some may be experimental or incomplete.
         </p>

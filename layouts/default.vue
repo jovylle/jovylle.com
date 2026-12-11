@@ -112,10 +112,16 @@
 // the header text clear of the widget. The widget launcher is a 60px circle (embed-inline.js)
 // placed 20px from the right edge, so it covers about 80px. The extra 16px is spacing.
 //
-// Dark mode is NOT persisted. `darkMode` is plain component data that starts as false on
-// every page load, and nothing writes it to localStorage or a cookie. The widget keeps its
-// own theme in localStorage ('jovylle-widget-theme'), so the page and widget themes can
-// differ.
+// Dark mode: `darkMode` is plain component data that starts as false and is not stored by this layout. The page and the
+// widget share one theme through the widget: the widget keeps it in localStorage ('jovylle-widget-theme') and fires a
+// 'jovylle-widget-theme' window event whenever it changes (also once at load, with the saved or OS theme). This layout
+// listens and copies it into darkMode, and calls JovylleInlineWidget.setTheme when the page toggle is used.
+// The home page's own toggle (pages/index.vue) dispatches 'jovylle-home-toggle-theme' on window; this layout runs the same
+// toggleDarkMode() for it. The `.dark` class on this layout's root is what the home page reads to pick its icon.
+//
+// Home chat: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), which hides the widget launcher, because the home
+// page has its own scrollable thread (pages/index.vue). On other routes it calls setHomeMode(false) and the chat is the
+// top-right launcher and panel.
 //
 // Widget injection: mounted() appends embed-inline.js with top-right and medium, but only
 // if no `script[data-jovylle-embed]` exists. The plugin at plugins/widget-embed.client.ts
@@ -133,7 +139,7 @@ export default {
       navItems: [
         { to: '/highlights/', label: 'AI & Solutions' },
         { to: '/personal-projects/', label: 'Projects' },
-        { to: '/impact/', label: 'Impact' },
+        { to: '/agents/', label: 'Agents' },
         { to: '/uses', label: 'Uses' }
       ]
     };
@@ -146,11 +152,22 @@ export default {
   watch: {
     '$route.path'() {
       this.isMenuOpen = false;
+      this.syncHomeMode();
     }
   },
   methods: {
     toggleDarkMode() {
       this.darkMode = !this.darkMode;
+      window.JovylleInlineWidget?.setTheme?.(this.darkMode ? 'dark' : 'light');
+    },
+    // Tells the widget whether this is the home page. Retries for a few seconds because the widget script loads after mount.
+    async syncHomeMode() {
+      for (let i = 0; i < 25 && !window.JovylleInlineWidget?.setHomeMode; i++) await new Promise((r) => setTimeout(r, 200));
+      window.JovylleInlineWidget?.setHomeMode?.(this.isHomePage);
+    },
+    onWidgetTheme(e) {
+      const dark = e?.detail?.theme === 'dark';
+      if (dark !== this.darkMode) this.darkMode = dark;
     },
     closeMenu() {
       this.isMenuOpen = false;
@@ -160,7 +177,14 @@ export default {
       return current === path || current.startsWith(`${path}/`);
     }
   },
+  beforeUnmount() {
+    window.removeEventListener('jovylle-widget-theme', this.onWidgetTheme);
+    window.removeEventListener('jovylle-home-toggle-theme', this.toggleDarkMode);
+  },
   mounted() {
+    window.addEventListener('jovylle-widget-theme', this.onWidgetTheme);
+    window.addEventListener('jovylle-home-toggle-theme', this.toggleDarkMode);
+    this.syncHomeMode();
     if (!document.querySelector('script[data-jovylle-embed]')) {
       const s = document.createElement('script');
       s.src = '/widget/embed-inline.js';
@@ -169,6 +193,7 @@ export default {
       s.setAttribute('data-position', 'top-right');
       s.setAttribute('data-size', 'medium');
       s.setAttribute('data-show-leaderboard', 'true');
+      s.setAttribute('data-ask-endpoint', '/api/ask');
       document.body.appendChild(s);
     }
   },

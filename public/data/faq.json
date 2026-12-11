@@ -1,0 +1,139 @@
+{
+  "_readme": "Curated answers returned before any keyword search or model call. questions: example phrasings. keywords: extra words that should match. answer: plain text. links: [{label,url}]. projects: slugs from the project catalog to show as cards. Add an entry whenever a real visitor question is not answered well.",
+  "faq": [
+    {
+      "id": "what-do-you-do",
+      "questions": [
+        "What do you do?",
+        "Who are you?",
+        "Tell me about yourself",
+        "What is your job?"
+      ],
+      "keywords": [
+        "introduce",
+        "yourself",
+        "profession",
+        "role"
+      ],
+      "answer": "I'm Jovylle Bermudez, an AI engineer in the Philippines. I build and run LLM agent systems in production: agent orchestration, MCP servers, retrieval-augmented generation and autonomous delivery pipelines, on top of nine years of full-stack work.",
+      "links": [
+        {
+          "label": "Resume",
+          "url": "https://jovylle.com/resume"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jovylle"
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "questions": [
+        "How can I contact you?",
+        "How do I reach you?",
+        "Can I hire you?",
+        "What is your email?"
+      ],
+      "keywords": [
+        "hire",
+        "contact",
+        "reach",
+        "email",
+        "message",
+        "linkedin"
+      ],
+      "answer": "The fastest way is the contact page. You can also reach me on LinkedIn or GitHub.",
+      "links": [
+        {
+          "label": "Contact page",
+          "url": "https://jovylle.com/contact"
+        },
+        {
+          "label": "LinkedIn",
+          "url": "https://linkedin.com/in/jovylle"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/jovylle"
+        }
+      ]
+    },
+    {
+      "id": "how-this-chat-works",
+      "questions": [
+        "How does this chat work?",
+        "Is this chat AI?",
+        "Are you a real AI?",
+        "Do you use ChatGPT?",
+        "What model are you?",
+        "Which AI model or provider powers this chat?",
+        "What model does this chat use?"
+      ],
+      "keywords": [
+        "bot",
+        "chatbot",
+        "claude",
+        "gpt",
+        "llm",
+        "model",
+        "modle",
+        "openai",
+        "powered",
+        "provider",
+        "real"
+      ],
+      "answer": "This chat answers from the data on my site first: my profile, projects, posts and my team of agents. Those replies are tagged \"From site data\" and cost nothing. When nothing on the site matches, it asks an AI model, with a backup model if the first one fails. Those replies are tagged \"AI answer\"."
+    },
+    {
+      "id": "mcp-server",
+      "questions": [
+        "Do you have an MCP server?",
+        "Can my agent query your site?",
+        "Is there an API for agents?"
+      ],
+      "keywords": [
+        "mcp",
+        "agent",
+        "agents",
+        "llms",
+        "api"
+      ],
+      "answer": "Yes. This site has a read-only MCP server at https://jovylle.com/mcp with tools for my profile, projects, posts and agents, plus llms.txt for plain-text access. Add that URL to any MCP client that supports HTTP servers. No sign-in needed.",
+      "links": [
+        {
+          "label": "Agents page",
+          "url": "https://jovylle.com/agents"
+        },
+        {
+          "label": "llms.txt",
+          "url": "https://jovylle.com/llms.txt"
+        }
+      ]
+    },
+    {
+      "id": "agents-crew",
+      "questions": [
+        "What agents do you use?",
+        "Which AI agents do you work with?",
+        "Who reviews your code?",
+        "How do you use AI agents?"
+      ],
+      "keywords": [
+        "agents",
+        "crew",
+        "reviewer",
+        "orchestrator",
+        "coding",
+        "workers"
+      ],
+      "answer": "I work with a small crew of AI agents: an orchestrator that plans and delegates, workers that write code, reviewers that read diffs and check the site in a real browser, and a research worker. The Agents page lists each one and what it does.",
+      "links": [
+        {
+          "label": "Agents page",
+          "url": "https://jovylle.com/agents"
+        }
+      ]
+    }
+  ]
+}

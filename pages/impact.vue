@@ -13,9 +13,13 @@ const {
 
 const peakTrackingSince = computed(() => metrics.value?.peak_tracking_since ?? null)
 
+// HIDDEN for now: not linked from the site, not in the sitemap or llms.txt, and told to search engines to skip it
+// (robots meta here, Disallow in public/robots.txt). To show it again, undo those four places: layouts/default.vue navItems,
+// server/utils/agentSite.ts PAGES, server/routes/sitemap.xml.ts, nuxt.config.ts prerender routes, then remove this robots meta.
 useHead({
   title: 'Live Usage — Jovylle Bermudez',
   meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
     {
       name: 'description',
       content:
