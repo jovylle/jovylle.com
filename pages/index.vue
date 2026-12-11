@@ -13,6 +13,11 @@
   <site_data /> / <model /> / <explain /> tags with a one-line note each. There is no
   "From site data" label: the tags already say where an answer came from.
   The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
+  Idle balance: the idle block (hero, icon row, ask box, chips, 'free daily questions' note) is one flex column centred
+  vertically in the space above the layout footer (min-height = viewport minus the footer, see `.home:not(.home--started)`
+  in the style block). It grows with its content, so short laptops and phones (390px) still fit and the page scrolls. The
+  layout does not render its footer dark-mode button on "/" (layouts/default.vue), so the hero corner toggle is the only one
+  on the idle page. None of this applies once a thread has started: the `.home--started` rules keep the normal top-down flow.
   Look: the same tokens as the rest of the site. 3px dashed borders in --divider (dark: --divider-dark), white cards (dark:
   ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer has a page-coloured
   16px ring (box-shadow) so thread text never shows around it.
@@ -206,7 +211,9 @@ html.jv-thread .footer-section { display: none; }
 .theme-btn--corner { position: absolute; top: 1rem; right: max(1rem, calc(50% - 360px)); }
 .theme-btn:focus-visible, .jump:focus-visible { outline: 2px solid var(--jv-accent); outline-offset: 2px; }
 
-/* Idle */
+/* Idle: the hero, ask box, chips and note are one column centred in the space above the layout footer. The footer is
+   7.25rem tall (pt-12 + pb-10 + one text-lg line), so the block ends where the footer starts. Only while there is no thread. */
+.home:not(.home--started) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 7.25rem); min-height: calc(100svh - 7.25rem); padding-bottom: 0; }
 .home-hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; padding: 3.5rem 1.25rem 0.5rem; }
 .home-hero__title { margin: 0; font-size: 2rem; font-weight: 600; text-transform: uppercase; }
 @media (min-width: 640px) { .home-hero__title { font-size: 2.25rem; } }
