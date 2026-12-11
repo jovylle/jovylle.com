@@ -66,7 +66,9 @@ function matchProjects(catalog: CatalogProject[], args: Record<string, any>): Ca
   return catalog.filter((c) => hay(c).includes(topic))
 }
 
-function cleanExplain(args: Record<string, any>): Block | null {
+function cleanExplain(raw: Record<string, any>): Block | null {
+  // Some models send `steps: ["text", ...]` instead of `items` and leave out the template. Accept that as a steps card.
+  const args = Array.isArray(raw.items) ? raw : Array.isArray(raw.steps) ? { ...raw, template: raw.template || 'steps', items: raw.steps.map((x: unknown) => (typeof x === 'string' ? { title: x } : x)) } : raw
   if (!TEMPLATES.has(args.template)) return null
   const items = (Array.isArray(args.items) ? args.items : []).slice(0, 8).map((it: any) => ({
     ...(EXPLAIN_ICONS.has(it?.icon) ? { icon: it.icon as string } : {}),

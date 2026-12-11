@@ -39,7 +39,7 @@
 import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody, sendStream } from 'h3';
 import { runToolLoop } from '../utils/toolLoop';
 import { chargeBudget } from '../utils/budget';
-import { readChatStream } from '../utils/modelStream';
+import { readChatStream, normalizeDsml } from '../utils/modelStream';
 import { getProfile, getHighlights, getCatalog } from '../utils/agentSite';
 
 // Request limits. The widget's real requests are far below these (message plus a persona of about 3 KB).
@@ -381,7 +381,7 @@ ${factsText}`;
               message: `${p.openai ? 'OpenAI' : 'Model provider'} API error: ${errorData.error?.message || 'Unknown error'}`
             });
           }
-          const out = onDelta ? await readChatStream(response, trackedDelta) : await response.json();
+          const out = onDelta ? await readChatStream(response, trackedDelta) : normalizeDsml(await response.json());
           usedProvider = p.name;
           return out;
         } catch (err) {
