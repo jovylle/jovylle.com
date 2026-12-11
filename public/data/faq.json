@@ -83,7 +83,7 @@
         "provider",
         "real"
       ],
-      "answer": "This chat answers from the data on my site first: my profile, projects, posts and my team of agents. Those replies are tagged \"From site data\" and cost nothing. When nothing on the site matches, it asks an AI model, with a backup model if the first one fails. Those replies are tagged \"AI answer\"."
+      "answer": "This chat answers from the data on my site first: my profile, projects, posts and my team of agents. Those replies cost nothing. When nothing on the site matches, it asks an AI model. The \"Worked for\" line above each reply shows which tools it used."
     },
     {
       "id": "mcp-server",

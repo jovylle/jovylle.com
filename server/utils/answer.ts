@@ -106,9 +106,8 @@ const EXPLAINERS: Record<string, Block> = {
     type: 'explain', template: 'steps', title: 'How a question is answered',
     items: [
       { icon: 'inbox', title: 'Your question arrives', text: 'Slash commands and common questions are matched first.' },
-      { icon: 'database', title: 'Site data answers if it can', text: 'Profile, projects, posts and agents. Free, tagged "From site data".' },
-      { icon: 'cpu', title: 'Otherwise an AI model answers', text: 'Counted against a daily limit, tagged "AI answer".' },
-      { icon: 'shield', title: 'If the model is down', text: 'You still get the closest answer from site data.' },
+      { icon: 'database', title: 'Site data answers if it can', text: 'Profile, projects, posts and agents. Free, no AI model.' },
+      { icon: 'cpu', title: 'Otherwise an AI model answers', text: 'It can look things up on this site first. Counted against a daily limit.' },
     ],
   },
   'mcp-server': {
