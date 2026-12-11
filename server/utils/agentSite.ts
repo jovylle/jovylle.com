@@ -132,6 +132,16 @@ export type CatalogProject = {
 export type FaqEntry = { id: string; questions: string[]; keywords?: string[]; answer: string; links?: { label: string; url: string }[]; projects?: string[]; media?: MediaItem[] }
 export const getFaq = (): FaqEntry[] => ((faqData as Json).faq || []) as FaqEntry[]
 
+// Project text from GitHub can contain README HTML (for example a centered <img> banner). Strip tags and collapse whitespace so
+// no markup reaches the chat, the widget or the MCP tools. An empty result means the project has no usable description.
+const plainText = (v: unknown, max: number) =>
+  String(v || '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max)
+
 // Public personal projects (content CDN, snapshot as fallback) joined with video demos from
 // public/data/project-demos.json. Private and unpublished projects are dropped.
 export async function getCatalog(): Promise<CatalogProject[]> {
@@ -152,8 +162,8 @@ export async function getCatalog(): Promise<CatalogProject[]> {
       const thumb = p.thumbnail ? (String(p.thumbnail).startsWith('/') ? `${CDN_BASE}${p.thumbnail}` : String(p.thumbnail)) : undefined
       return {
       slug: p.slug,
-      title: p.title,
-      description: String(p.description || '').slice(0, 400),
+      title: plainText(p.title, 120) || p.slug,
+      description: plainText(p.description, 400),
       tech: Array.isArray(p.tech) ? p.tech.slice(0, 8) : [],
       links: Array.isArray(p.links) ? p.links.filter((l: any) => l?.url).slice(0, 4) : p.repo ? [{ label: 'Open', url: p.repo }] : [],
       media: buildMedia(table[p.slug]?.media, thumb),
