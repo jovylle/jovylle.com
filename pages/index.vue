@@ -12,6 +12,7 @@
   Each reply starts with a flat "Worked for Ns >" row (chevron, no box) that opens to the tools that ran, shown as
   <site_data /> / <model /> / <explain /> tags with a one-line note each. There is no
   "From site data" label: the tags already say where an answer came from.
+  Waiting for a reply shows an outline sparkle icon (pulses, turns slowly; still when reduced motion is on) with "Thinking…".
   The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
   Idle balance: the idle block (hero, icon row, ask box, chips, 'free daily questions' note) is one flex column centred
   vertically in the space above the layout footer (min-height = viewport minus the footer, see `.home:not(.home--started)`
@@ -49,7 +50,7 @@
       <template v-for="m in messages" :key="m.id">
         <div v-if="m.role === 'user'" :id="'m' + m.id" class="msg-user"><span>{{ m.text }}</span></div>
         <div v-else class="msg-ai">
-          <div v-if="m.state === 'pending'" class="typing" aria-label="Thinking"><i /><i /><i /></div>
+          <div v-if="m.state === 'pending'" class="typing" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z" /></svg><span>Thinking…</span></div>
           <details v-if="m.steps.length && m.ms" class="work" @toggle="updateJump">
             <summary>Worked for {{ secs(m.ms) }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></summary>
             <ul>
@@ -273,10 +274,9 @@ html.jv-thread .footer-section { display: none; }
 .next__row { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { height: 40px; padding: 0 14px; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; font-size: 0.85rem; cursor: pointer; }
 .chip:disabled { opacity: 0.5; cursor: default; }
-.typing { display: flex; gap: 5px; padding: 6px 0; }
-.typing i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; animation: jv-dot 1.1s infinite ease-in-out; }
-.typing i:nth-child(2) { animation-delay: 0.15s; }
-.typing i:nth-child(3) { animation-delay: 0.3s; }
-@keyframes jv-dot { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 0.9; } }
-@media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+/* Waiting for the reply: an outline sparkle (same stroke style as the other icons) that pulses and turns slowly, plus a label. */
+.typing { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.85rem; opacity: 0.7; }
+.typing svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; animation: jv-spark 1.6s infinite ease-in-out; }
+@keyframes jv-spark { 0% { transform: rotate(0) scale(0.85); opacity: 0.5; } 50% { transform: rotate(45deg) scale(1.1); opacity: 1; } 100% { transform: rotate(90deg) scale(0.85); opacity: 0.5; } }
+@media (prefers-reduced-motion: reduce) { .typing svg { animation: none; } }
 </style>
