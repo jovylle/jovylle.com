@@ -2,6 +2,7 @@
   /agents: the crew of AI agents I work with (who plans, writes, reviews and researches), not a commit feed.
   Content comes from public/data/agents-roster.json, bundled at build time. Edit that file to change the page.
   The same roster feeds the MCP tool list_agents, /llms-full.txt and the chat. Commit activity is no longer published.
+  The MCP section has a button that opens the MCP Test Bench with this site's /mcp URL prefilled (see testerUrl in the script).
 -->
 <template>
   <section class="mx-auto p-6 max-w-5xl">
@@ -28,8 +29,24 @@
       This site has a read-only MCP server and plain-text indexes. Add this URL to any MCP client that supports HTTP servers. No sign-in needed:
     </p>
     <pre class="mt-3 p-4 rounded bg-gray-900 text-gray-100 text-sm overflow-x-auto"><code>https://jovylle.com/mcp</code></pre>
+    <div class="mt-3 flex flex-wrap items-center gap-3">
+      <a :href="testerUrl" target="_blank" rel="noopener">
+        <UiButton variant="outline-dashed">Try this in the MCP Test Bench ↗</UiButton>
+      </a>
+      <a
+        href="https://modelcontextprotocol.io/docs/tools/inspector"
+        target="_blank"
+        rel="noopener"
+        class="text-sm text-gray-800 dark:text-gray-200 underline decoration-dashed decoration-1 underline-offset-4"
+      >
+        or use the official MCP Inspector
+      </a>
+    </div>
+    <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
+      The Test Bench opens with this URL filled in. Press Connect to list the tools and try them. It runs in your browser with no backend.
+    </p>
     <p class="text-sm mt-3">
-      Tools: get_profile, list_projects, get_project, list_posts, search, ask, list_pages. Text versions:
+      Tools: get_profile, list_projects, get_project, list_posts, search, list_agents, ask, list_pages. Text versions:
       <a href="/llms.txt" class="underline">llms.txt</a>,
       <a href="/llms-full.txt" class="underline">llms-full.txt</a>.
     </p>
@@ -43,6 +60,10 @@ import roster from '~/public/data/agents-roster.json'
 const agents = roster.groups.flatMap((g) => g.agents.map((a) => ({ ...a, role: g.title })))
 
 const openChat = () => window.JovylleInlineWidget?.open()
+
+// The MCP Test Bench (github.com/jovylle/mcp-test-bench, hosted at mcp-test.uft1.com) fills in the server URL from ?url= and never
+// connects on its own. This site's /mcp sends CORS headers (allow-origin *), so the Test Bench can call it from the browser.
+const testerUrl = 'https://mcp-test.uft1.com/?url=' + encodeURIComponent('https://jovylle.com/mcp')
 
 useHead({
   title: 'Agents | Jovylle Bermudez',
