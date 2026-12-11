@@ -3,6 +3,7 @@
   text, project, media, links, explain. Unknown types render nothing, so the server can add a type before this file knows it.
   Text goes through a tiny markdown subset (bold, italic, inline code, links, line breaks) after HTML is escaped. Links accept
   only http(s) and site-relative URLs. Media sources are checked the same way; YouTube loads only after the visitor presses Play.
+  Images load eagerly and the card media box has a fixed 16:10 ratio, so a card never shows an empty column while its image loads.
   Block data is JSON only and is never rendered as HTML except through renderMd below.
 -->
 <template>
@@ -62,7 +63,7 @@ const MediaItem = defineComponent({
           ? h('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + it.src + '?autoplay=1', allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: true, title: 'Project demo', class: 'blk-media__el blk-media__yt' })
           : h('button', { type: 'button', class: 'blk-play', onClick: () => (playing.value = true) }, '▶ Play demo')
       }
-      return h('img', { src: it.src, alt: it.caption || '', loading: 'lazy', class: 'blk-media__el' })
+      return h('img', { src: it.src, alt: it.caption || '', class: 'blk-media__el' })
     }
   },
 })
@@ -80,6 +81,8 @@ const MediaItem = defineComponent({
 .blk-tech { font-size: 0.8rem !important; opacity: 0.6 !important; }
 .blk-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; font-size: 0.85rem; letter-spacing: 0; }
 .blk-media { display: grid; gap: 10px; }
+.blk-card__media { aspect-ratio: 16 / 10; border-radius: 8px; background: var(--jv-border); overflow: hidden; }
+.blk-card__media :deep(.blk-media__el) { height: 100%; object-fit: cover; object-position: top; }
 .blk-card__media :deep(.blk-media__el) , .blk-media :deep(.blk-media__el) { width: 100%; border-radius: 8px; display: block; background: #000; }
 .blk-media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }
 .blk-card__media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }

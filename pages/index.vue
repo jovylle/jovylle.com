@@ -17,7 +17,7 @@
   Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
   window event 'jovylle-home-toggle-theme', and layouts/default.vue runs its toggleDarkMode() (the same path as the footer
   button). The icon follows the layout's `.dark` class and the 'jovylle-widget-theme' event.
-  Jump to latest: a 40px round button above the composer, at the right edge of the column so it does not cover text. It shows once the thread has started and the bottom of the latest
+  Jump to latest: a 40px round button above the composer, just outside the right edge of the column on wide screens (at the column edge on phones), so it does not cover text. It shows once the thread has started and the bottom of the latest
   reply is below the viewport's bottom 120px, so the visitor has scrolled up. It is updated by window scroll and resize
   listeners (passive) and by thread changes. Clicking it scrolls so the last assistant message's bottom sits above the
   composer. It uses 'auto' scrolling when prefers-reduced-motion is set.
@@ -221,6 +221,7 @@ html.jv-thread .footer-section { display: none; }
   border: 1px solid var(--jv-border); border-radius: 999px; background: var(--jv-bubble); color: inherit; cursor: pointer;
   backdrop-filter: blur(6px);
 }
+@media (min-width: 860px) { .jump { margin-left: calc(360px + 12px); } }
 .jump svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Compact bar */
