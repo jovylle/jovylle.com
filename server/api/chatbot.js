@@ -371,7 +371,9 @@ ${factsText}`;
               message: `${p.openai ? 'OpenAI' : 'Model provider'} API error: ${errorData.error?.message || 'Unknown error'}`
             });
           }
-          return onDelta ? await readChatStream(response, trackedDelta) : await response.json();
+          const out = onDelta ? await readChatStream(response, trackedDelta) : await response.json();
+          usedProvider = p.name;
+          return out;
         } catch (err) {
           lastError = err;
           if (emitted) throw err;
@@ -382,6 +384,7 @@ ${factsText}`;
       throw lastError;
     };
 
+    let usedProvider = ''; // name of the provider that answered last (sent in the stream's done event; names only, never keys)
     const loopMessages = [
       { role: 'system', content: defaultSystemContent },
       ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),
@@ -398,7 +401,7 @@ ${factsText}`;
           const send = (o) => { try { controller.enqueue(encoder.encode(`data: ${JSON.stringify(o)}\n\n`)); } catch {} };
           try {
             const result = await runToolLoop({ messages: loopMessages, callModel, onEvent: send });
-            send({ t: 'done', steps: result.steps || [], blocks: result.blocks || [] });
+            send({ t: 'done', steps: result.steps || [], blocks: result.blocks || [], provider: usedProvider });
           } catch (err) {
             console.error('Streaming chat failed:', err);
             send({ t: 'error', message: 'The model could not be reached.' });

@@ -3,7 +3,7 @@
 // `onDelta` as they arrive. Tool-call fragments are joined by their `index`. Used by server/api/chatbot.js when the
 // request body has `stream: true`; server/utils/toolLoop.ts then runs the tools exactly as before.
 // Gotchas: a provider may send no `[DONE]` line (the stream just ends), may send keep-alive comment lines (start with ":"),
-// and may send fields we ignore (reasoning_content, usage). Malformed JSON lines are skipped.
+// and may send fields we ignore (reasoning_content, usage, `content: null`). Malformed JSON lines are skipped.
 export async function readChatStream(response: Response, onDelta: (text: string) => void): Promise<any> {
   if (!response.body) throw new Error('No response body to stream')
   const reader = response.body.getReader()
@@ -30,7 +30,8 @@ export async function readChatStream(response: Response, onDelta: (text: string)
       onDelta(delta.content)
     }
     for (const tc of Array.isArray(delta.tool_calls) ? delta.tool_calls : []) {
-      const i = Number.isInteger(tc?.index) ? tc.index : calls.length
+      // Providers number fragments with `index`. One that omits it sends a whole call per chunk (it has an id) or continues the last call.
+      const i = Number.isInteger(tc?.index) ? tc.index : tc?.id || !calls.length ? calls.length : calls.length - 1
       const cur = (calls[i] ||= { type: 'function', function: { name: '', arguments: '' } })
       if (tc.id) cur.id = tc.id
       if (tc.function?.name) cur.function.name += tc.function.name
