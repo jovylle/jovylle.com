@@ -74,7 +74,7 @@ async function send(raw) {
         const extra = (Array.isArray(d.blocks) ? d.blocks : []).filter((b) => ['project', 'media', 'explain', 'links'].includes(b?.type)).slice(0, 6)
         m.steps.push('1 model call')
         for (const s of (Array.isArray(d.steps) ? d.steps : []).slice(0, 6)) if (typeof s === 'string') m.steps.push(s.slice(0, 60))
-        m.blocks = [{ type: 'text', text: ai }, ...extra]
+        m.blocks = [...extra, { type: 'text', text: ai }] // visuals first: the model's text refers to "the card above"
         m.source = 'ai'
         answered = true
       } catch {
