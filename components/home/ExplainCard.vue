@@ -85,7 +85,7 @@ const list = computed(() =>
 </script>
 
 <style scoped>
-.ex { margin: 0; padding: 14px 16px; border: 1px solid var(--jv-border); border-radius: 12px; background: var(--jv-card); font-size: 0.9rem; letter-spacing: 0; }
+.ex { margin: 0; padding: 20px; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-card); font-size: 0.9rem; letter-spacing: 0; }
 .ex__title { font-weight: 600; margin-bottom: 10px; font-size: 0.85rem; opacity: 0.8; }
 .ex__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ex__steps li { display: flex; gap: 10px; align-items: flex-start; }
@@ -94,11 +94,11 @@ const list = computed(() =>
 .ex__body { display: grid; gap: 1px; line-height: 1.45; }
 .ex__body span { opacity: 0.75; font-size: 0.85rem; }
 .ex__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
-.ex__col { border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 35%, transparent); line-height: 1.4; }
+.ex__col { border-radius: 10px; padding: 10px 12px; display: grid; gap: 4px; align-content: start; background: color-mix(in srgb, var(--c) 14%, transparent); border: 2px dashed color-mix(in srgb, var(--c) 45%, transparent); line-height: 1.4; }
 .ex__col span { opacity: 0.8; font-size: 0.85rem; }
 .ex__col ul { margin: 2px 0 0; padding-left: 1.1em; font-size: 0.85rem; }
 .ex__flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
-.ex__node { flex: 1 1 110px; display: grid; gap: 4px; justify-items: start; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--c) 12%, transparent); border: 1px solid color-mix(in srgb, var(--c) 30%, transparent); line-height: 1.35; }
+.ex__node { flex: 1 1 110px; display: grid; gap: 4px; justify-items: start; padding: 10px; border-radius: 10px; background: color-mix(in srgb, var(--c) 12%, transparent); border: 2px dashed color-mix(in srgb, var(--c) 45%, transparent); line-height: 1.35; }
 .ex__node span:not(.ex__dot) { opacity: 0.75; font-size: 0.8rem; }
 .ex__arrow { align-self: center; opacity: 0.5; }
 .ex__plain { margin: 0; padding-left: 1.1em; }

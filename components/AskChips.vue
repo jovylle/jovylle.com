@@ -35,12 +35,12 @@ const ask = (question) => send(question)
   .ask-chip:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; min-width: calc(50% - 0.25rem); }
 }
 .ask-chip {
-  font-size: 0.85rem; line-height: 1.2; padding: 0.55rem 0.9rem; letter-spacing: 0.01em; border-radius: 999px;
-  border: 1px solid #d1d5db; background: transparent; color: inherit; cursor: pointer;
+  font-size: 0.85rem; line-height: 1.2; padding: 0.55rem 0.9rem; letter-spacing: 0.01em; border-radius: 4px;
+  border: 3px dashed #e9ecef; background: transparent; color: inherit; cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.ask-chip:hover { background: #eef0f3; border-color: #9ca3af; }
+.ask-chip:hover { background: rgba(0, 0, 0, 0.05); }
 .ask-chip:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
-.dark .ask-chip { border-color: #4b5563; }
-.dark .ask-chip:hover { background: #1f2937; border-color: #6b7280; }
+.dark .ask-chip { border-color: #404040; }
+.dark .ask-chip:hover { background: rgba(255, 255, 255, 0.05); }
 </style>

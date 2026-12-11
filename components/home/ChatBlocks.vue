@@ -73,8 +73,8 @@ const MediaItem = defineComponent({
 .blocks { display: grid; gap: 16px; }
 .blk-text { font-size: 1rem; line-height: 1.65; letter-spacing: 0; overflow-wrap: anywhere; }
 .blk-text :deep(a), .blk-links a { text-decoration: underline; text-underline-offset: 3px; }
-.blk-text :deep(code) { font-size: 0.9em; padding: 1px 5px; border-radius: 5px; background: var(--jv-card); border: 1px solid var(--jv-border); }
-.blk-card { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 16px; border: 1px solid var(--jv-border); border-radius: 12px; background: var(--jv-card); letter-spacing: 0; }
+.blk-text :deep(code) { font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--jv-card); border: 1px solid var(--jv-border); }
+.blk-card { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 20px; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-card); letter-spacing: 0; }
 @media (min-width: 560px) { .blk-card:has(.blk-card__media) { grid-template-columns: 140px 1fr; align-items: start; } }
 .blk-card h4 { margin: 0 0 4px; font-size: 1rem; }
 .blk-card p { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
@@ -86,5 +86,5 @@ const MediaItem = defineComponent({
 .blk-card__media :deep(.blk-media__el) , .blk-media :deep(.blk-media__el) { width: 100%; border-radius: 8px; display: block; background: #000; }
 .blk-media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }
 .blk-card__media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }
-.blk-card__media :deep(.blk-play), .blk-media :deep(.blk-play) { width: 100%; padding: 22px 10px; border-radius: 8px; border: 1px solid var(--jv-border); background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; }
+.blk-card__media :deep(.blk-play), .blk-media :deep(.blk-play) { width: 100%; padding: 22px 10px; border-radius: 8px; border: 3px dashed var(--jv-border); background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; }
 </style>

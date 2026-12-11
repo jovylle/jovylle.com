@@ -13,6 +13,9 @@
   <site_data /> / <model /> / <explain /> tags with a one-line note each. There is no
   "From site data" label: the tags already say where an answer came from.
   The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
+  Look: the same tokens as the rest of the site. 3px dashed borders in --divider (dark: --divider-dark), white cards (dark:
+  ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer has a page-coloured
+  16px ring (box-shadow) so thread text never shows around it.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
   Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
@@ -189,14 +192,16 @@ html.jv-thread .footer-section { display: none; }
 </style>
 <style scoped>
 .home {
-  --jv-border: var(--jvd-border, #d6dbe1); --jv-card: var(--jvd-card, rgba(13, 36, 56, 0.04)); --jv-bubble: var(--jvd-bubble, #e8edf2); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8);
+  --jv-border: var(--jvd-border, #e9ecef); --jv-card: var(--jvd-card, #fff); --jv-bubble: var(--jvd-bubble, #fff); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8); --jv-hover: var(--jvd-hover, rgba(0, 0, 0, 0.05));
   position: relative; max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
 }
-/* Dark values live on the .dark ancestor (layouts/default.vue); `:global(.dark) .home` is compiled wrongly by the scoped-CSS pass. */
-:global(.dark) { --jvd-border: #2c4258; --jvd-card: rgba(255, 255, 255, 0.05); --jvd-bubble: #1d3247; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; --jvd-page: #1e3851; }
+/* Dark values live on the .dark ancestor (layouts/default.vue); `:global(.dark) .x` (a descendant after :global) is compiled to a bare `.dark` rule by the scoped-CSS pass and would restyle the whole layout root, so only use `:global(.dark) { --vars }` and read the variables. */
+/* Same tokens as the rest of the site: dashed 3px --divider borders, white cards (dark: ternary-dark), 8px card radius, 4px button radius. */
+:global(.dark) { --jvd-border: #404040; --jvd-card: #1e3851; --jvd-bubble: #1e3851; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; --jvd-page: #1e3851; --jvd-hover: rgba(255, 255, 255, 0.05); }
 
 /* Theme toggle: outline icon button, same border and radius as .home-bar__new */
-.theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.theme-btn { width: 2.25rem; height: 2.25rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
+.theme-btn:hover, .home-bar__new:hover, .chip:hover:not(:disabled) { background: var(--jv-hover); }
 .theme-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .theme-btn--corner { position: absolute; top: 1rem; right: max(1rem, calc(50% - 360px)); }
 .theme-btn:focus-visible, .jump:focus-visible { outline: 2px solid var(--jv-accent); outline-offset: 2px; }
@@ -213,41 +218,38 @@ html.jv-thread .footer-section { display: none; }
 .home-note { text-align: center; font-size: 0.7rem; opacity: 0.5; margin: 3rem 0 0; letter-spacing: 0.04em; }
 
 /* Composer: idle = pill under the hero; started = bar fixed to the bottom */
-.composer { display: flex; gap: 0.5rem; width: min(40rem, calc(100% - 2rem)); margin: 1.25rem auto 0; padding: 0.4rem; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; }
+.composer { display: flex; gap: 0.5rem; width: min(40rem, calc(100% - 2rem)); margin: 1.25rem auto 0; padding: 0.4rem; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-page); }
 .composer:focus-within { border-color: var(--jv-accent); }
 .composer__input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0.4rem 0.9rem; font-size: 1rem; color: inherit; letter-spacing: 0.01em; }
-.composer__send { border: 0; border-radius: 999px; padding: 0.4rem 1.1rem; font-size: 0.85rem; background: var(--jv-accent); color: var(--jv-on-accent); cursor: pointer; }
+.composer__send { border: 0; border-radius: 4px; padding: 0.4rem 1.1rem; font-size: 0.85rem; background: var(--jv-accent); color: var(--jv-on-accent); cursor: pointer; }
 .composer__send:disabled { opacity: 0.45; cursor: default; }
 .home--started .composer {
   position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; margin: 0 auto;
-  width: min(720px, calc(100% - 2rem)); height: 64px; padding: 0.5rem; border-radius: 16px; align-items: center;
-  background: var(--jv-bubble); backdrop-filter: blur(6px);
+  width: min(720px, calc(100% - 2rem)); height: 64px; padding: 0.5rem; border-radius: 8px; align-items: center;
+  background: var(--jv-page); box-shadow: 0 0 0 16px var(--jv-page); /* the ring hides thread text in the gap around the bar */
 }
 .home--started .composer__input { font-size: 1rem; }
-/* Solid strip under the fixed composer so thread text does not show through the 16px gap below it. */
-.home--started .composer::after { content: ''; position: absolute; left: -100vw; right: -100vw; top: 100%; height: 40px; background: var(--jv-page); z-index: -1; }
 
 /* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */
 .jump {
   position: fixed; left: 50%; margin-left: calc(min(360px, 50% - 1rem) - 40px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px + 16px); z-index: 20;
   width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--jv-border); border-radius: 999px; background: var(--jv-bubble); color: inherit; cursor: pointer;
-  backdrop-filter: blur(6px);
+  border: 3px dashed var(--jv-border); border-radius: 999px; background: var(--jv-page); color: inherit; cursor: pointer;
 }
 @media (min-width: 860px) { .jump { margin-left: calc(360px + 12px); } }
 .jump svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Compact bar */
-.home-bar { display: flex; justify-content: space-between; align-items: center; height: 56px; width: min(720px, calc(100% - 2rem)); margin: 0 auto; border-bottom: 1px solid var(--jv-border); }
+.home-bar { display: flex; justify-content: space-between; align-items: center; height: 56px; width: min(720px, calc(100% - 2rem)); margin: 0 auto; border-bottom: 2px dashed var(--jv-border); }
 @media (max-width: 560px) { .home-bar { height: 48px; } }
 .home-bar__name { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; }
 .home-bar__tools { display: flex; align-items: center; gap: 0.5rem; }
-.home-bar__new--corner { position: absolute; top: 1rem; right: max(3.75rem, calc(50% - 360px + 2.75rem)); height: 36px; }
-.home-bar__new { border: 1px solid var(--jv-border); background: transparent; color: inherit; border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
+.home-bar__new--corner { position: absolute; top: 1rem; right: max(3.75rem, calc(50% - 360px + 2.75rem)); height: 36px; padding: 0 0.8rem; }
+.home-bar__new { border: 3px dashed var(--jv-border); background: transparent; color: inherit; border-radius: 4px; padding: 0.25rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
 
 /* Thread */
-.thread { width: min(720px, calc(100% - 2rem)); margin: 24px auto 0; border-top: 1px solid var(--jv-border); padding: 24px 0 calc(64px + 16px + 48px); display: grid; gap: 24px; letter-spacing: 0; }
-.msg-user { justify-self: end; max-width: 80%; background: var(--jv-bubble); border-radius: 18px; padding: 10px 16px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
+.thread { width: min(720px, calc(100% - 2rem)); margin: 24px auto 0; border-top: 2px dashed var(--jv-border); padding: 24px 0 calc(64px + 16px + 48px); display: grid; gap: 24px; letter-spacing: 0; }
+.msg-user { justify-self: end; max-width: 80%; background: var(--jv-card); border: 3px dashed var(--jv-border); border-radius: 8px; padding: 8px 16px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 .msg-ai { display: grid; gap: 16px; }
 /* "Worked for Ns >" row: flat text with a chevron, no box. Opens to the list of tools that ran. */
 .work summary { list-style: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.85rem; opacity: 0.65; user-select: none; }
@@ -262,7 +264,7 @@ html.jv-thread .footer-section { display: none; }
 .next { display: grid; gap: 6px; }
 .next__label { font-size: 0.7rem; opacity: 0.55; }
 .next__row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { height: 36px; padding: 0 14px; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip { height: 40px; padding: 0 14px; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; font-size: 0.85rem; cursor: pointer; }
 .chip:disabled { opacity: 0.5; cursor: default; }
 .typing { display: flex; gap: 5px; padding: 6px 0; }
 .typing i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.35; animation: jv-dot 1.1s infinite ease-in-out; }
