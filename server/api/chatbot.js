@@ -21,8 +21,11 @@
 // - OpenCode Go can be a provider too (OPENCODE_GO_API_KEY, OPENCODE_GO_MODEL). MODEL_ORDER sets the order,
 //   for example `opencode,openai` to try Go first and OpenAI as the backup. The optional body field `sessionId` is
 //   forwarded to Go as x-opencode-session.
+// - Daily budget (server/utils/budget.ts): each request that reaches a model is counted per day, globally and per IP.
+//   Over the limit it returns 429 with statusMessage 'budget' and the widget falls back to site-data answers.
 import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody } from 'h3';
 import { runToolLoop } from '../utils/toolLoop';
+import { chargeBudget } from '../utils/budget';
 
 // Request limits. The widget's real requests are far below these (message plus a persona of about 3 KB).
 // Body size: the Content-Length pre-check only stops well-behaved clients (chunked or dishonest
@@ -294,6 +297,12 @@ export default defineEventHandler(async (event) => {
         statusCode: 500,
         message: 'OpenAI API key not configured'
       });
+    }
+
+    // Daily spend guard. Counted once per request, before any model call.
+    const budget = await chargeBudget(event.context?._platform?.cloudflare?.env, ip || 'unknown');
+    if (!budget.ok) {
+      throw createError({ statusCode: 429, statusMessage: 'budget', message: `Daily AI budget reached (${budget.scope}). Site-data answers still work.` });
     }
 
     // Build skills & experience from aiSolutions if available
