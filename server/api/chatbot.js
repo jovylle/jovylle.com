@@ -28,11 +28,16 @@
 // - OpenCode Go can be a provider too (OPENCODE_GO_API_KEY, OPENCODE_GO_MODEL). MODEL_ORDER sets the order,
 //   for example `opencode,openai` to try Go first and OpenAI as the backup. The optional body field `sessionId` is
 //   forwarded to Go as x-opencode-session.
+// - Streaming: the body field `stream: true` (used by the home chat, composables/useHomeChat.js) returns server-sent events instead
+//   of one JSON object. The provider call is streamed (server/utils/modelStream.ts), tools run between rounds, and the events are
+//   documented in server/utils/toolLoop.ts. Without `stream` the response is unchanged, so the old widget keeps working.
+//   Once text has been sent, a failing provider is not retried on the next one (it would duplicate the text).
 // - Daily budget (server/utils/budget.ts): each request that reaches a model is counted per day, globally and per IP.
 //   Over the limit it returns 429 with statusMessage 'budget' and the widget falls back to site-data answers.
-import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody } from 'h3';
+import { defineEventHandler, createError, setHeader, getRequestHeader, getRequestIP, readRawBody, sendStream } from 'h3';
 import { runToolLoop } from '../utils/toolLoop';
 import { chargeBudget } from '../utils/budget';
+import { readChatStream } from '../utils/modelStream';
 import { getProfile, getHighlights, getCatalog } from '../utils/agentSite';
 
 // Request limits. The widget's real requests are far below these (message plus a persona of about 3 KB).
@@ -326,12 +331,14 @@ ${factsText}`;
     console.log('🤖 Local API received context:', contextText ? 'Custom (' + contextText.substring(0, 50) + '...)' : 'Using default');
 
     // One model call. Tools are sent only while the loop still allows tool use (see server/utils/toolLoop.ts).
-    const callModel = async (messages, tools) => {
+    const callModel = async (messages, tools, onDelta) => {
       const now = Date.now();
       // Providers not in cooldown first. If every provider is cooling down, try them all anyway.
       const ready = providers.filter(p => (providerDownUntil.get(p.name) || 0) <= now);
       const order = ready.length ? ready : providers;
       let lastError;
+      let emitted = false; // once text went out to the client, a retry on another provider would duplicate it
+      const trackedDelta = onDelta ? (t) => { emitted = true; onDelta(t); } : undefined;
       for (const p of order) {
         try {
           const response = await fetch(p.url, {
@@ -348,6 +355,7 @@ ${factsText}`;
               model: p.model,
               messages,
               ...(tools ? { tools } : {}),
+              ...(onDelta ? { stream: true } : {}),
               // OpenAI only: the model accepts none/low/medium/high/xhigh, and 'none' keeps hidden reasoning from using
               // up the output budget. Other providers get the widely supported max_tokens instead.
               ...(p.openai
@@ -363,9 +371,10 @@ ${factsText}`;
               message: `${p.openai ? 'OpenAI' : 'Model provider'} API error: ${errorData.error?.message || 'Unknown error'}`
             });
           }
-          return await response.json();
+          return onDelta ? await readChatStream(response, trackedDelta) : await response.json();
         } catch (err) {
           lastError = err;
+          if (emitted) throw err;
           providerDownUntil.set(p.name, Date.now() + PROVIDER_COOLDOWN_MS);
           console.error(`Model provider ${p.name} failed, trying the next one if any.`);
         }
@@ -373,14 +382,40 @@ ${factsText}`;
       throw lastError;
     };
 
+    const loopMessages = [
+      { role: 'system', content: defaultSystemContent },
+      ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),
+      { role: 'user', content: message }
+    ];
+
+    // Streaming (opt-in with body.stream === true): server-sent events, one JSON object per `data:` line (see
+    // server/utils/toolLoop.ts for the event types), ending with { t: 'done', steps, blocks } or { t: 'error' }.
+    // Validation, rate limit and budget errors above still return normal HTTP errors before the stream starts.
+    if (body.stream === true) {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        async start(controller) {
+          const send = (o) => { try { controller.enqueue(encoder.encode(`data: ${JSON.stringify(o)}\n\n`)); } catch {} };
+          try {
+            const result = await runToolLoop({ messages: loopMessages, callModel, onEvent: send });
+            send({ t: 'done', steps: result.steps || [], blocks: result.blocks || [] });
+          } catch (err) {
+            console.error('Streaming chat failed:', err);
+            send({ t: 'error', message: 'The model could not be reached.' });
+          }
+          try { controller.close(); } catch {}
+        }
+      });
+      setHeader(event, 'Content-Type', 'text/event-stream; charset=utf-8');
+      setHeader(event, 'Cache-Control', 'no-store, no-transform');
+      setHeader(event, 'X-Accel-Buffering', 'no');
+      return sendStream(event, stream);
+    }
+
     // The model may call read-only site tools (profile, projects, posts, search, activity) before it
     // answers. Up to MAX_TOOL_ROUNDS tool rounds, so at most 4 model calls per request.
     const data = await runToolLoop({
-      messages: [
-        { role: 'system', content: defaultSystemContent },
-        ...(contextMessage ? [{ role: 'user', content: contextMessage }] : []),
-        { role: 'user', content: message }
-      ],
+      messages: loopMessages,
       callModel
     });
 

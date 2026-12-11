@@ -10,6 +10,9 @@
 // Rich tools (server/utils/richTools.ts: show_projects, show_media, explain) push visual blocks into a per-request
 // list. The returned data gets two extra top-level fields: `blocks` (those blocks) and `steps` (names of the
 // tools that ran, like 'Used show_projects'). The model only ever sees a short text note, never HTML.
+// Streaming: with `onEvent`, text deltas go out as { t: 'delta', text } while the model writes, { t: 'reset' } clears text that
+// came before a tool call, { t: 'tool', name } says a tool is about to run, and { t: 'blocks', blocks } sends visual blocks as soon
+// as their tool finishes. The caller sends the final { t: 'done' } (server/api/chatbot.js). Without `onEvent` nothing changes.
 import { callTool, TOOLS } from './siteTools'
 import { RICH_TOOLS, RICH_TOOL_NAMES, runRichTool } from './richTools'
 import type { Block } from './answer'
@@ -49,8 +52,9 @@ async function runTool(name: string, rawArgs: unknown, blocks: Block[]): Promise
 type Msg = Record<string, any>
 export async function runToolLoop(opts: {
   messages: Msg[]
-  callModel: (messages: Msg[], tools: unknown[] | undefined) => Promise<any>
+  callModel: (messages: Msg[], tools: unknown[] | undefined, onDelta?: (text: string) => void) => Promise<any>
   maxRounds?: number
+  onEvent?: (event: Record<string, unknown>) => void
 }): Promise<any> {
   const maxRounds = opts.maxRounds ?? MAX_TOOL_ROUNDS
   const messages = [...opts.messages]
@@ -65,16 +69,24 @@ export async function runToolLoop(opts: {
   }
   for (let round = 0; ; round++) {
     const withTools = round < maxRounds
-    const data = await opts.callModel(messages, withTools ? openAiTools : undefined)
+    let streamed = ''
+    const onDelta = opts.onEvent ? (text: string) => { streamed += text; opts.onEvent!({ t: 'delta', text }) } : undefined
+    const data = await opts.callModel(messages, withTools ? openAiTools : undefined, onDelta)
     const msg = data?.choices?.[0]?.message
     const calls: any[] = Array.isArray(msg?.tool_calls) ? msg.tool_calls : []
     if (!withTools || !calls.length) return finish(data)
+    if (streamed) opts.onEvent?.({ t: 'reset' })
     messages.push({ role: 'assistant', content: msg.content ?? null, tool_calls: calls })
     for (let i = 0; i < calls.length; i++) {
       const c = calls[i]
       const name = String(c?.function?.name)
-      if (i < MAX_CALLS_PER_ROUND && ALLOWED.has(name) && !used.includes(name)) used.push(name)
+      if (i < MAX_CALLS_PER_ROUND && ALLOWED.has(name) && !used.includes(name)) {
+        used.push(name)
+        opts.onEvent?.({ t: 'tool', name })
+      }
+      const before = blocks.length
       const content = i < MAX_CALLS_PER_ROUND ? await runTool(name, c?.function?.arguments, blocks) : 'Skipped: too many tool calls in one step.'
+      if (blocks.length > before) opts.onEvent?.({ t: 'blocks', blocks: blocks.filter((b) => ['project', 'media', 'explain', 'links'].includes(b.type)) })
       messages.push({ role: 'tool', tool_call_id: c?.id, content })
     }
   }
