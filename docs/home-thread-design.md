@@ -28,12 +28,15 @@ One column, 720 px wide, centered. This merges the 760 px wireframe and the 720 
 
 ### Idle (empty thread)
 
-- Hero full size, vertically near the top third.
-- Gaps top to bottom: 24 / 28 / 46 / 32 / 60 / 30 px (hero, icon row, ask box, chips, footer).
+- Hero full size. The hero, icon row, ask box, chips and the "free daily questions" note are one column, centred
+  vertically in the space above the layout footer (`.home:not(.home--started)` in `pages/index.vue`). The footer's
+  dark-mode button is not rendered on "/", so the hero corner toggle is the only one. This replaces the earlier
+  top-third placement, which left a large empty area above the footer.
 - Icon row 600 wide, 48 px circles, 100 px pitch.
 - Ask box 640 x 56 pill (review advice; the wireframe had 544).
 - 3 chips, 36 px tall.
-- The bottom half is empty by design. This is the "start" state, not a bug.
+- The column grows with its content, so phones (390 px) and short laptops still fit, and the page scrolls.
+- Once a thread starts, none of the centring applies: the hero and thread keep the top-down flow.
 
 ### Thread (after the first message)
 

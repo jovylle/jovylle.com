@@ -2,25 +2,29 @@
 // - server/routes/mcp.ts exposes them to MCP clients (all tools, including `ask`).
 // - server/api/chatbot.js gives the model the same tools (all except `ask`: the model is already the
 //   fallback for questions `ask` could not answer).
+// Every tool carries MCP annotations (readOnlyHint) and every parameter a description, which the MCP Test Bench checks for.
 // Rules: every tool must stay read-only and public. Never add a tool that writes, sends or spends.
 import { answerQuestion } from './answer'
 import { getRoster, getHighlights, getPosts, getProfile, getTimeline, PAGES, SITE_BASE } from './agentSite'
 
 export const MAX_QUERY = 200
 
-export const TOOLS = [
+// Every tool only reads public data, so MCP clients are told so (readOnlyHint) and need not ask for confirmation on each call.
+const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const
+
+const TOOL_DEFS = [
   { name: 'get_profile', description: 'Who Jovylle is: title, location, summary, skills, education.', inputSchema: { type: 'object', properties: {} } },
   { name: 'list_projects', description: 'List project highlights (title, tag, year, short description).', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'get_project',
     description: 'Get one project highlight in full by title (case-insensitive substring match).',
-    inputSchema: { type: 'object', properties: { title: { type: 'string' } }, required: ['title'] },
+    inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'Project title or part of it, case-insensitive. Use list_projects to see the titles.' } }, required: ['title'] },
   },
   { name: 'list_posts', description: 'List published blog posts with excerpt and URL.', inputSchema: { type: 'object', properties: {} } },
   {
     name: 'search',
     description: 'Keyword search across profile, work timeline, projects and posts.',
-    inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'Keyword or short phrase to look for.' } }, required: ['query'] },
   },
   {
     name: 'list_agents',
@@ -30,10 +34,12 @@ export const TOOLS = [
   {
     name: 'ask',
     description: 'Ask a plain-English question about Jovylle. Answers come from site data only, with source links. No model is called.',
-    inputSchema: { type: 'object', properties: { question: { type: 'string' } }, required: ['question'] },
+    inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'A plain-English question about Jovylle, for example: what does he build?' } }, required: ['question'] },
   },
   { name: 'list_pages', description: 'List the pages of jovylle.com.', inputSchema: { type: 'object', properties: {} } },
 ]
+
+export const TOOLS = TOOL_DEFS.map((t) => ({ ...t, annotations: READ_ONLY }))
 
 const text = (value: unknown) => ({ content: [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }] })
 

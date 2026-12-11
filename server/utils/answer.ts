@@ -177,7 +177,7 @@ async function runCommand(name: string): Promise<Answer | null> {
     case 'agents': {
       const roster: any = getRoster()
       const lines = (roster.groups || []).map((g: any) => `• ${g.title}: ${(g.agents || []).map((x: any) => x.name).join(', ')}`).join('\n')
-      return reply(`These are the agents I work with, grouped by role:\n${lines}`, [L('Full roster', '/agents'), { label: 'MCP server', url: `${SITE_BASE}/mcp` }, { label: 'llms.txt', url: `${SITE_BASE}/llms.txt` }])
+      return reply(`These are the agents I work with, grouped by role:\n${lines}`, [L('See all agents', '/agents'), { label: 'MCP server', url: `${SITE_BASE}/mcp` }, { label: 'llms.txt', url: `${SITE_BASE}/llms.txt` }])
     }
     case 'solutions':
       return reply('I build AI agents, automations and MCP servers for real work. The AI & Solutions page lists what I can set up for you.', [L('AI & Solutions', '/highlights'), L('Contact', '/contact')])

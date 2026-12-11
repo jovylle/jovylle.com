@@ -2,7 +2,8 @@
   /agents: the crew of AI agents I work with (who plans, writes, reviews and researches), not a commit feed.
   Content comes from public/data/agents-roster.json, bundled at build time. Edit that file to change the page.
   The same roster feeds the MCP tool list_agents, /llms-full.txt and the chat. Commit activity is no longer published.
-  The MCP section has a button that opens the MCP Test Bench with this site's /mcp URL prefilled (see testerUrl in the script).
+  The MCP section has a button that opens the MCP Test Bench with this site's /mcp URL prefilled (see testerUrl in the script),
+  plus plain links to the official MCP Inspector and to mcptest.io (no prefill: the visitor pastes the URL shown above).
 -->
 <template>
   <section class="mx-auto p-6 max-w-5xl">
@@ -41,6 +42,14 @@
       >
         or use the official MCP Inspector
       </a>
+      <a
+        href="https://mcptest.io"
+        target="_blank"
+        rel="noopener"
+        class="text-sm text-gray-800 dark:text-gray-200 underline decoration-dashed decoration-1 underline-offset-4"
+      >
+        or mcptest.io (paste the URL above)
+      </a>
     </div>
     <p class="text-xs text-gray-500 dark:text-gray-400 mt-2">
       The Test Bench opens with this URL filled in. Press Connect to list the tools and try them. It runs in your browser with no backend.
@@ -59,7 +68,9 @@ import roster from '~/public/data/agents-roster.json'
 // One flat grid. The group title from the JSON becomes a small role label on each card.
 const agents = roster.groups.flatMap((g) => g.agents.map((a) => ({ ...a, role: g.title })))
 
-const openChat = () => window.JovylleInlineWidget?.open()
+// open() runs on the next tick: the widget's document click handler closes the panel for any click outside it, so opening
+// synchronously made this button do nothing (same reason JovylleInlineWidget.ask() defers it).
+const openChat = () => setTimeout(() => window.JovylleInlineWidget?.open(), 0)
 
 // The MCP Test Bench (github.com/jovylle/mcp-test-bench, hosted at mcp-test.uft1.com) fills in the server URL from ?url= and never
 // connects on its own. This site's /mcp sends CORS headers (allow-origin *), so the Test Bench can call it from the browser.

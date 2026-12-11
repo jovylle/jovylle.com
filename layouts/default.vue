@@ -81,7 +81,7 @@
             class="pt-12 pb-10 flex-col sm:flex-row flex text-center justify-between"
           >
             <div class="my_hover">No Copyright © {{currentYear}}</div>
-            <div class="my_hover">
+            <div v-if="!isHomePage" class="my_hover">
               <div class="">
                 <DarkmodeBtn :toggleDarkMode="toggleDarkMode" />
               </div>
@@ -118,6 +118,8 @@
 // listens and copies it into darkMode, and calls JovylleInlineWidget.setTheme when the page toggle is used.
 // The home page's own toggle (pages/index.vue) dispatches 'jovylle-home-toggle-theme' on window; this layout runs the same
 // toggleDarkMode() for it. The `.dark` class on this layout's root is what the home page reads to pick its icon.
+// On "/" the footer's DarkmodeBtn is not rendered (v-if="!isHomePage"): the home page has its own toggle in the hero corner,
+// so the page shows one dark-mode button. The copyright line stays. Every other route keeps the footer button.
 //
 // Home chat: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), which hides the widget launcher, because the home
 // page has its own scrollable thread (pages/index.vue). On other routes it calls setHomeMode(false) and the chat is the
