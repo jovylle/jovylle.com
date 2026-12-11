@@ -2,8 +2,9 @@
   Renders the list of blocks of one assistant reply in the home thread. Block types (server/utils/answer.ts, type Block):
   text, project, media, links, explain. Unknown types render nothing, so the server can add a type before this file knows it.
   Text goes through a tiny markdown subset (bold, italic, inline code, links, line breaks) after HTML is escaped. Links accept
-  only http(s) and site-relative URLs. Media sources are checked the same way; YouTube loads only after the visitor presses Play.
-  Images load eagerly and the card media box has a fixed 16:10 ratio, so a card never shows an empty column while its image loads.
+  only http(s) and site-relative URLs. Media sources are checked the same way. Each media item is a small preview (components/home/MediaThumb.vue); clicking it
+  opens a modal with a large player, and YouTube loads only then.
+  The preview keeps a fixed 16:10 ratio, so a card never shows an empty column while its media loads.
   Block data is JSON only and is never rendered as HTML except through renderMd below.
 -->
 <template>
@@ -31,8 +32,8 @@
 </template>
 
 <script setup>
-import { h, defineComponent, ref } from 'vue'
 import ExplainCard from './ExplainCard.vue'
+import MediaItem from './MediaThumb.vue'
 
 defineProps({ blocks: { type: Array, default: () => [] } })
 
@@ -50,23 +51,6 @@ function renderMd(text) {
   return s.replace(/\n/g, '<br>')
 }
 
-// One media item: video (native controls), YouTube (click to load) or image.
-const MediaItem = defineComponent({
-  props: { item: { type: Object, required: true } },
-  setup(props) {
-    const playing = ref(false)
-    return () => {
-      const it = props.item
-      if (it.kind === 'video') return h('video', { src: it.poster ? it.src : it.src + '#t=0.5', poster: it.poster && safeUrl(it.poster) ? it.poster : undefined, controls: true, preload: 'metadata', playsinline: true, class: 'blk-media__el' })
-      if (it.kind === 'youtube') {
-        return playing.value
-          ? h('iframe', { src: 'https://www.youtube-nocookie.com/embed/' + it.src + '?autoplay=1', allow: 'autoplay; encrypted-media; picture-in-picture', allowfullscreen: true, title: 'Project demo', class: 'blk-media__el blk-media__yt' })
-          : h('button', { type: 'button', class: 'blk-play', onClick: () => (playing.value = true) }, '▶ Play demo')
-      }
-      return h('img', { src: it.src, alt: it.caption || '', class: 'blk-media__el' })
-    }
-  },
-})
 </script>
 
 <style scoped>
@@ -75,16 +59,10 @@ const MediaItem = defineComponent({
 .blk-text :deep(a), .blk-links a { text-decoration: underline; text-underline-offset: 3px; }
 .blk-text :deep(code) { font-size: 0.9em; padding: 1px 5px; border-radius: 4px; background: var(--jv-card); border: 1px solid var(--jv-border); }
 .blk-card { display: grid; grid-template-columns: 1fr; gap: 14px; padding: 20px; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-card); letter-spacing: 0; }
-@media (min-width: 560px) { .blk-card:has(.blk-card__media) { grid-template-columns: 140px 1fr; align-items: start; } }
+@media (min-width: 560px) { .blk-card:has(.blk-card__media) { grid-template-columns: 180px 1fr; align-items: start; } }
 .blk-card h4 { margin: 0 0 4px; font-size: 1rem; }
 .blk-card p { margin: 0 0 6px; font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
 .blk-tech { font-size: 0.8rem !important; opacity: 0.6 !important; }
 .blk-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0; font-size: 0.85rem; letter-spacing: 0; }
-.blk-media { display: grid; gap: 10px; }
-.blk-card__media { aspect-ratio: 16 / 10; border-radius: 8px; background: var(--jv-border); overflow: hidden; }
-.blk-card__media :deep(.blk-media__el) { height: 100%; object-fit: cover; object-position: top; }
-.blk-card__media :deep(.blk-media__el) , .blk-media :deep(.blk-media__el) { width: 100%; border-radius: 8px; display: block; background: #000; }
-.blk-media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }
-.blk-card__media :deep(.blk-media__yt) { aspect-ratio: 16 / 9; border: 0; }
-.blk-card__media :deep(.blk-play), .blk-media :deep(.blk-play) { width: 100%; padding: 22px 10px; border-radius: 8px; border: 3px dashed var(--jv-border); background: transparent; color: inherit; cursor: pointer; font-size: 0.85rem; }
+.blk-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
 </style>
