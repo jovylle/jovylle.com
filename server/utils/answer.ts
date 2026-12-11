@@ -134,10 +134,42 @@ const NOT_ABOUT_ASSISTANT = /\b(project|app|viewer|tool|repo|built|build|portfol
 const LEAD_PROJECT_SLUG = 'project-factory'
 const MIN_SCORE = 2 // one shared body word is not enough to call a document relevant
 
+// Slash commands (/projects, /agents, ...) are exact, free replies built from site data. The home chat sends them
+// from the icon buttons, so those buttons never cost a model call. Unknown commands fall through to /help.
+const COMMAND = /^\/([a-z]+)\b/i
+async function runCommand(name: string): Promise<Answer | null> {
+  const L = (label: string, path: string) => ({ label, url: `${SITE_BASE}${path}` })
+  const reply = (text: string, links: { label: string; url: string }[], extra: Block[] = []): Answer => ({
+    answer: text, matched: true, sources: links.map((l) => ({ type: 'page', title: l.label, url: l.url })),
+    blocks: [{ type: 'text', text }, ...extra, { type: 'links', links }],
+  })
+  switch (name) {
+    case 'projects': {
+      const catalog = await getCatalog()
+      const picked = [...catalog.filter((c) => c.slug === LEAD_PROJECT_SLUG), ...catalog.filter((c) => c.slug !== LEAD_PROJECT_SLUG)].slice(0, 3)
+      return reply('Here are a few projects to start with. Press play where there is a demo, or open the link and try it.', [L('All projects', '/highlights'), L('Personal projects', '/personal-projects')], picked.map(projectBlock))
+    }
+    case 'agents': {
+      const roster: any = getRoster()
+      const lines = (roster.groups || []).map((g: any) => `• ${g.title}: ${(g.agents || []).map((x: any) => x.name).join(', ')}`).join('\n')
+      return reply(`These are the agents I work with, grouped by role:\n${lines}`, [L('Full roster', '/agents'), { label: 'MCP server', url: `${SITE_BASE}/mcp` }, { label: 'llms.txt', url: `${SITE_BASE}/llms.txt` }])
+    }
+    case 'solutions':
+      return reply('I build AI agents, automations and MCP servers for real work. The AI & Solutions page lists what I can set up for you.', [L('AI & Solutions', '/highlights'), L('Contact', '/contact')])
+    case 'contact':
+      return reply('The fastest way to reach me is the contact page. LinkedIn and GitHub work too.', [L('Contact', '/contact'), { label: 'LinkedIn', url: getProfile().linkedin }, { label: 'GitHub', url: 'https://github.com/jovylle' }])
+    case 'help':
+    default:
+      return reply('Ask me anything about my work, or use a command:\n• /projects: a few projects with demos\n• /agents: the agents I work with\n• /solutions: what I can build for you\n• /contact: how to reach me', [L('Contact', '/contact')])
+  }
+}
+
 // loose: used when the AI model is unavailable. Accept weaker keyword matches (one shared word) and never return
 // "no answer": fall back to the contact details, so the visitor always gets something useful.
 export async function answerQuestion(question: string, opts: { loose?: boolean } = {}): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
+  const cmd = COMMAND.exec(q)
+  if (cmd && q.length <= 20) return (await runCommand(cmd[1].toLowerCase()))!
   if (q.length <= 40 && (GREETING.test(q) || /\b(you there|are you there|what('?s| is| are) (you|u) doing)\b/i.test(q))) {
     const text = `Hey! This is a small experiment: an assistant that lives on Jovylle's site. Ask it anything, or try:\n${SUGGESTIONS.slice(0, 3).map((x) => '• ' + x).join('\n')}`
     return { answer: text, matched: true, sources: [], blocks: [{ type: 'text', text }] }

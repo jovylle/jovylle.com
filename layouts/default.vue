@@ -112,10 +112,13 @@
 // the header text clear of the widget. The widget launcher is a 60px circle (embed-inline.js)
 // placed 20px from the right edge, so it covers about 80px. The extra 16px is spacing.
 //
-// Dark mode is NOT persisted. `darkMode` is plain component data that starts as false on
-// every page load, and nothing writes it to localStorage or a cookie. The widget keeps its
-// own theme in localStorage ('jovylle-widget-theme'), so the page and widget themes can
-// differ.
+// Dark mode: `darkMode` is plain component data that starts as false and is not stored by this layout. The page and the
+// widget share one theme through the widget: the widget keeps it in localStorage ('jovylle-widget-theme') and fires a
+// 'jovylle-widget-theme' window event whenever it changes (also once at load, with the saved or OS theme). This layout
+// listens and copies it into darkMode, and calls JovylleInlineWidget.setTheme when the page toggle is used.
+//
+// Home console: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), so the chat becomes a full-page console after
+// the first message. On other routes it calls setHomeMode(false) and the chat is the top-right launcher and panel.
 //
 // Widget injection: mounted() appends embed-inline.js with top-right and medium, but only
 // if no `script[data-jovylle-embed]` exists. The plugin at plugins/widget-embed.client.ts
@@ -146,11 +149,22 @@ export default {
   watch: {
     '$route.path'() {
       this.isMenuOpen = false;
+      this.syncHomeMode();
     }
   },
   methods: {
     toggleDarkMode() {
       this.darkMode = !this.darkMode;
+      window.JovylleInlineWidget?.setTheme?.(this.darkMode ? 'dark' : 'light');
+    },
+    // Tells the widget whether this is the home page. Retries for a few seconds because the widget script loads after mount.
+    async syncHomeMode() {
+      for (let i = 0; i < 25 && !window.JovylleInlineWidget?.setHomeMode; i++) await new Promise((r) => setTimeout(r, 200));
+      window.JovylleInlineWidget?.setHomeMode?.(this.isHomePage);
+    },
+    onWidgetTheme(e) {
+      const dark = e?.detail?.theme === 'dark';
+      if (dark !== this.darkMode) this.darkMode = dark;
     },
     closeMenu() {
       this.isMenuOpen = false;
@@ -160,7 +174,12 @@ export default {
       return current === path || current.startsWith(`${path}/`);
     }
   },
+  beforeUnmount() {
+    window.removeEventListener('jovylle-widget-theme', this.onWidgetTheme);
+  },
   mounted() {
+    window.addEventListener('jovylle-widget-theme', this.onWidgetTheme);
+    this.syncHomeMode();
     if (!document.querySelector('script[data-jovylle-embed]')) {
       const s = document.createElement('script');
       s.src = '/widget/embed-inline.js';

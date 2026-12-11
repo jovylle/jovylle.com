@@ -3,6 +3,9 @@
   site. One solid icon (contact) and five outlined icons, each with a small caption so the icon alone is never the only
   clue. Icons are inline SVG (Feather style, 24x24 stroke icons), so there is no icon font or network request.
   To add a link, add an entry to `links`. `external: true` opens a new tab.
+  Internal links also carry a `prompt` (a slash command answered from site data, no model call). Clicking one sends the
+  prompt to the home chat (window.JovylleInlineWidget.ask) instead of navigating. If the widget has not loaded yet, the
+  click falls through to the normal link, so the page still works without it.
 -->
 <template>
   <nav class="icons" aria-label="Explore">
@@ -13,6 +16,7 @@
       v-bind="l.external ? { href: l.to, target: '_blank', rel: 'noopener noreferrer' } : { to: l.to }"
       class="icon-link"
       :class="{ solid: l.solid }"
+      @click.capture="onClick($event, l)"
     >
       <span class="icon-circle">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.svg" />
@@ -26,26 +30,36 @@
 import { resolveComponent } from 'vue'
 const NuxtLink = resolveComponent('NuxtLink')
 
+function onClick(e, l) {
+  if (l.external || !l.prompt || !window.JovylleInlineWidget?.setHomeMode) return
+  e.preventDefault()
+  window.JovylleInlineWidget.ask(l.prompt)
+}
+
 const links = [
   {
     label: 'Get in touch',
     to: '/contact/',
+    prompt: '/contact',
     solid: true,
     svg: '<path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/>',
   },
   {
     label: 'AI & Solutions',
     to: '/highlights/',
+    prompt: '/solutions',
     svg: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   },
   {
     label: 'Projects',
     to: '/personal-projects/',
+    prompt: '/projects',
     svg: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
   },
   {
     label: 'Agents',
     to: '/agents/',
+    prompt: '/agents',
     svg: '<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/>',
   },
   {
