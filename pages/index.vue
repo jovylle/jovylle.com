@@ -9,7 +9,8 @@
   and shows on every other page. The two do not share a conversation.
   Every icon button, chip and the ask box send a message; slash commands (/projects, /agents, /solutions, /contact, /help)
   are answered from site data with no model call. Without JavaScript the icon buttons are normal links to the real pages.
-  Each reply starts with its tools as angle-bracket tags (<site_data />, <model />, <explain />), no box. There is no
+  Each reply starts with a flat "Worked for Ns >" row (chevron, no box) that opens to the tools that ran, shown as
+  <site_data /> / <model /> / <explain /> tags with a one-line note each. There is no
   "From site data" label: the tags already say where an answer came from.
   The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
@@ -41,7 +42,12 @@
         <div v-if="m.role === 'user'" :id="'m' + m.id" class="msg-user"><span>{{ m.text }}</span></div>
         <div v-else class="msg-ai">
           <div v-if="m.state === 'pending'" class="typing" aria-label="Thinking"><i /><i /><i /></div>
-          <p v-if="m.steps.length && m.state !== 'pending'" class="tools" aria-label="Tools used"><code v-for="(s, i) in m.steps" :key="i">&lt;{{ toolTag(s) }} /&gt;</code></p>
+          <details v-if="m.steps.length && m.state !== 'pending'" class="work">
+            <summary>Worked for {{ secs(m.ms) }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></summary>
+            <ul>
+              <li v-for="(s, i) in m.steps" :key="i"><code>&lt;{{ toolTag(s) }} /&gt;</code> <span>{{ toolNote(s) }}</span></li>
+            </ul>
+          </details>
           <ChatBlocks v-if="m.blocks.length" :blocks="m.blocks" />
           <button v-if="m.state === 'error'" type="button" class="chip" @click="retry(m)">Try again</button>
           <div v-if="m.chips.length && m.id === lastId" class="next">
@@ -77,7 +83,18 @@ const lastId = computed(() => messages.value[messages.value.length - 1]?.id)
 const threadEl = ref(null)
 const homeEl = ref(null)
 // Steps are shown as tool tags, for example <site_data /> or <explain />. Real steps only (see composables/useHomeChat.js).
-const TAGS = { 'Checked site data': 'site_data', '1 model call': 'model' }
+const TAGS = { 'Checked site data': 'site_data', '1 model call': 'model', 'AI unavailable': 'ai_unavailable', 'AI limit reached': 'ai_limit_reached' }
+const NOTES = {
+  site_data: "Looked the question up in this site's own data. Free, no AI model.",
+  model: 'Asked the AI model. Counts toward the daily limit.',
+  explain: 'Drew an explainer card (steps, comparison or flow).',
+  show_projects: 'Picked project cards from the site catalog.',
+  show_media: 'Picked demo images or videos from the site catalog.',
+  ai_unavailable: 'The AI model could not be reached, so the closest site-data answer is shown.',
+  ai_limit_reached: 'The daily AI limit is used up, so the closest site-data answer is shown.',
+}
+const toolNote = (s) => NOTES[toolTag(s)] || ''
+const secs = (ms) => (ms >= 1000 ? Math.round(ms / 1000) : 1) + 's'
 const toolTag = (s) => TAGS[s] || String(s).replace(/^Used /, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
 // Theme: the layout owns the theme (toggleDarkMode). This page only asks for a toggle and mirrors the result for the icon.
@@ -236,8 +253,16 @@ html.jv-thread .footer-section { display: none; }
 .thread { width: min(720px, calc(100% - 2rem)); margin: 24px auto 0; border-top: 1px solid var(--jv-border); padding: 24px 0 calc(64px + 16px + 48px); display: grid; gap: 24px; letter-spacing: 0; }
 .msg-user { justify-self: end; max-width: 80%; background: var(--jv-bubble); border-radius: 18px; padding: 10px 16px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 .msg-ai { display: grid; gap: 16px; }
-.tools { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; opacity: 0.65; }
-.tools code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: transparent; border: 0; padding: 0; color: var(--jv-accent); }
+/* "Worked for Ns >" row: flat text with a chevron, no box. Opens to the list of tools that ran. */
+.work summary { list-style: none; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 0.85rem; opacity: 0.65; user-select: none; }
+.work summary::-webkit-details-marker { display: none; }
+.work summary:hover { opacity: 1; }
+.work summary svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.15s; }
+.work[open] summary svg { transform: rotate(90deg); }
+.work ul { list-style: none; margin: 8px 0 0; padding: 0 0 0 4px; display: grid; gap: 6px; font-size: 0.8rem; }
+.work li span { opacity: 0.65; }
+.work code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: transparent; border: 0; padding: 0; color: var(--jv-accent); }
+@media (prefers-reduced-motion: reduce) { .work summary svg { transition: none; } }
 .next { display: grid; gap: 6px; }
 .next__label { font-size: 0.7rem; opacity: 0.55; }
 .next__row { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -103,6 +103,7 @@ async function send(raw) {
       m.chips = followUps(text)
     }
   } finally {
+    m.ms = Date.now() - started // shown as "Worked for Ns" in pages/index.vue
     busy.value = false
   }
 }
