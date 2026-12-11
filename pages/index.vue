@@ -10,15 +10,32 @@
   are answered from site data with no model call. Without JavaScript the icon buttons are normal links to the real pages.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
+  Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
+  window event 'jovylle-home-toggle-theme', and layouts/default.vue runs its toggleDarkMode() (the same path as the footer
+  button). The icon follows the layout's `.dark` class and the 'jovylle-widget-theme' event.
+  Jump to latest: a 40px round button above the composer. It shows once the thread has started and the bottom of the latest
+  reply is below the viewport's bottom 120px, so the visitor has scrolled up. It is updated by window scroll and resize
+  listeners (passive) and by thread changes. Clicking it scrolls so the last assistant message's bottom sits above the
+  composer. It uses 'auto' scrolling when prefers-reduced-motion is set.
 -->
 <template>
-  <div class="home" :class="{ 'home--started': started }">
+  <div ref="homeEl" class="home" :class="{ 'home--started': started }">
     <header v-if="started" class="home-bar">
       <span class="home-bar__name">Jovylle Bermudez</span>
-      <button type="button" class="home-bar__new" @click="newChat">New chat</button>
+      <div class="home-bar__tools">
+        <button type="button" class="theme-btn" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
+          <svg v-if="!dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+        </button>
+        <button type="button" class="home-bar__new" @click="newChat">New chat</button>
+      </div>
     </header>
 
     <section v-else class="home-hero">
+      <button type="button" class="theme-btn theme-btn--corner" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
+        <svg v-if="!dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
+        <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+      </button>
       <h1 class="home-hero__title">It's me, Jovylle</h1>
       <p class="home-hero__role">I build AI agents that do real work</p>
       <p class="home-hero__sub">LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.</p>
@@ -45,6 +62,10 @@
       </template>
     </section>
 
+    <button v-if="showJump" type="button" class="jump" aria-label="Jump to latest" @click="jumpToLatest">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
+    </button>
+
     <form class="composer" @submit.prevent="submit">
       <input v-model="q" class="composer__input" type="text" maxlength="300" :placeholder="started ? 'Message…' : 'Ask anything, or type /help'" aria-label="Ask this site anything" autocomplete="off" />
       <button class="composer__send" type="submit" :disabled="!q.trim() || busy">Ask</button>
@@ -56,7 +77,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick, watch } from 'vue'
+import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import ChatBlocks from '~/components/home/ChatBlocks.vue'
 import { useHomeChat } from '~/composables/useHomeChat'
 
@@ -64,7 +85,59 @@ const { messages, busy, started, send, reset } = useHomeChat()
 const q = ref('')
 const lastId = computed(() => messages.value[messages.value.length - 1]?.id)
 const threadEl = ref(null)
+const homeEl = ref(null)
 const srcLabel = { site: 'From site data', ai: 'AI answer', 'site-fallback': 'From site data (AI unavailable)' }
+
+// Theme: the layout owns the theme (toggleDarkMode). This page only asks for a toggle and mirrors the result for the icon.
+const dark = ref(false)
+const themeLabel = computed(() => (dark.value ? 'Switch to light theme' : 'Switch to dark theme'))
+function onWidgetTheme(e) {
+  dark.value = e?.detail?.theme === 'dark'
+}
+async function toggleTheme() {
+  window.dispatchEvent(new CustomEvent('jovylle-home-toggle-theme'))
+  await nextTick()
+  dark.value = !!homeEl.value?.closest('.dark')
+}
+
+// Jump to latest. JUMP_CLEARANCE is the strip at the bottom of the viewport that the composer covers (plus room for the button).
+const JUMP_CLEARANCE = 120
+const showJump = ref(false)
+function updateJump() {
+  const thread = threadEl.value
+  if (!started.value || !thread) {
+    showJump.value = false
+    return
+  }
+  // The thread box ends with reserved padding (see .thread). Take that off to get the bottom of the last reply.
+  const reserved = parseFloat(getComputedStyle(thread).paddingBottom) || 0
+  const replyBottom = thread.getBoundingClientRect().bottom - reserved
+  showJump.value = replyBottom > window.innerHeight - JUMP_CLEARANCE
+}
+function jumpToLatest() {
+  const replies = threadEl.value?.querySelectorAll('.msg-ai')
+  const last = replies?.[replies.length - 1]
+  if (!last) return
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const top = Math.max(0, window.scrollY + last.getBoundingClientRect().bottom - (window.innerHeight - JUMP_CLEARANCE))
+  window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' })
+}
+
+onMounted(() => {
+  dark.value = !!homeEl.value?.closest('.dark')
+  window.addEventListener('jovylle-widget-theme', onWidgetTheme)
+  window.addEventListener('scroll', updateJump, { passive: true })
+  window.addEventListener('resize', updateJump, { passive: true })
+  updateJump()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('jovylle-widget-theme', onWidgetTheme)
+  window.removeEventListener('scroll', updateJump)
+  window.removeEventListener('resize', updateJump)
+})
+// Streaming and new messages grow the thread without scrolling, so re-check after each change.
+watch(messages, updateJump, { deep: true, flush: 'post' })
+watch(started, () => nextTick(updateJump))
 
 function submit() {
   const text = q.value.trim()
@@ -100,12 +173,18 @@ watch(() => messages.value.length, async (n, old) => {
 <style scoped>
 .home {
   --jv-border: #d6dbe1; --jv-card: rgba(13, 36, 56, 0.04); --jv-bubble: #e8edf2; --jv-accent: #0d2438;
-  max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
+  position: relative; max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
 }
 :global(.dark) .home { --jv-border: #2c4258; --jv-card: rgba(255, 255, 255, 0.05); --jv-bubble: #1d3247; --jv-accent: #7395ae; }
 
+/* Theme toggle: outline icon button, same border and radius as .home-bar__new */
+.theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.theme-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn--corner { position: absolute; top: 1rem; right: 1rem; }
+.theme-btn:focus-visible, .jump:focus-visible { outline: 2px solid var(--jv-accent); outline-offset: 2px; }
+
 /* Idle */
-.home-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; padding: 3.5rem 1.25rem 0.5rem; }
+.home-hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; padding: 3.5rem 1.25rem 0.5rem; }
 .home-hero__title { margin: 0; font-size: 2rem; font-weight: 600; text-transform: uppercase; }
 @media (min-width: 640px) { .home-hero__title { font-size: 2.25rem; } }
 .home-hero__role { margin: 0.5rem 0 0; font-size: 1.25rem; max-width: 460px; }
@@ -128,10 +207,20 @@ watch(() => messages.value.length, async (n, old) => {
 }
 .home--started .composer__input { font-size: 1rem; }
 
+/* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */
+.jump {
+  position: fixed; left: 50%; margin-left: -20px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px + 16px); z-index: 20;
+  width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--jv-border); border-radius: 999px; background: var(--jv-bubble); color: inherit; cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.jump svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 /* Compact bar */
 .home-bar { display: flex; justify-content: space-between; align-items: center; height: 56px; width: min(720px, calc(100% - 2rem)); margin: 0 auto; border-bottom: 1px solid var(--jv-border); }
 @media (max-width: 560px) { .home-bar { height: 48px; } }
 .home-bar__name { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; }
+.home-bar__tools { display: flex; align-items: center; gap: 0.5rem; }
 .home-bar__new { border: 1px solid var(--jv-border); background: transparent; color: inherit; border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
 
 /* Thread */

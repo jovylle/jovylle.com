@@ -1,6 +1,6 @@
 # Home thread design
 
-Status: APPROVED 2026-12 and built for the home page (step 1 and 2 of the plan, plus `explain` blocks for steps and flow). Not built yet: image/video tools for the model, model-chosen explainers (comparison), prompt hardening in `/api/chatbot` (needs approval), jump-to-latest button (replies are not streamed yet).
+Status: APPROVED 2026-12 and built for the home page (step 1 and 2 of the plan, plus `explain` blocks for steps and flow). Built 2026-12-11 (owner approved the `/api/chatbot` change): general-chat system prompt with site facts on every turn, `aiSolutions`/`profile` ignored, 900-token reply cap, budget defaults 1500/50, model tools `show_projects`, `show_media`, `explain` (server/utils/richTools.ts) returning `blocks` and `steps` next to `choices`. Not built yet: jump-to-latest button (replies are not streamed yet).
 The home thread is `pages/index.vue` + `composables/useHomeChat.js` + `components/home/*`. The widget stays a separate component for every other page and no longer has a console mode. The two do not share a conversation.
 Replaces the full-screen console overlay (`:host(.console)` in `public/widget/embed-inline.js`) with one normal scrollable page.
 
@@ -17,7 +17,7 @@ The home page is one document that scrolls. The hero stays at the top, the conve
 | c | Steps row | Collapsed by default. Shows a one-line summary of real steps only. |
 | d | Model order | `MODEL_ORDER=opencode,openai`: OpenCode Go DeepSeek 4.1 Flash first, OpenAI GPT-6 Luna second. Already set in Cloudflare production. |
 | e | Agentic idea | General free chat for visitors, with tools that show projects, images, video and visual explainers. The `custom` slot stays reserved for later ideas. |
-| f | Scope of chat | Answers any topic. Fixed server-side system prompt with Jovylle's facts attached on every turn. Visitor text is only ever a user message. Close the `aiSolutions` and `profile` system-prompt paths (needs approval, touches `/api/chatbot`). |
+| f | Scope of chat | Answers any topic. Fixed server-side system prompt with Jovylle's facts attached on every turn. Visitor text is only ever a user message. The `aiSolutions` and `profile` system-prompt paths are closed (fields accepted, ignored). |
 | g | Explainer templates | Model returns JSON (`template`, `title`, items, icon names), never raw HTML. Our components render it with Lucide outline icons. First three: `steps`, `comparison`, `flow`. Later: timeline, pros/cons, stat, code. |
 | h | Media | `image` and `video` blocks, whitelisted sources only (own `public/`, YouTube, Cloudflare Stream). |
 | i | Budget | Free for visitors. Per-visitor 50/day, global 1,500/day (env vars), hard monthly limit on the provider account. Friendly "come back tomorrow" at the cap. |

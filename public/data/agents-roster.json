@@ -48,6 +48,21 @@
       ]
     },
     {
+      "title": "Ship work end to end",
+      "agents": [
+        {
+          "name": "Bug-to-PR agents",
+          "model": "A mix of model tiers",
+          "does": "Take a bug, fix it, review their own change and keep working until it is ready as a pull request."
+        },
+        {
+          "name": "Auto-Forge",
+          "model": "Low-cost models",
+          "does": "Develops something new every day on its own, so there is always a fresh build to look at."
+        }
+      ]
+    },
+    {
       "title": "Research",
       "agents": [
         {

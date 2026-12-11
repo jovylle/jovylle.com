@@ -7,7 +7,12 @@
 // Gotchas: tool results are capped (MAX_RESULT_CHARS) and at most MAX_CALLS_PER_ROUND run per round; extra
 // calls get a "skipped" result so every tool_call id is answered. Unknown tool names and bad JSON
 // arguments become error text for the model, never exceptions.
+// Rich tools (server/utils/richTools.ts: show_projects, show_media, explain) push visual blocks into a per-request
+// list. The returned data gets two extra top-level fields: `blocks` (those blocks) and `steps` (names of the
+// tools that ran, like 'Used show_projects'). The model only ever sees a short text note, never HTML.
 import { callTool, TOOLS } from './siteTools'
+import { RICH_TOOLS, RICH_TOOL_NAMES, runRichTool } from './richTools'
+import type { Block } from './answer'
 
 export const MAX_TOOL_ROUNDS = 3
 const MAX_CALLS_PER_ROUND = 4
@@ -15,14 +20,14 @@ const MAX_RESULT_CHARS = 6000
 
 // The model gets every MCP tool except `ask`: it is the fallback for questions `ask` could not answer.
 const MODEL_TOOLS = TOOLS.filter((t) => t.name !== 'ask')
-const ALLOWED = new Set(MODEL_TOOLS.map((t) => t.name))
+const ALLOWED = new Set([...MODEL_TOOLS, ...RICH_TOOLS].map((t) => t.name))
 
-export const openAiTools = MODEL_TOOLS.map((t) => ({
+export const openAiTools = [...MODEL_TOOLS, ...RICH_TOOLS].map((t) => ({
   type: 'function',
   function: { name: t.name, description: t.description, parameters: t.inputSchema },
 }))
 
-async function runTool(name: string, rawArgs: unknown): Promise<string> {
+async function runTool(name: string, rawArgs: unknown, blocks: Block[]): Promise<string> {
   if (!ALLOWED.has(name)) return `Unknown tool: ${name}`
   let args: Record<string, any> = {}
   try {
@@ -32,6 +37,7 @@ async function runTool(name: string, rawArgs: unknown): Promise<string> {
     return 'Tool arguments were not valid JSON.'
   }
   try {
+    if (RICH_TOOL_NAMES.has(name)) return await runRichTool(name, args, blocks)
     const result: any = await callTool(name, args)
     const out = (result?.content || []).map((c: any) => c.text).join('\n') || 'No result.'
     return out.length > MAX_RESULT_CHARS ? out.slice(0, MAX_RESULT_CHARS) + '\n[truncated]' : out
@@ -48,16 +54,27 @@ export async function runToolLoop(opts: {
 }): Promise<any> {
   const maxRounds = opts.maxRounds ?? MAX_TOOL_ROUNDS
   const messages = [...opts.messages]
+  const blocks: Block[] = []
+  const used: string[] = []
+  const finish = (data: any) => {
+    if (data && typeof data === 'object') {
+      data.blocks = blocks.filter((b) => ['project', 'media', 'explain', 'links'].includes(b.type))
+      data.steps = used.map((n) => `Used ${n}`)
+    }
+    return data
+  }
   for (let round = 0; ; round++) {
     const withTools = round < maxRounds
     const data = await opts.callModel(messages, withTools ? openAiTools : undefined)
     const msg = data?.choices?.[0]?.message
     const calls: any[] = Array.isArray(msg?.tool_calls) ? msg.tool_calls : []
-    if (!withTools || !calls.length) return data
+    if (!withTools || !calls.length) return finish(data)
     messages.push({ role: 'assistant', content: msg.content ?? null, tool_calls: calls })
     for (let i = 0; i < calls.length; i++) {
       const c = calls[i]
-      const content = i < MAX_CALLS_PER_ROUND ? await runTool(String(c?.function?.name), c?.function?.arguments) : 'Skipped: too many tool calls in one step.'
+      const name = String(c?.function?.name)
+      if (i < MAX_CALLS_PER_ROUND && ALLOWED.has(name) && !used.includes(name)) used.push(name)
+      const content = i < MAX_CALLS_PER_ROUND ? await runTool(name, c?.function?.arguments, blocks) : 'Skipped: too many tool calls in one step.'
       messages.push({ role: 'tool', tool_call_id: c?.id, content })
     }
   }

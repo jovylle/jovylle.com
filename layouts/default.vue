@@ -116,6 +116,8 @@
 // widget share one theme through the widget: the widget keeps it in localStorage ('jovylle-widget-theme') and fires a
 // 'jovylle-widget-theme' window event whenever it changes (also once at load, with the saved or OS theme). This layout
 // listens and copies it into darkMode, and calls JovylleInlineWidget.setTheme when the page toggle is used.
+// The home page's own toggle (pages/index.vue) dispatches 'jovylle-home-toggle-theme' on window; this layout runs the same
+// toggleDarkMode() for it. The `.dark` class on this layout's root is what the home page reads to pick its icon.
 //
 // Home chat: on "/" the layout calls JovylleInlineWidget.setHomeMode(true), which hides the widget launcher, because the home
 // page has its own scrollable thread (pages/index.vue). On other routes it calls setHomeMode(false) and the chat is the
@@ -177,9 +179,11 @@ export default {
   },
   beforeUnmount() {
     window.removeEventListener('jovylle-widget-theme', this.onWidgetTheme);
+    window.removeEventListener('jovylle-home-toggle-theme', this.toggleDarkMode);
   },
   mounted() {
     window.addEventListener('jovylle-widget-theme', this.onWidgetTheme);
+    window.addEventListener('jovylle-home-toggle-theme', this.toggleDarkMode);
     this.syncHomeMode();
     if (!document.querySelector('script[data-jovylle-embed]')) {
       const s = document.createElement('script');

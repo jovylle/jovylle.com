@@ -70,8 +70,11 @@ async function send(raw) {
         const d = await r.json()
         const ai = d.choices?.[0]?.message?.content
         if (!ai) throw new Error('empty')
+        // The server sends `steps` (tools that ran) and `blocks` (project, media, explain, links). Only those types render.
+        const extra = (Array.isArray(d.blocks) ? d.blocks : []).filter((b) => ['project', 'media', 'explain', 'links'].includes(b?.type)).slice(0, 6)
         m.steps.push('1 model call')
-        m.blocks = [{ type: 'text', text: ai }]
+        for (const s of (Array.isArray(d.steps) ? d.steps : []).slice(0, 6)) if (typeof s === 'string') m.steps.push(s.slice(0, 60))
+        m.blocks = [{ type: 'text', text: ai }, ...extra]
         m.source = 'ai'
         answered = true
       } catch {

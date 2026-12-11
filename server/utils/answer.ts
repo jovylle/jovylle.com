@@ -19,7 +19,7 @@ export type Block =
 export type Answer = { answer: string; matched: boolean; sources: { type: string; title: string; url?: string }[]; blocks: Block[] }
 const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b|\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i
 
-const projectBlock = (p: CatalogProject): Block => ({
+export const projectBlock = (p: CatalogProject): Block => ({
   type: 'project', slug: p.slug, title: p.title, description: p.description, tech: p.tech, links: p.links, media: p.media,
 })
 function scoreProject(p: CatalogProject, qTokens: string[]): number {

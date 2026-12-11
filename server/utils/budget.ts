@@ -1,6 +1,6 @@
 // Daily spend guard for model calls (used by server/api/chatbot.js before it calls any provider).
-// Two counters per UTC day: one global (all visitors) and one per client IP. Defaults: 300 calls a day in total and
-// 20 per visitor, about $0.06 a day at the Luna price, so a month stays far under the $2 target.
+// Two counters per UTC day: one global (all visitors) and one per client IP. Defaults: 1500 calls a day in total and
+// 50 per visitor. Calls are capped at about 900 output tokens, so a call costs well under $0.002 at the Luna price.
 // Override with env BUDGET_DAILY_GLOBAL and BUDGET_DAILY_PER_VISITOR. Set either to 0 to turn that limit off.
 // Storage: the Cloudflare KV binding `BUDGET_KV` when it is bound (counts are shared across isolates), otherwise an
 // in-memory Map (per isolate, resets on restart: fine for local dev, only a rough limit on Cloudflare).
@@ -34,8 +34,8 @@ export type BudgetResult = { ok: true } | { ok: false; scope: 'global' | 'visito
 // Counts one model call. Returns ok:false (and does not count) when a daily limit is already used up.
 export async function chargeBudget(env: Record<string, any> | undefined, ip: string): Promise<BudgetResult> {
   const kv: KV | undefined = env?.BUDGET_KV
-  const globalMax = num(env?.BUDGET_DAILY_GLOBAL ?? process.env.BUDGET_DAILY_GLOBAL, 300)
-  const visitorMax = num(env?.BUDGET_DAILY_PER_VISITOR ?? process.env.BUDGET_DAILY_PER_VISITOR, 20)
+  const globalMax = num(env?.BUDGET_DAILY_GLOBAL ?? process.env.BUDGET_DAILY_GLOBAL, 1500)
+  const visitorMax = num(env?.BUDGET_DAILY_PER_VISITOR ?? process.env.BUDGET_DAILY_PER_VISITOR, 50)
   const day = new Date().toISOString().slice(0, 10)
   const gKey = `b:g:${day}`
   const vKey = `b:v:${day}:${ip || 'unknown'}`
