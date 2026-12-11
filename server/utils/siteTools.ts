@@ -64,8 +64,10 @@ export async function callTool(name: string, args: Record<string, any>) {
         posts: posts.filter(has),
       })
     }
-    case 'list_agents':
-      return text(getRoster())
+    case 'list_agents': {
+      const { _readme, ...roster } = getRoster() as Record<string, unknown> // _readme is a note for whoever edits the JSON
+      return text(roster)
+    }
     case 'ask': {
       const r = await answerQuestion(String(args.question || ''))
       return { ...text(`${r.answer}\n\nSources: ${r.sources.map((x) => x.url).filter(Boolean).join(', ') || 'none'}`), isError: !r.matched }
