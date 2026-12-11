@@ -59,7 +59,9 @@ import roster from '~/public/data/agents-roster.json'
 // One flat grid. The group title from the JSON becomes a small role label on each card.
 const agents = roster.groups.flatMap((g) => g.agents.map((a) => ({ ...a, role: g.title })))
 
-const openChat = () => window.JovylleInlineWidget?.open()
+// open() runs on the next tick: the widget's document click handler closes the panel for any click outside it, so opening
+// synchronously made this button do nothing (same reason JovylleInlineWidget.ask() defers it).
+const openChat = () => setTimeout(() => window.JovylleInlineWidget?.open(), 0)
 
 // The MCP Test Bench (github.com/jovylle/mcp-test-bench, hosted at mcp-test.uft1.com) fills in the server URL from ?url= and never
 // connects on its own. This site's /mcp sends CORS headers (allow-origin *), so the Test Bench can call it from the browser.
