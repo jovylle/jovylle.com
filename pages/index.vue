@@ -1,6 +1,7 @@
 <!--
   Home page: one scrollable chat page. Idle (empty thread): hero, icon row, ask box and chips. After the first message the
-  hero shrinks to a thin bar, the conversation grows below it as normal document scroll (no overlay, no scroll lock) and the
+  hero stays at the top of the page in a smaller form (title, role, icon row, New chat, theme toggle; scroll up to reach the
+  buttons), the conversation grows below it as normal document scroll (no overlay, no scroll lock) and the
   ask box becomes a composer fixed to the bottom of the viewport (position: fixed, not sticky: the layout root has
   overflow-hidden, which would stop sticky from working). The thread has bottom padding so the last reply is never hidden.
   State and sending live in composables/useHomeChat.js. Replies are typed blocks drawn by components/home/ChatBlocks.vue.
@@ -8,37 +9,28 @@
   and shows on every other page. The two do not share a conversation.
   Every icon button, chip and the ask box send a message; slash commands (/projects, /agents, /solutions, /contact, /help)
   are answered from site data with no model call. Without JavaScript the icon buttons are normal links to the real pages.
+  The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
   Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
   window event 'jovylle-home-toggle-theme', and layouts/default.vue runs its toggleDarkMode() (the same path as the footer
   button). The icon follows the layout's `.dark` class and the 'jovylle-widget-theme' event.
-  Jump to latest: a 40px round button above the composer. It shows once the thread has started and the bottom of the latest
+  Jump to latest: a 40px round button above the composer, at the right edge of the column so it does not cover text. It shows once the thread has started and the bottom of the latest
   reply is below the viewport's bottom 120px, so the visitor has scrolled up. It is updated by window scroll and resize
   listeners (passive) and by thread changes. Clicking it scrolls so the last assistant message's bottom sits above the
   composer. It uses 'auto' scrolling when prefers-reduced-motion is set.
 -->
 <template>
   <div ref="homeEl" class="home" :class="{ 'home--started': started }">
-    <header v-if="started" class="home-bar">
-      <span class="home-bar__name">Jovylle Bermudez</span>
-      <div class="home-bar__tools">
-        <button type="button" class="theme-btn" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
-          <svg v-if="!dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
-          <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
-        </button>
-        <button type="button" class="home-bar__new" @click="newChat">New chat</button>
-      </div>
-    </header>
-
-    <section v-else class="home-hero">
+    <section class="home-hero">
       <button type="button" class="theme-btn theme-btn--corner" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
         <svg v-if="!dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
       </button>
+      <button v-if="started" type="button" class="home-bar__new home-bar__new--corner" @click="newChat">New chat</button>
       <h1 class="home-hero__title">It's me, Jovylle</h1>
       <p class="home-hero__role">I build AI agents that do real work</p>
-      <p class="home-hero__sub">LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.</p>
+      <p v-if="!started" class="home-hero__sub">LLM agents, MCP servers, and the plumbing that keeps them running. This page talks back, so try it.</p>
       <HomeIconLinks class="home-hero__icons" />
     </section>
 
@@ -123,7 +115,9 @@ function jumpToLatest() {
   window.scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' })
 }
 
+watch(started, (on) => document.documentElement.classList.toggle('jv-thread', on), { immediate: false })
 onMounted(() => {
+  document.documentElement.classList.toggle('jv-thread', started.value)
   dark.value = !!homeEl.value?.closest('.dark')
   window.addEventListener('jovylle-widget-theme', onWidgetTheme)
   window.addEventListener('scroll', updateJump, { passive: true })
@@ -131,6 +125,7 @@ onMounted(() => {
   updateJump()
 })
 onBeforeUnmount(() => {
+  document.documentElement.classList.remove('jv-thread')
   window.removeEventListener('jovylle-widget-theme', onWidgetTheme)
   window.removeEventListener('scroll', updateJump)
   window.removeEventListener('resize', updateJump)
@@ -160,7 +155,7 @@ function retry(m) {
 // A new question scrolls so the question sits near the top of the viewport and its answer fills the space below (the page
 // reserves bottom padding for that). Later, longer answers do not move the view; the visitor scrolls.
 watch(() => messages.value.length, async (n, old) => {
-  if (!n || n <= old) return
+  if (!n || n <= old || n <= 2) return
   const last = messages.value[n - 1]
   const user = last.role === 'user' ? last : messages.value[n - 2]
   if (!user) return
@@ -170,6 +165,11 @@ watch(() => messages.value.length, async (n, old) => {
 })
 </script>
 
+<style>
+html.jv-thread .footer-section { display: none; }
+/* The site's global `p` style adds 16px bottom padding and a 28px line height; the home thread resets both. */
+.home p { padding: 0; line-height: 1.5; }
+</style>
 <style scoped>
 .home {
   --jv-border: var(--jvd-border, #d6dbe1); --jv-card: var(--jvd-card, rgba(13, 36, 56, 0.04)); --jv-bubble: var(--jvd-bubble, #e8edf2); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8);
@@ -181,7 +181,7 @@ watch(() => messages.value.length, async (n, old) => {
 /* Theme toggle: outline icon button, same border and radius as .home-bar__new */
 .theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
 .theme-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.theme-btn--corner { position: absolute; top: 1rem; right: 1rem; }
+.theme-btn--corner { position: absolute; top: 1rem; right: max(1rem, calc(50% - 360px)); }
 .theme-btn:focus-visible, .jump:focus-visible { outline: 2px solid var(--jv-accent); outline-offset: 2px; }
 
 /* Idle */
@@ -191,6 +191,11 @@ watch(() => messages.value.length, async (n, old) => {
 .home-hero__role { margin: 0.5rem 0 0; font-size: 1.25rem; max-width: 460px; }
 .home-hero__sub { margin: 0; font-size: 0.875rem; max-width: 400px; opacity: 0.7; letter-spacing: 0.02em; }
 .home-hero__icons { margin-top: 1.25rem; }
+/* Started: same hero, smaller, so the icon row stays reachable by scrolling up. */
+.home--started .home-hero { padding-top: 4rem; gap: 0.25rem; }
+.home--started .home-hero__title { font-size: 1.5rem; }
+.home--started .home-hero__role { font-size: 1rem; margin-top: 0.25rem; }
+.home--started .home-hero__icons { margin-top: 0.75rem; }
 .home-chips { margin-top: 1.5rem; }
 .home-note { text-align: center; font-size: 0.7rem; opacity: 0.5; margin: 3rem 0 0; letter-spacing: 0.04em; }
 
@@ -211,7 +216,7 @@ watch(() => messages.value.length, async (n, old) => {
 
 /* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */
 .jump {
-  position: fixed; left: 50%; margin-left: -20px; bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px + 16px); z-index: 20;
+  position: fixed; left: 50%; margin-left: calc(min(360px, 50% - 1rem) - 40px); bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px + 16px); z-index: 20;
   width: 40px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center;
   border: 1px solid var(--jv-border); border-radius: 999px; background: var(--jv-bubble); color: inherit; cursor: pointer;
   backdrop-filter: blur(6px);
@@ -223,10 +228,11 @@ watch(() => messages.value.length, async (n, old) => {
 @media (max-width: 560px) { .home-bar { height: 48px; } }
 .home-bar__name { font-weight: 600; font-size: 0.95rem; letter-spacing: 0.02em; }
 .home-bar__tools { display: flex; align-items: center; gap: 0.5rem; }
+.home-bar__new--corner { position: absolute; top: 1rem; right: max(3.75rem, calc(50% - 360px + 2.75rem)); height: 36px; }
 .home-bar__new { border: 1px solid var(--jv-border); background: transparent; color: inherit; border-radius: 999px; padding: 0.25rem 0.8rem; font-size: 0.8rem; cursor: pointer; }
 
 /* Thread */
-.thread { width: min(720px, calc(100% - 2rem)); margin: 0 auto; padding: 24px 0 calc(64px + 16px + 48px + 60vh); display: grid; gap: 24px; letter-spacing: 0; }
+.thread { width: min(720px, calc(100% - 2rem)); margin: 24px auto 0; border-top: 1px solid var(--jv-border); padding: 24px 0 calc(64px + 16px + 48px); display: grid; gap: 24px; letter-spacing: 0; }
 .msg-user { justify-self: end; max-width: 80%; background: var(--jv-bubble); border-radius: 18px; padding: 10px 16px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 .msg-ai { display: grid; gap: 16px; }
 .steps { border: 1px solid var(--jv-border); border-radius: 10px; font-size: 0.8rem; opacity: 0.85; }
