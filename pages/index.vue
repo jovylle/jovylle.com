@@ -45,7 +45,7 @@
         <div v-if="m.role === 'user'" :id="'m' + m.id" class="msg-user"><span>{{ m.text }}</span></div>
         <div v-else class="msg-ai">
           <div v-if="m.state === 'pending'" class="typing" aria-label="Thinking"><i /><i /><i /></div>
-          <details v-if="m.steps.length && m.ms" class="work">
+          <details v-if="m.steps.length && m.ms" class="work" @toggle="updateJump">
             <summary>Worked for {{ secs(m.ms) }} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg></summary>
             <ul>
               <li v-for="(s, i) in m.steps" :key="i"><code>&lt;{{ toolTag(s) }} /&gt;</code> <span>{{ toolNote(s) }}</span></li>

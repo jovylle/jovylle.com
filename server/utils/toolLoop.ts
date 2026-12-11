@@ -7,6 +7,7 @@
 // Gotchas: tool results are capped (MAX_RESULT_CHARS) and at most MAX_CALLS_PER_ROUND run per round; extra
 // calls get a "skipped" result so every tool_call id is answered. Unknown tool names and bad JSON
 // arguments become error text for the model, never exceptions.
+// Rich tools are offered only when the caller passes `richTools: true` (streaming home-chat requests).
 // Rich tools (server/utils/richTools.ts: show_projects, show_media, explain) push visual blocks into a per-request
 // list. The returned data gets two extra top-level fields: `blocks` (those blocks) and `steps` (names of the
 // tools that ran, like 'Used show_projects'). The model only ever sees a short text note, never HTML.
@@ -25,13 +26,16 @@ const MAX_RESULT_CHARS = 6000
 const MODEL_TOOLS = TOOLS.filter((t) => t.name !== 'ask')
 const ALLOWED = new Set([...MODEL_TOOLS, ...RICH_TOOLS].map((t) => t.name))
 
-export const openAiTools = [...MODEL_TOOLS, ...RICH_TOOLS].map((t) => ({
+const toOpenAi = (t: { name: string; description: string; inputSchema: unknown }) => ({
   type: 'function',
   function: { name: t.name, description: t.description, parameters: t.inputSchema },
-}))
+})
+export const openAiTools = [...MODEL_TOOLS, ...RICH_TOOLS].map(toOpenAi)
+// Clients that cannot draw blocks (the old widget) get the site-data tools only.
+const textOnlyTools = MODEL_TOOLS.map(toOpenAi)
 
-async function runTool(name: string, rawArgs: unknown, blocks: Block[]): Promise<string> {
-  if (!ALLOWED.has(name)) return `Unknown tool: ${name}`
+async function runTool(name: string, rawArgs: unknown, blocks: Block[], allowed: Set<string>): Promise<string> {
+  if (!allowed.has(name)) return `Unknown tool: ${name}`
   let args: Record<string, any> = {}
   try {
     const parsed = typeof rawArgs === 'string' && rawArgs ? JSON.parse(rawArgs) : {}
@@ -55,11 +59,13 @@ export async function runToolLoop(opts: {
   callModel: (messages: Msg[], tools: unknown[] | undefined, onDelta?: (text: string) => void) => Promise<any>
   maxRounds?: number
   onEvent?: (event: Record<string, unknown>) => void
+  richTools?: boolean // offer show_projects / show_media / explain (only for clients that render blocks)
 }): Promise<any> {
   const maxRounds = opts.maxRounds ?? MAX_TOOL_ROUNDS
   const messages = [...opts.messages]
   const blocks: Block[] = []
   const used: string[] = []
+  const allowed = opts.richTools ? ALLOWED : new Set(MODEL_TOOLS.map((t) => t.name))
   const finish = (data: any) => {
     if (data && typeof data === 'object') {
       data.blocks = blocks.filter((b) => ['project', 'media', 'explain', 'links'].includes(b.type))
@@ -71,7 +77,7 @@ export async function runToolLoop(opts: {
     const withTools = round < maxRounds
     let streamed = ''
     const onDelta = opts.onEvent ? (text: string) => { streamed += text; opts.onEvent!({ t: 'delta', text }) } : undefined
-    const data = await opts.callModel(messages, withTools ? openAiTools : undefined, onDelta)
+    const data = await opts.callModel(messages, withTools ? (opts.richTools ? openAiTools : textOnlyTools) : undefined, onDelta)
     const msg = data?.choices?.[0]?.message
     const calls: any[] = Array.isArray(msg?.tool_calls) ? msg.tool_calls : []
     if (!withTools || !calls.length) return finish(data)
@@ -80,12 +86,12 @@ export async function runToolLoop(opts: {
     for (let i = 0; i < calls.length; i++) {
       const c = calls[i]
       const name = String(c?.function?.name)
-      if (i < MAX_CALLS_PER_ROUND && ALLOWED.has(name) && !used.includes(name)) {
+      if (i < MAX_CALLS_PER_ROUND && allowed.has(name) && !used.includes(name)) {
         used.push(name)
         opts.onEvent?.({ t: 'tool', name })
       }
       const before = blocks.length
-      const content = i < MAX_CALLS_PER_ROUND ? await runTool(name, c?.function?.arguments, blocks) : 'Skipped: too many tool calls in one step.'
+      const content = i < MAX_CALLS_PER_ROUND ? await runTool(name, c?.function?.arguments, blocks, allowed) : 'Skipped: too many tool calls in one step.'
       if (blocks.length > before) opts.onEvent?.({ t: 'blocks', blocks: blocks.filter((b) => ['project', 'media', 'explain', 'links'].includes(b.type)) })
       messages.push({ role: 'tool', tool_call_id: c?.id, content })
     }

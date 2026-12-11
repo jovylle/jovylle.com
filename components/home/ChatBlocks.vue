@@ -47,7 +47,9 @@ function renderMd(text) {
   s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
   s = s.replace(/(^|[\s(])\*([^*\n]+?)\*(?=[\s).,!?:;]|$)/g, '$1<em>$2</em>')
   s = s.replace(/`([^`\n]+?)`/g, '<code>$1</code>')
-  s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+  // The URL part may not contain quotes, angle brackets or backticks, so it cannot close the href attribute and add one (the text was
+  // escaped for & < > above, but not for quotes). Anything else that is not http(s) or site-relative stays plain text.
+  s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s"'`<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
   return s.replace(/\n/g, '<br>')
 }
 

@@ -4,7 +4,10 @@
 // Override with env BUDGET_DAILY_GLOBAL and BUDGET_DAILY_PER_VISITOR. Set either to 0 to turn that limit off.
 // Storage: the Cloudflare KV binding `BUDGET_KV` when it is bound (counts are shared across isolates), otherwise an
 // in-memory Map (per isolate, resets on restart: fine for local dev, only a rough limit on Cloudflare).
-// KV reads and writes are not atomic, so two simultaneous calls can both pass. The limit is approximate by design.
+// KV reads and writes are not atomic, so two simultaneous calls can both pass. KV also allows about one write per second to the
+// same key, so a burst can make the shared global write fail; the guard then fails open (the request is admitted). The limit is
+// approximate by design. An exact counter needs a Durable Object; not worth it at this size, and the provider's own monthly
+// limit is the hard cap.
 // The hard cap is the monthly limit set on the OpenAI account, not this file.
 // Site-data answers (/api/ask, slash commands) never touch this counter because they cost nothing.
 
