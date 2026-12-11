@@ -9,6 +9,8 @@
   and shows on every other page. The two do not share a conversation.
   Every icon button, chip and the ask box send a message; slash commands (/projects, /agents, /solutions, /contact, /help)
   are answered from site data with no model call. Without JavaScript the icon buttons are normal links to the real pages.
+  Each reply starts with its tools as angle-bracket tags (<site_data />, <model />, <explain />), no box. There is no
+  "From site data" label: the tags already say where an answer came from.
   The layout footer is hidden while a thread is shown (html.jv-thread), so it does not sit next to the fixed composer.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
@@ -39,12 +41,8 @@
         <div v-if="m.role === 'user'" :id="'m' + m.id" class="msg-user"><span>{{ m.text }}</span></div>
         <div v-else class="msg-ai">
           <div v-if="m.state === 'pending'" class="typing" aria-label="Thinking"><i /><i /><i /></div>
-          <details v-if="m.steps.length && m.state !== 'pending'" class="steps">
-            <summary>{{ m.steps.join(' · ') }}</summary>
-            <ul><li v-for="(s, i) in m.steps" :key="i">{{ s }}</li></ul>
-          </details>
+          <p v-if="m.steps.length && m.state !== 'pending'" class="tools" aria-label="Tools used"><code v-for="(s, i) in m.steps" :key="i">&lt;{{ toolTag(s) }} /&gt;</code></p>
           <ChatBlocks v-if="m.blocks.length" :blocks="m.blocks" />
-          <p v-if="m.source" class="src">{{ srcLabel[m.source] }}</p>
           <button v-if="m.state === 'error'" type="button" class="chip" @click="retry(m)">Try again</button>
           <div v-if="m.chips.length && m.id === lastId" class="next">
             <span class="next__label">Suggested next</span>
@@ -78,7 +76,9 @@ const q = ref('')
 const lastId = computed(() => messages.value[messages.value.length - 1]?.id)
 const threadEl = ref(null)
 const homeEl = ref(null)
-const srcLabel = { site: 'From site data', ai: 'AI answer', 'site-fallback': 'From site data (AI unavailable)' }
+// Steps are shown as tool tags, for example <site_data /> or <explain />. Real steps only (see composables/useHomeChat.js).
+const TAGS = { 'Checked site data': 'site_data', '1 model call': 'model' }
+const toolTag = (s) => TAGS[s] || String(s).replace(/^Used /, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')
 
 // Theme: the layout owns the theme (toggleDarkMode). This page only asks for a toggle and mirrors the result for the icon.
 const dark = ref(false)
@@ -235,10 +235,8 @@ html.jv-thread .footer-section { display: none; }
 .thread { width: min(720px, calc(100% - 2rem)); margin: 24px auto 0; border-top: 1px solid var(--jv-border); padding: 24px 0 calc(64px + 16px + 48px); display: grid; gap: 24px; letter-spacing: 0; }
 .msg-user { justify-self: end; max-width: 80%; background: var(--jv-bubble); border-radius: 18px; padding: 10px 16px; font-size: 1rem; line-height: 1.5; overflow-wrap: anywhere; }
 .msg-ai { display: grid; gap: 16px; }
-.steps { border: 1px solid var(--jv-border); border-radius: 10px; font-size: 0.8rem; opacity: 0.85; }
-.steps summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; cursor: pointer; }
-.steps ul { margin: 0; padding: 0 12px 12px 30px; }
-.src { margin: 0; font-size: 0.7rem; opacity: 0.5; }
+.tools { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; opacity: 0.65; }
+.tools code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: transparent; border: 0; padding: 0; color: var(--jv-accent); }
 .next { display: grid; gap: 6px; }
 .next__label { font-size: 0.7rem; opacity: 0.55; }
 .next__row { display: flex; flex-wrap: wrap; gap: 8px; }
