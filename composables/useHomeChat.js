@@ -4,7 +4,8 @@
 // They do not share a conversation: leaving the home page does not move the thread into the widget.
 //
 // Send flow per message:
-//   1. POST /api/ask (site data, free). A match returns typed blocks. Slash commands always match.
+//   1. POST /api/ask with strict:true (site data, free). Only slash commands, greetings, curated FAQ answers and "something cool" match;
+//      other questions go to the model, which has the site facts and tools. A match returns typed blocks.
 //   2. No match: POST /api/chatbot (model, counted by the daily budget guard in server/utils/budget.ts).
 //      Only { message, sessionId } is sent, so the server keeps its own system prompt.
 //   3. Model failed or the budget is used up (429 'budget'): POST /api/ask again with loose:true for the closest site-data
@@ -42,7 +43,7 @@ async function send(raw) {
   try {
     let answered = false
     try {
-      const r = await postJson('/api/ask', { question: text })
+      const r = await postJson('/api/ask', { question: text, strict: true })
       m.steps.push('Checked site data')
       if (r.status === 429) {
         m.blocks = [{ type: 'text', text: 'Too many questions. Try again in a few minutes.' }]

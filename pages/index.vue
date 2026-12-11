@@ -172,10 +172,11 @@ watch(() => messages.value.length, async (n, old) => {
 
 <style scoped>
 .home {
-  --jv-border: #d6dbe1; --jv-card: rgba(13, 36, 56, 0.04); --jv-bubble: #e8edf2; --jv-accent: #0d2438;
+  --jv-border: var(--jvd-border, #d6dbe1); --jv-card: var(--jvd-card, rgba(13, 36, 56, 0.04)); --jv-bubble: var(--jvd-bubble, #e8edf2); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff);
   position: relative; max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
 }
-:global(.dark) .home { --jv-border: #2c4258; --jv-card: rgba(255, 255, 255, 0.05); --jv-bubble: #1d3247; --jv-accent: #7395ae; }
+/* Dark values live on the .dark ancestor (layouts/default.vue); `:global(.dark) .home` is compiled wrongly by the scoped-CSS pass. */
+:global(.dark) { --jvd-border: #2c4258; --jvd-card: rgba(255, 255, 255, 0.05); --jvd-bubble: #1d3247; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; }
 
 /* Theme toggle: outline icon button, same border and radius as .home-bar__new */
 .theme-btn { width: 1.75rem; height: 1.75rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
@@ -197,8 +198,7 @@ watch(() => messages.value.length, async (n, old) => {
 .composer { display: flex; gap: 0.5rem; width: min(40rem, calc(100% - 2rem)); margin: 1.25rem auto 0; padding: 0.4rem; border: 1px solid var(--jv-border); border-radius: 999px; background: transparent; }
 .composer:focus-within { border-color: var(--jv-accent); }
 .composer__input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0.4rem 0.9rem; font-size: 1rem; color: inherit; letter-spacing: 0.01em; }
-.composer__send { border: 0; border-radius: 999px; padding: 0.4rem 1.1rem; font-size: 0.85rem; background: var(--jv-accent); color: #fff; cursor: pointer; }
-:global(.dark) .composer__send { color: #0d2438; }
+.composer__send { border: 0; border-radius: 999px; padding: 0.4rem 1.1rem; font-size: 0.85rem; background: var(--jv-accent); color: var(--jv-on-accent); cursor: pointer; }
 .composer__send:disabled { opacity: 0.45; cursor: default; }
 .home--started .composer {
   position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; margin: 0 auto;

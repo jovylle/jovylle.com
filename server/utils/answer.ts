@@ -17,6 +17,7 @@ export type Block =
   // Visual explainer drawn by the home thread (components/home/ExplainCard.vue). JSON only, never HTML. The widget ignores it.
   | { type: 'explain'; template: 'steps' | 'comparison' | 'flow'; title: string; items: { icon?: string; title: string; text?: string; points?: string[] }[] }
 export type Answer = { answer: string; matched: boolean; sources: { type: string; title: string; url?: string }[]; blocks: Block[] }
+const OPEN_ENDED_RE = /\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i
 const DEMO_INTENT = /\b(demo|demos|video|videos|watch|play|sample|samples|example|examples|walkthrough|preview|screenshot|try)\b|\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i
 
 export const projectBlock = (p: CatalogProject): Block => ({
@@ -191,7 +192,9 @@ async function runCommand(name: string): Promise<Answer | null> {
 
 // loose: used when the AI model is unavailable. Accept weaker keyword matches (one shared word) and never return
 // "no answer": fall back to the contact details, so the visitor always gets something useful.
-export async function answerQuestion(question: string, opts: { loose?: boolean } = {}): Promise<Answer> {
+// strict: used by the home chat. Only slash commands, greetings, curated FAQ entries and the assistant-about answer match; keyword
+// search over site documents is skipped, so general questions go to the model instead of getting a loosely related profile snippet.
+export async function answerQuestion(question: string, opts: { loose?: boolean; strict?: boolean } = {}): Promise<Answer> {
   const q = String(question || '').slice(0, MAX_QUESTION_CHARS).trim()
   const cmd = COMMAND.exec(q)
   if (cmd && q.length <= 20) return (await runCommand(cmd[1].toLowerCase()))!
@@ -220,9 +223,10 @@ export async function answerQuestion(question: string, opts: { loose?: boolean }
   // Tier 1: curated FAQ. A strong match returns the written answer, so no search and no model call.
   const faq = bestFaq(qTokens, q)
   if (faq) return faqResponse(faq, catalog)
+  if (opts.strict && !OPEN_ENDED_RE.test(q)) return { answer: '', matched: false, sources: [], blocks: [] }
 
   // "Show me something cool" has no topic: do not rank projects by the filler words in it, show the lead project.
-  const OPEN_ENDED = /\b(something|anything) (cool|fun|interesting)\b|\bsurprise me\b/i.test(q)
+  const OPEN_ENDED = OPEN_ENDED_RE.test(q)
   const ranked = OPEN_ENDED ? [] : catalog.map((p) => ({ p, score: scoreProject(p, qTokens) })).filter((x) => x.score > 0).sort((a, b) => b.score - a.score)
 
   if (DEMO_INTENT.test(q)) {
