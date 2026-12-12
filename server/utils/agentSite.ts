@@ -1,7 +1,8 @@
 // Shared data for the agent-facing surfaces: /llms.txt, /llms-full.txt and /mcp.
-// Everything here is public, read-only and bundled at build time from
-// public/data/*.json. Nothing here may read secrets, env vars or private repos.
-// To change what agents see, edit the JSON files, not this module.
+// Everything here is public and read-only. Nothing here may read secrets, env vars or private repos.
+// Profile, highlights, projects and posts are read from the content vault (content.jovylle.com) with a 5-minute cache.
+// The JSON files in public/data/ are bundled at build time and used only as the fallback when the vault is unreachable.
+// To change what agents see, edit the vault (static-encrypted-git-cms), not this module.
 import resume from '../../public/data/resume.json'
 import highlights from '../../public/data/highlights.json'
 import faqData from '../../public/data/faq.json'
@@ -14,6 +15,7 @@ const BLOG_INDEX = 'https://content.jovylle.com/data/blogs/index.json'
 const CDN_BASE = 'https://content.jovylle.com'
 const PROJECTS_CDN = 'https://content.jovylle.com/data/personal-projects.json'
 const HIGHLIGHTS_CDN = 'https://content.jovylle.com/data/highlights.json'
+const RESUME_CDN = 'https://content.jovylle.com/data/resume.json'
 
 export const PAGES = [
   { path: '/', title: 'Home', about: 'Landing page.' },
@@ -28,21 +30,36 @@ export const PAGES = [
 
 type Json = Record<string, any>
 
-export const getProfile = (): Json => ({
-  ...(resume as Json).personal,
-  summary: (resume as Json).summary,
-  skills: (resume as Json).skills,
-  education: (resume as Json).education,
-})
+// Profile, skills and timeline come from the content vault (RESUME_CDN) so a vault edit reaches /mcp, /llms.txt and the chat
+// without a rebuild. public/data/resume.json is only the fallback, used when the vault is unreachable or returns the wrong shape.
+// Cached in memory for 5 minutes, like highlights.
+async function getResume(): Promise<Json> {
+  const hit = cache.resume
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value as Json
+  let value: Json = resume as Json
+  try {
+    const remote: any = await $fetch(RESUME_CDN, { timeout: 4000 })
+    if (remote && typeof remote === 'object' && remote.personal && remote.skills && Array.isArray(remote.timeline) && remote.timeline.length) value = remote
+  } catch {
+    // keep the bundled copy
+  }
+  cache.resume = { at: Date.now(), value }
+  return value
+}
 
-export const getTimeline = (): any[] => (resume as Json).timeline || []
+export const getProfile = async (): Promise<Json> => {
+  const r = await getResume()
+  return { ...r.personal, summary: r.summary, skills: r.skills, education: r.education }
+}
+
+export const getTimeline = async (): Promise<any[]> => (await getResume()).timeline || []
 
 export const getRoster = (): Json => roster as Json
 
 // Highlights come from the content CDN so they stay current; the bundled copy is the fallback.
 // Both CDN reads are cached in memory for 5 minutes so /mcp calls cannot hammer the CDN.
 const TTL_MS = 5 * 60 * 1000
-const cache: Record<string, { at: number; value: any[] }> = {}
+const cache: Record<string, { at: number; value: any }> = {}
 
 export async function getHighlights(): Promise<any[]> {
   const hit = cache.highlights
@@ -85,8 +102,8 @@ async function fetchPosts(): Promise<any[]> {
   }
 }
 
-export function toMarkdownProfile(): string {
-  const p = getProfile()
+export async function toMarkdownProfile(): Promise<string> {
+  const p = await getProfile()
   const lines = [
     `# ${p.name}`,
     `${p.title}. ${p.location}.`,

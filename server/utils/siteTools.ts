@@ -46,7 +46,7 @@ const text = (value: unknown) => ({ content: [{ type: 'text', text: typeof value
 export async function callTool(name: string, args: Record<string, any>) {
   switch (name) {
     case 'get_profile':
-      return text(getProfile())
+      return text(await getProfile())
     case 'list_projects': {
       const items = await getHighlights()
       return text(items.map((h) => ({ title: h.title, tag: h.tag, year: h.year, description: h.description })))
@@ -63,9 +63,10 @@ export async function callTool(name: string, args: Record<string, any>) {
       if (!q) return { ...text('query is required'), isError: true }
       const [highlights, posts] = await Promise.all([getHighlights(), getPosts()])
       const has = (v: unknown) => JSON.stringify(v).toLowerCase().includes(q)
+      const [profile, timeline] = await Promise.all([getProfile(), getTimeline()])
       return text({
-        profile: has(getProfile()) ? getProfile().summary : [],
-        timeline: getTimeline().filter(has),
+        profile: has(profile) ? profile.summary : [],
+        timeline: timeline.filter(has),
         projects: highlights.filter(has).map((h) => ({ title: h.title, tag: h.tag, description: h.description })),
         posts: posts.filter(has),
       })

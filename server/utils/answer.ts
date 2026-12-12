@@ -47,7 +47,7 @@ const tokens = (s: string) =>
     .map(stem)
 
 async function buildDocs(): Promise<Doc[]> {
-  const p = getProfile()
+  const [p, timeline] = await Promise.all([getProfile(), getTimeline()])
   const [highlights, posts] = await Promise.all([getHighlights(), getPosts()])
   const roster: any = getRoster()
   const docs: Doc[] = []
@@ -56,7 +56,7 @@ async function buildDocs(): Promise<Doc[]> {
   for (const [group, items] of Object.entries(p.skills || {})) {
     docs.push({ type: 'skills', title: `Skills: ${group.replace(/_/g, ' ')}`, text: (items as string[]).join(', '), url: `${SITE_BASE}/resume` })
   }
-  for (const t of getTimeline()) {
+  for (const t of timeline) {
     docs.push({ type: 'work', title: `${t.role} at ${t.company} (${t.range})`, text: t.short_description || '', url: `${SITE_BASE}/resume` })
   }
   for (const h of highlights) {
@@ -182,7 +182,7 @@ async function runCommand(name: string): Promise<Answer | null> {
     case 'solutions':
       return reply('I build AI agents, automations and MCP servers for real work. The AI & Solutions page lists what I can set up for you.', [L('AI & Solutions', '/highlights'), L('Contact', '/contact')])
     case 'contact':
-      return reply('The fastest way to reach me is the contact page. LinkedIn and GitHub work too.', [L('Contact', '/contact'), { label: 'LinkedIn', url: getProfile().linkedin }, { label: 'GitHub', url: 'https://github.com/jovylle' }])
+      return reply('The fastest way to reach me is the contact page. LinkedIn and GitHub work too.', [L('Contact', '/contact'), { label: 'LinkedIn', url: (await getProfile()).linkedin }, { label: 'GitHub', url: 'https://github.com/jovylle' }])
     case 'help':
     default:
       return reply('Ask me anything about my work, or use a command:\n• /projects: a few projects with demos\n• /agents: the agents I work with\n• /solutions: what I can build for you\n• /contact: how to reach me', [L('Contact', '/contact')])

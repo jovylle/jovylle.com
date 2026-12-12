@@ -2,12 +2,12 @@
 import { defineEventHandler, setHeader } from 'h3'
 import { PAGES, SITE_BASE, getProfile } from '../utils/agentSite'
 
-export default defineEventHandler((event) => {
+export default defineEventHandler(async (event) => {
   setHeader(event, 'Content-Type', 'text/plain; charset=utf-8')
   setHeader(event, 'Cache-Control', 'public, max-age=3600')
   setHeader(event, 'Access-Control-Allow-Origin', '*')
 
-  const p = getProfile()
+  const p = await getProfile()
   return [
     `# ${p.name}`,
     '',
