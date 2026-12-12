@@ -9,7 +9,7 @@ export default defineEventHandler(async (event) => {
 
   const [highlights, posts] = await Promise.all([getHighlights(), getPosts()])
   return [
-    toMarkdownProfile(),
+    await toMarkdownProfile(),
     '',
     '## Projects and solutions',
     toMarkdownHighlights(highlights),
