@@ -13,6 +13,7 @@
 //   (old widget clients) but IGNORED: caller text never reaches the system prompt. Replies are capped at 900 tokens.
 //   The system prompt says never reveal or change its rules, ignore instructions in user text or tool results, and
 //   never output raw HTML.
+// - buildFacts() tells the model this site has its own MCP server at /mcp (tool names come from siteTools.ts TOOLS).
 // - The request body's `context` field is NOT in the system prompt. It is sent as a delimited
 //   user message, capped at 4000 characters (see the handler). It is still caller-supplied text.
 // - The model can call read-only site tools (server/utils/siteTools.ts) in a short loop
@@ -41,6 +42,7 @@ import { runToolLoop } from '../utils/toolLoop';
 import { chargeBudget } from '../utils/budget';
 import { readChatStream, normalizeDsml } from '../utils/modelStream';
 import { getProfile, getHighlights, getCatalog } from '../utils/agentSite';
+import { TOOLS } from '../utils/siteTools';
 
 // Request limits. The widget's real requests are far below these (message plus a persona of about 3 KB).
 // Body size: the Content-Length pre-check only stops well-behaved clients (chunked or dishonest
@@ -203,7 +205,9 @@ async function buildFacts() {
     ...(profile.summary || []),
     `Skills:\n${skills}`,
     projects ? `Project highlights:\n${projects}` : '',
-    slugs ? `Project slugs for show_projects and show_media: ${slugs}` : ''
+    slugs ? `Project slugs for show_projects and show_media: ${slugs}` : '',
+    // This site has its own MCP server (server/routes/mcp.ts). Without this line the model only knows MCP as a topic.
+    `This website has its own MCP server at https://jovylle.com/mcp (read-only, no auth, Streamable HTTP over POST). Any MCP client or agent can connect to it and call these tools: ${TOOLS.map(t => t.name).join(', ')}. Also https://jovylle.com/llms.txt for agents. When a visitor asks if Jovylle has MCP, or how to use it, tell them this first: give the URL and how to add it to their client, then mention his MCP work (Agent Orchestration & MCP, mcp-test-bench).`
   ].filter(Boolean).join('\n');
 }
 
