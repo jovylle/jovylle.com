@@ -189,7 +189,7 @@ function getProviders(event, openAiKey, sessionId) {
 
 // Jovylle's facts for the system prompt, rebuilt on every turn from site data (cached 5 minutes in agentSite.ts).
 async function buildFacts() {
-  const profile = getProfile();
+  const profile = await getProfile();
   const [highlights, catalog] = await Promise.all([getHighlights().catch(() => []), getCatalog().catch(() => [])]);
   const skills = Object.entries(profile.skills || {})
     .map(([k, v]) => `- ${k.replace(/_/g, ' ')}: ${Array.isArray(v) ? v.join(', ') : v}`)
