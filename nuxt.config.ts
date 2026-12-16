@@ -3,26 +3,26 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "Jovylle Bermudez — AI engineer in Cebu",
+      title: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines",
       meta: [
         {
           name: "description",
           content:
-            "A portfolio you can talk to. Jovylle Bermudez, AI engineer in Cebu, builds LLM agents, MCP servers and autonomous pipelines. Ask the site anything.",
+            "Jovylle Bermudez is a freelance full-stack web developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript and AI agents. Nine years of experience. Ask this site anything.",
         },
         {
           name: "keywords",
           content:
-            "AI engineer Philippines, AI agent developer Cebu, LLM engineer Philippines, agent orchestration, MCP server developer, RAG engineer, AI automation engineer Cebu, full stack developer Cebu, Jovylle Bermudez",
+            "web developer Cebu, freelance web developer Philippines, full stack developer Cebu, software engineer Cebu, software consultant Philippines, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
         },
         {
           property: "og:title",
-          content: "Jovylle Bermudez — AI engineer in Cebu",
+          content: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines",
         },
         {
           property: "og:description",
           content:
-            "A portfolio you can talk to. Ask it anything. AI engineer in Cebu building LLM agents, MCP servers and autonomous pipelines.",
+            "Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -41,14 +41,14 @@ export default defineNuxtConfig({
         },
         {
           property: "og:image:alt",
-          content: "Jovylle Bermudez, AI engineer in Cebu",
+          content: "Jovylle Bermudez, full-stack developer and software consultant in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "Jovylle Bermudez — AI engineer in Cebu" },
+        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines" },
         {
           name: "twitter:description",
           content:
-            "A portfolio you can talk to. Ask it anything. AI engineer in Cebu building LLM agents, MCP servers and autonomous pipelines.",
+            "Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
@@ -65,12 +65,21 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Jovylle Bermudez",
-            jobTitle: "AI Engineer",
+            jobTitle: "Full-stack Developer and Software Consultant",
             description:
-              "AI engineer in Cebu, Philippines, building and operating LLM agent systems in production: agent orchestration, MCP servers, retrieval-augmented generation, and autonomous delivery pipelines, on a nine-year full-stack foundation.",
+              "Freelance full-stack web developer and software consultant in Cebu, Philippines. Builds web apps, APIs and AI agent systems in PHP and Laravel, Python, Ruby, Go, Rust and JavaScript, with nine years of full-stack experience.",
             url: "https://jovylle.com",
             image: "https://jovylle.com/og-default.png",
             knowsAbout: [
+              "Web development",
+              "Full-stack development",
+              "Software consulting",
+              "PHP and Laravel",
+              "Python",
+              "Ruby and Ruby on Rails",
+              "Go",
+              "Rust",
+              "REST and GraphQL API design",
               "AI agents and agent orchestration",
               "LLM integration (Claude, OpenAI)",
               "Model Context Protocol (MCP) servers",
@@ -80,6 +89,11 @@ export default defineNuxtConfig({
               "AWS serverless (Lambda, DynamoDB, Bedrock)",
               "Full-stack web development",
             ],
+            areaServed: [
+              { "@type": "City", name: "Cebu City" },
+              { "@type": "Country", name: "Philippines" },
+            ],
+            email: "mailto:me@jovylle.com",
             worksFor: {
               "@type": "Organization",
               name: "Jovylle Bermudez (Independent)",

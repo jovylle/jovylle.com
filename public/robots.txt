@@ -2,6 +2,31 @@ User-agent: *
 Allow: /
 Disallow: /impact
 
+# AI search and assistant crawlers: explicitly welcome
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 Sitemap: https://jovylle.com/sitemap.xml
 
 # For agents: https://jovylle.com/llms.txt and MCP at https://jovylle.com/mcp
