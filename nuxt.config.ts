@@ -10,6 +10,7 @@ export default defineNuxtConfig({
           content:
             "Jovylle Bermudez is a freelance full-stack web developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript and AI agents. Nine years of experience. Ask this site anything.",
         },
+        { name: "msvalidate.01", content: "730A7E1932CBB94A30E7951D1C96B120" },
         {
           name: "keywords",
           content:
