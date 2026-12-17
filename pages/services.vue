@@ -11,7 +11,7 @@
           <h1 class="!my-0 text-3xl font-semibold">Full-stack web developer in Cebu, Philippines</h1>
           <p class="mt-4 text-base text-gray-700 dark:text-gray-300">
             I'm Jovylle Bermudez, a full-stack web developer based in Cebu City with nine years of experience. Recently I use AI
-            tools to ship and review code faster, and that lets me take on harder tasks. I also build AI chatbots for company websites.
+            tools to ship and review code faster, and that lets me take on harder tasks. My focus is AI enablement: I build AI tools and workflows for myself and for other people.
           </p>
         </div>
 
@@ -22,9 +22,11 @@
             <li>REST APIs and integrations with third-party services.</li>
             <li>Laravel and PHP applications.</li>
             <li>Back-end services in Python, Ruby, Go and Rust.</li>
-            <li>AI chatbots for company websites.</li>
-            <li>AI agents, LLM features and MCP servers.</li>
+            <li>RAG chatbots for web applications, answering from real documents and data.</li>
+            <li>MCP servers that connect AI tools to real systems. This site runs one at <a href="/mcp" class="underline decoration-dashed underline-offset-4">/mcp</a>.</li>
+            <li>AI agents and agent workflows.</li>
             <li>AI tools that improve customer support.</li>
+            <li>AI-assisted code review, to review faster and take on harder tasks.</li>
             <li>AWS serverless back ends (Lambda, DynamoDB) and Cloudflare deployments.</li>
           </ul>
         </div>
@@ -63,7 +65,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI chatbots for company websites and AI-assisted development.'
+        'Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI enablement, RAG chatbots, MCP servers and AI agents.'
     }
   ]
 });
