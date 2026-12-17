@@ -3,27 +3,27 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines",
+      title: "Jovylle Bermudez — Full-stack web developer and software engineer in Cebu, Philippines",
       meta: [
         {
           name: "description",
           content:
-            "Jovylle Bermudez is a freelance full-stack web developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript and AI agents. Nine years of experience. Ask this site anything.",
+            "Jovylle Bermudez is a full-stack web developer and software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript and AI agents. Nine years of experience. Ask this site anything.",
         },
         { name: "msvalidate.01", content: "730A7E1932CBB94A30E7951D1C96B120" },
         {
           name: "keywords",
           content:
-            "web developer Cebu, freelance web developer Philippines, full stack developer Cebu, software engineer Cebu, software consultant Philippines, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
+            "web developer Cebu, web developer Philippines, full stack developer Cebu, software engineer Cebu, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
         },
         {
           property: "og:title",
-          content: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines",
+          content: "Jovylle Bermudez — Full-stack web developer and software engineer in Cebu, Philippines",
         },
         {
           property: "og:description",
           content:
-            "Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
+            "Full-stack web developer and software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -42,14 +42,14 @@ export default defineNuxtConfig({
         },
         {
           property: "og:image:alt",
-          content: "Jovylle Bermudez, full-stack developer and software consultant in Cebu",
+          content: "Jovylle Bermudez, full-stack web developer and software engineer in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack developer and software consultant in Cebu, Philippines" },
+        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack web developer and software engineer in Cebu, Philippines" },
         {
           name: "twitter:description",
           content:
-            "Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
+            "Full-stack web developer and software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust, JavaScript, plus AI agents and MCP servers.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
@@ -66,15 +66,14 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Jovylle Bermudez",
-            jobTitle: "Full-stack Developer and Software Consultant",
+            jobTitle: "Full-stack Web Developer and Software Engineer",
             description:
-              "Freelance full-stack web developer and software consultant in Cebu, Philippines. Builds web apps, APIs and AI agent systems in PHP and Laravel, Python, Ruby, Go, Rust and JavaScript, with nine years of full-stack experience.",
+              "Full-stack web developer and software engineer in Cebu, Philippines. Builds web apps, APIs and AI agent systems in PHP and Laravel, Python, Ruby, Go, Rust and JavaScript, with nine years of full-stack experience.",
             url: "https://jovylle.com",
             image: "https://jovylle.com/og-default.png",
             knowsAbout: [
               "Web development",
               "Full-stack development",
-              "Software consulting",
               "PHP and Laravel",
               "Python",
               "Ruby and Ruby on Rails",

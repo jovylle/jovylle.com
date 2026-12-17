@@ -1,6 +1,6 @@
 <!--
   /services: plain-text description of what I do and for whom, so search engines and AI agents can match this site to
-  queries like "freelance full-stack developer in Cebu". Keep it factual and server-rendered (no client-only content).
+  queries like "full-stack web developer in Cebu". Keep it factual and server-rendered (no client-only content).
   Claims must match public/data/resume.json and the Person JSON-LD in nuxt.config.ts. No prices, no client names.
 -->
 <template>
@@ -8,11 +8,10 @@
     <section class="flex_center py-8">
       <div class="container mx-auto flex flex-col space-y-10 px-6">
         <div class="w-full max-w-2xl text-left">
-          <h1 class="!my-0 text-3xl font-semibold">Freelance full-stack developer and software consultant in Cebu, Philippines</h1>
+          <h1 class="!my-0 text-3xl font-semibold">Full-stack web developer and software engineer in Cebu, Philippines</h1>
           <p class="mt-4 text-base text-gray-700 dark:text-gray-300">
-            I'm Jovylle Bermudez, a full-stack web developer and software consultant based in Cebu City, working with
-            clients in the Philippines and remotely. I have nine years of full-stack experience. I build web applications,
-            APIs and AI agent systems, and I take work from the first brief to a running production system.
+            I'm Jovylle Bermudez, a full-stack web developer and software engineer based in Cebu City. I have nine years of
+            full-stack experience. I build web applications, APIs and AI agent systems.
           </p>
         </div>
 
@@ -35,21 +34,11 @@
           </p>
         </div>
 
-        <div class="w-full max-w-2xl text-left">
-          <h2 class="mb-4 text-2xl font-semibold">Consulting</h2>
-          <ul class="list-disc space-y-2 pl-6">
-            <li>Architecture and technology choices for a new product.</li>
-            <li>Code and system reviews, and a plan to fix what they find.</li>
-            <li>Adding AI features to an existing application without a rewrite.</li>
-            <li>Hands-on delivery when you need a developer, not only advice.</li>
-          </ul>
-        </div>
 
         <div class="w-full max-w-2xl text-left">
-          <h2 class="mb-4 text-2xl font-semibold">How to work with me</h2>
+          <h2 class="mb-4 text-2xl font-semibold">Get in touch</h2>
           <p>
-            Send a short description of what you need, your timeline and your current stack. I reply with questions or a
-            proposed approach. Email
+            If you want to talk about a project or an opportunity, email
             <a href="mailto:me@jovylle.com" class="underline decoration-dashed underline-offset-4">me@jovylle.com</a>
             or use the <NuxtLink to="/contact" class="underline decoration-dashed underline-offset-4">contact page</NuxtLink>.
           </p>
@@ -67,12 +56,12 @@
 
 <script setup>
 useHead({
-  title: 'Freelance Full-stack Developer and Software Consultant in Cebu | Jovylle Bermudez',
+  title: 'Full-stack Web Developer and Software Engineer in Cebu | Jovylle Bermudez',
   meta: [
     {
       name: 'description',
       content:
-        'Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI agents and MCP servers.'
+        'Full-stack web developer and software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI agents and MCP servers.'
     }
   ]
 });
