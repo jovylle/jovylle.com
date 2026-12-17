@@ -41,7 +41,7 @@
       </button>
       <button v-if="started" type="button" class="home-bar__new home-bar__new--corner" @click="newChat">New chat</button>
       <h1 class="home-hero__title">It's me, Jovylle</h1>
-      <p class="home-hero__role">Full-stack developer and software consultant in Cebu, Philippines</p>
+      <p class="home-hero__role">Full-stack web developer and software engineer in Cebu, Philippines</p>
       <p class="home-hero__sub">PHP, Laravel, Python, Ruby, Go, Rust and JavaScript for web apps and APIs. I also build AI agents and MCP servers. This page talks back, so try it.</p>
       <HomeIconLinks class="home-hero__icons" />
     </section>
