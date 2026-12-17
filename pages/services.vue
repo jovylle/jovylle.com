@@ -74,7 +74,6 @@ useHead({
       content:
         'Freelance full-stack developer and software consultant in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI agents and MCP servers.'
     }
-  ],
-  link: [{ rel: 'canonical', href: 'https://jovylle.com/services' }]
+  ]
 });
 </script>
