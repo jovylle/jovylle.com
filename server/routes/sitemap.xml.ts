@@ -11,6 +11,7 @@ const BLOG_INDEX =
 const TOP_LEVEL_ROUTES = [
   '',
   '/about',
+  '/services',
   '/uses',
   '/resume',
   '/contact',
