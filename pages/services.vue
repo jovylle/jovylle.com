@@ -8,10 +8,10 @@
     <section class="flex_center py-8">
       <div class="container mx-auto flex flex-col space-y-10 px-6">
         <div class="w-full max-w-2xl text-left">
-          <h1 class="!my-0 text-3xl font-semibold">Full-stack web developer and software engineer in Cebu, Philippines</h1>
+          <h1 class="!my-0 text-3xl font-semibold">Full-stack web developer in Cebu, Philippines</h1>
           <p class="mt-4 text-base text-gray-700 dark:text-gray-300">
-            I'm Jovylle Bermudez, a full-stack web developer and software engineer based in Cebu City. I have nine years of
-            full-stack experience. I build web applications, APIs and AI agent systems.
+            I'm Jovylle Bermudez, a full-stack web developer based in Cebu City with nine years of experience. Recently I use AI
+            tools to ship and review code faster, and that lets me take on harder tasks. I also build AI chatbots for company websites.
           </p>
         </div>
 
@@ -20,9 +20,11 @@
           <ul class="list-disc space-y-2 pl-6">
             <li>Web applications and business websites, front end and back end.</li>
             <li>REST APIs and integrations with third-party services.</li>
-            <li>Laravel and PHP applications, including upgrades of existing apps.</li>
+            <li>Laravel and PHP applications.</li>
             <li>Back-end services in Python, Ruby, Go and Rust.</li>
-            <li>AI agents, LLM features and MCP servers for existing products.</li>
+            <li>AI chatbots for company websites.</li>
+            <li>AI agents, LLM features and MCP servers.</li>
+            <li>AI tools that improve customer support.</li>
             <li>AWS serverless back ends (Lambda, DynamoDB) and Cloudflare deployments.</li>
           </ul>
         </div>
@@ -56,12 +58,12 @@
 
 <script setup>
 useHead({
-  title: 'Full-stack Web Developer and Software Engineer in Cebu | Jovylle Bermudez',
+  title: 'Full-stack Web Developer in Cebu | Jovylle Bermudez',
   meta: [
     {
       name: 'description',
       content:
-        'Full-stack web developer and software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI agents and MCP servers.'
+        'Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI chatbots for company websites and AI-assisted development.'
     }
   ]
 });

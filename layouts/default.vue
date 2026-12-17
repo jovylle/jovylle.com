@@ -142,7 +142,7 @@ export default {
         { to: '/highlights/', label: 'AI & Solutions' },
         { to: '/personal-projects/', label: 'Projects' },
         { to: '/agents/', label: 'Agents' },
-        { to: '/services/', label: 'Services' },
+        { to: '/services/', label: 'Stack' },
         { to: '/uses', label: 'Uses' }
       ]
     };
