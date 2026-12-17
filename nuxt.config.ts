@@ -148,6 +148,7 @@ export default defineNuxtConfig({
         "/personal-projects",
         "/ecosystem",
         "/contact",
+        "/services",
         "/game",
         "/resume",
         "/agents",

@@ -23,6 +23,7 @@ export const PAGES = [
   { path: '/personal-projects', title: 'Projects', about: 'Catalog of personal projects and tools.' },
   { path: '/agents', title: 'Agents', about: 'The AI agents I work with to plan, write, review and research, and a read-only MCP server for yours.' },
   { path: '/ecosystem', title: 'Ecosystem', about: 'How the projects connect as one platform.' },
+  { path: '/services', title: 'Services', about: 'Freelance full-stack development and software consulting in Cebu, Philippines: what I build, languages, and how to hire me.' },
   { path: '/resume', title: 'Resume', about: 'Experience, skills and education.' },
   { path: '/uses', title: 'Uses', about: 'Tools and setup.' },
   { path: '/contact', title: 'Contact', about: 'How to reach me.' },
