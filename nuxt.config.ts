@@ -8,13 +8,13 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "Jovylle Bermudez is a full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Uses AI tools to ship and review code faster, and builds AI chatbots for company websites. Ask this site anything.",
+            "Jovylle Bermudez is a full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots, MCP servers and AI agents. Ask this site anything.",
         },
         { name: "msvalidate.01", content: "730A7E1932CBB94A30E7951D1C96B120" },
         {
           name: "keywords",
           content:
-            "web developer Cebu, web developer Philippines, full stack developer Cebu, AI chatbot developer Cebu, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
+            "web developer Cebu, web developer Philippines, full stack developer Cebu, AI enablement Cebu, RAG chatbot developer Cebu, MCP server developer Philippines, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
         },
         {
           property: "og:title",
@@ -23,7 +23,7 @@ export default defineNuxtConfig({
         {
           property: "og:description",
           content:
-            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Uses AI tools to ship faster and builds AI chatbots for company websites.",
+            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -49,7 +49,7 @@ export default defineNuxtConfig({
         {
           name: "twitter:description",
           content:
-            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Uses AI tools to ship faster and builds AI chatbots for company websites.",
+            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
@@ -68,13 +68,15 @@ export default defineNuxtConfig({
             name: "Jovylle Bermudez",
             jobTitle: "Full-stack Web Developer",
             description:
-              "Full-stack web developer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Uses AI tools to ship and review code faster, and has built AI chatbots for company websites.",
+              "Full-stack web developer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Focuses on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots for web applications, MCP servers and AI agents, and uses AI tools to ship and review code faster.",
             url: "https://jovylle.com",
             image: "https://jovylle.com/og-default.png",
             knowsAbout: [
               "Web development",
-              "AI chatbots for company websites",
-              "AI-assisted development and code review",
+              "AI enablement",
+              "RAG chatbots",
+              "AI-assisted code review",
+              "AI tools for customer support",
               "Full-stack development",
               "PHP and Laravel",
               "Python",
