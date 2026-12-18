@@ -3,7 +3,7 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "Jovylle Bermudez — Full-stack web developer in Cebu, Philippines",
+      title: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines",
       meta: [
         {
           name: "description",
@@ -18,12 +18,12 @@ export default defineNuxtConfig({
         },
         {
           property: "og:title",
-          content: "Jovylle Bermudez — Full-stack web developer in Cebu, Philippines",
+          content: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines",
         },
         {
           property: "og:description",
           content:
-            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
+            "Full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -45,11 +45,11 @@ export default defineNuxtConfig({
           content: "Jovylle Bermudez, full-stack web developer in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack web developer in Cebu, Philippines" },
+        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines" },
         {
           name: "twitter:description",
           content:
-            "Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
+            "Full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
@@ -66,9 +66,9 @@ export default defineNuxtConfig({
             "@context": "https://schema.org",
             "@type": "Person",
             name: "Jovylle Bermudez",
-            jobTitle: "Full-stack Web Developer",
+            jobTitle: "Full-stack Software Engineer",
             description:
-              "Full-stack web developer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Focuses on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots for web applications, MCP servers and AI agents, and uses AI tools to ship and review code faster.",
+              "Full-stack software engineer and web developer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Focuses on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots for web applications, MCP servers and AI agents, and uses AI tools to ship and review code faster.",
             url: "https://jovylle.com",
             image: "https://jovylle.com/og-default.png",
             knowsAbout: [
