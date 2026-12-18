@@ -8,7 +8,7 @@
     <section class="flex_center py-8">
       <div class="container mx-auto flex flex-col space-y-10 px-6">
         <div class="w-full max-w-2xl text-left">
-          <h1 class="!my-0 text-3xl font-semibold">Full-stack web developer in Cebu, Philippines</h1>
+          <h1 class="!my-0 text-3xl font-semibold">Full-stack software engineer and web developer in Cebu, Philippines</h1>
           <p class="mt-4 text-base text-gray-700 dark:text-gray-300">
             I'm Jovylle Bermudez, a full-stack web developer based in Cebu City with nine years of experience. Recently I use AI
             tools to ship and review code faster, and that lets me take on harder tasks. My focus is AI enablement: I build AI tools and workflows for myself and for other people.
@@ -65,7 +65,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI enablement, RAG chatbots, MCP servers and AI agents.'
+        'Full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Web apps, APIs, AI enablement, RAG chatbots, MCP servers and AI agents.'
     }
   ]
 });
