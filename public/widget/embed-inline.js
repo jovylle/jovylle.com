@@ -52,8 +52,9 @@
 //   data-notification-tab-title    title of the notifications tab [Alerts]
 //   data-auto-open-on-notifications "true" opens the widget once when notifications arrive
 //
-// Gotcha: loadAISolutions (~line 559) fetches highlights from the hard-coded host
-// pocket.uft1.com, not from content.jovylle.com. There is no attribute to change it.
+// Note: loadAISolutions fetches highlights from content.jovylle.com/data/highlights.json (the same file the
+// /highlights page reads; it sends Access-Control-Allow-Origin: *). It used to use pocket.uft1.com, which sends no
+// CORS header, so every page load logged a CORS error. The host is hard-coded; there is no attribute to change it.
 (function() {
   'use strict';
 
@@ -715,7 +716,7 @@
 
   async function loadAISolutions() {
     try {
-      const res = await fetch('https://pocket.uft1.com/data/highlights.json');
+      const res = await fetch('https://content.jovylle.com/data/highlights.json');
       const data = await res.json();
       state.aiSolutions = Array.isArray(data?.highlights)
         ? data.highlights
