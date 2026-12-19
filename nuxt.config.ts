@@ -8,7 +8,7 @@ export default defineNuxtConfig({
         {
           name: "description",
           content:
-            "Jovylle Bermudez is a full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots, MCP servers and AI agents. Ask this site anything.",
+            "Jovylle Bermudez is a full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots, MCP servers and AI agents. Ask this site anything.",
         },
         { name: "msvalidate.01", content: "730A7E1932CBB94A30E7951D1C96B120" },
         {
@@ -42,7 +42,7 @@ export default defineNuxtConfig({
         },
         {
           property: "og:image:alt",
-          content: "Jovylle Bermudez, full-stack web developer in Cebu",
+          content: "Jovylle Bermudez, full-stack software engineer and web developer in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines" },
