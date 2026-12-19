@@ -648,7 +648,7 @@ useHead({
       </div>
 
       <!-- Sorting and Filtering Controls -->
-      <div class="mb-12 bg-white dark:bg-ternary-dark rounded-lg shadow-lg p-6 border dark:border-gray-700">
+      <div class="mb-12 bg-white dark:bg-ternary-dark rounded-lg p-6 border-[3px] border-dashed border-[color:var(--jv-line)]">
         <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
           <!-- Sort By -->
           <div class="flex items-center gap-2">
@@ -691,10 +691,10 @@ useHead({
           <div
             v-for="project in projects"
             :key="project.slug || project.title"
-            class="min-w-0 rounded-lg border p-6 transition-all duration-300"
+            class="min-w-0 rounded-lg border-[3px] border-dashed p-6 transition-all duration-300 jv-lift"
             :class="isHighlightedProject(project)
-              ? 'bg-white dark:bg-gray-900 shadow-lg hover:shadow-xl border-gray-200 dark:border-gray-700'
-              : 'bg-gray-100 dark:bg-gray-950 border-gray-300 dark:border-gray-800 shadow-md'"
+              ? 'bg-white dark:bg-gray-900 border-[color:var(--jv-line)]'
+              : 'bg-gray-100/70 dark:bg-gray-950 border-[color:var(--jv-line)]'"
           >
             <!-- Thumbnail: the image, or a generated tile when there is none or it fails to load -->
             <div class="mb-4">
