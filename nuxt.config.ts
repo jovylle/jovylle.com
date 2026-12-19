@@ -152,13 +152,16 @@ export default defineNuxtConfig({
       crawlLinks: true,
       routes: [
         "/",
-        "/personal-projects",
-        "/ecosystem",
-        "/contact",
-        "/services",
+        // Trailing slash on purpose: the site links to these as "/x/", and crawlLinks would otherwise prerender both "/x" and
+        // "/x/" into the same x/index.html at once. The two writes overlap and leave the tail of the longer page after </html>
+        // (the Nuxt payload then shows up as text under the footer; seen on /personal-projects).
+        "/personal-projects/",
+        "/ecosystem/",
+        "/contact/",
+        "/services/",
         "/game",
-        "/resume",
-        "/agents",
+        "/resume/",
+        "/agents/",
         "/llms.txt",
         "/llms-full.txt",
         "/sitemap.xml",
