@@ -194,7 +194,7 @@ function submit() {
 }
 function newChat() {
   reset()
-  window.scrollTo({ top: 0 })
+  window.scrollTo({ top: 0, behavior: 'instant' })
 }
 function retry(m) {
   const i = messages.value.findIndex((x) => x.id === m.id)
@@ -273,6 +273,7 @@ html.jv-thread .footer-section { display: none; }
 .composer { display: flex; gap: 0.5rem; width: min(40rem, calc(100% - 2rem)); margin: 1.25rem auto 0; padding: 0.4rem; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-page); }
 .composer:focus-within { border-color: transparent; box-shadow: 0 0 0 6px color-mix(in srgb, var(--jv-teal) 12%, transparent); }
 .composer__key { align-self: center; margin-right: 0.15rem; }
+@media (hover: none) { .composer__key { display: none; } } /* no keyboard on touch devices, so no '/' hint */
 .composer__send { transition: transform 0.2s var(--jv-ease), background-color 0.2s; }
 .composer__send:not(:disabled):hover { background: var(--jv-teal); color: #fff; transform: translateX(2px); }
 .composer__input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0.4rem 0.9rem; font-size: 1rem; color: inherit; letter-spacing: 0.01em; }

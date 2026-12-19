@@ -309,14 +309,15 @@ export default {
 
 /* Footer: exactly 7.25rem tall (pages/index.vue sizes the idle home block from this). Dash-dot rule on top, mono text. */
 .jv-foot {
-  position: relative; box-sizing: border-box; height: 7.25rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  position: relative; box-sizing: border-box; height: 7.25rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; overflow: hidden;
   font: 500 0.78rem/1.4 var(--jv-mono); letter-spacing: 0.04em;
 }
+@media (max-width: 400px) { .jv-foot { font-size: 0.7rem; letter-spacing: 0.02em; } .jv-foot__left { gap: 0.25rem 0.75rem; } }
 .jv-foot::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
   background: repeating-linear-gradient(90deg, var(--jv-line) 0 12px, transparent 12px 17px, var(--jv-line) 17px 20px, transparent 20px 25px);
 }
-.jv-foot__left { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; opacity: 0.8; }
+.jv-foot__left { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; min-width: 0; opacity: 0.8; }
 .jv-foot__right { display: flex; align-items: center; gap: 1rem; }
 .jv-foot__clock { display: inline-flex; align-items: center; gap: 0.5rem; }
 .jv-foot__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--jv-teal); box-shadow: 0 0 0 0 color-mix(in srgb, var(--jv-teal) 55%, transparent); animation: jv-ping 2.2s infinite; }

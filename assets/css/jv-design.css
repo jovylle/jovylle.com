@@ -30,10 +30,12 @@
   --jv-line: #3c5a76;
   --jv-glow: rgba(115, 149, 174, 0.16);
   --jv-dot: rgba(115, 149, 174, 0.2);
+  --jv-teal: #5cc0aa;           /* lighter teal: 5.4:1 on #1e3851 for small text; #379683 was about 3.3:1 */
 }
 
 ::selection { background: var(--jv-teal); color: #fff; }
-html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+html { scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body { font-feature-settings: "ss01", "cv11"; }
 
 /* Thin, themed scrollbar */
@@ -55,14 +57,16 @@ body { font-feature-settings: "ss01", "cv11"; }
 .jv-bg::after { /* cursor spotlight */
   content: ""; position: absolute; inset: 0;
   background: radial-gradient(520px circle at var(--jv-mx, 50%) var(--jv-my, 28%), var(--jv-glow), transparent 70%);
-  transition: background-position 0.2s;
 }
-.jv-bg i { position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: 0.35; animation: jv-drift 26s ease-in-out infinite alternate; }
+.jv-bg i { will-change: transform; position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: 0.35; animation: jv-drift 26s ease-in-out infinite alternate; }
 .jv-bg i:nth-child(1) { background: var(--jv-teal); left: -18vmax; top: -22vmax; opacity: 0.12; }
 .jv-bg i:nth-child(2) { background: var(--jv-steel); right: -20vmax; top: 16vmax; opacity: 0.16; animation-delay: -9s; }
 .dark .jv-bg i:nth-child(1) { opacity: 0.16; }
 .dark .jv-bg i:nth-child(2) { opacity: 0.2; }
 @keyframes jv-drift { to { transform: translate(7vmax, 5vmax) scale(1.18); } }
+
+/* Phones: no endless blurred blobs (costly on mid-range devices); the static glow and dot grid stay */
+@media (max-width: 767px) { .jv-bg i { animation: none; } }
 
 /* Scroll progress */
 .jv-progress {
@@ -109,9 +113,9 @@ body { font-feature-settings: "ss01", "cv11"; }
 /* Key chip */
 .jv-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.4rem; font: 600 0.72rem/1 var(--jv-mono); border: 2px dashed var(--jv-line); border-radius: 4px; opacity: 0.8; }
 
-/* Dashed cards across the existing pages (Tailwind `border-dashed`): lift and tint on hover */
-.border-dashed { transition: transform 0.25s var(--jv-ease), border-color 0.2s, box-shadow 0.25s var(--jv-ease), background-color 0.2s; }
-a.border-dashed:hover, li.border-dashed:hover, article.border-dashed:hover { transform: translateY(-3px); border-color: var(--jv-teal); box-shadow: 6px 6px 0 -2px color-mix(in srgb, var(--jv-teal) 22%, transparent); }
+/* Dashed links/cards on the existing pages (Tailwind `border-dashed` on <a>): lift and tint on hover. Non-link blocks opt in with .jv-lift. */
+a.border-dashed { transition: transform 0.25s var(--jv-ease), border-color 0.2s, box-shadow 0.25s var(--jv-ease), background-color 0.2s; }
+a.border-dashed:hover { transform: translateY(-3px); border-color: var(--jv-teal); box-shadow: 6px 6px 0 -2px color-mix(in srgb, var(--jv-teal) 22%, transparent); }
 
 .jv-lift:hover { transform: translateY(-4px); border-color: var(--jv-teal); box-shadow: 7px 7px 0 -3px color-mix(in srgb, var(--jv-teal) 26%, transparent); }
 
@@ -128,5 +132,7 @@ a.border-dashed:hover, li.border-dashed:hover, article.border-dashed:hover { tra
 @media (prefers-reduced-motion: reduce) {
   .jv-bg i, .jv-ants::before { animation: none; }
   .jv-js .jv-reveal { opacity: 1; transform: none; transition: none; }
-  .border-dashed, .jv-ticks::before, .jv-ticks::after { transition: none; }
+  a.border-dashed, .jv-ticks::before, .jv-ticks::after { transition: none; }
 }
+
+@media print { .jv-bg, .jv-progress { display: none !important; } }

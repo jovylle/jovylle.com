@@ -54,6 +54,8 @@ export default defineNuxtConfig({
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
       script: [
+        // Marks <html> as JS-capable before first paint so .jv-reveal elements never flash visible then hide (see assets/css/jv-design.css).
+        { innerHTML: "document.documentElement.classList.add('jv-js')", tagPosition: "head" },
         {
           src: "https://cloud.umami.is/script.js",
           defer: true,
