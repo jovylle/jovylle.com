@@ -729,6 +729,10 @@ button:hover {
 </style>
 
 <style>
+@media (max-width: 640px) {
+  .resume-root { padding: 1rem; }
+}
+
 @media print {
   @page {
     margin: 10mm;

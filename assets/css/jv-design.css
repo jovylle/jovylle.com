@@ -129,6 +129,10 @@ a.border-dashed:hover { transform: translateY(-3px); border-color: var(--jv-teal
 .prose :not(pre) > code { border: 1px dashed var(--jv-line); border-radius: 4px; padding: 0.05em 0.35em; background: transparent; }
 .prose blockquote { border-left: 4px dashed var(--jv-teal); }
 
+/* Phones: Tailwind's .container adds 24px a side (tailwind.css) and most pages add their own padding inside it, so content got a 50px gutter.
+   14px here, and the page-level paddings are trimmed with sm: prefixes in the page files. */
+@media (max-width: 639px) { .container { padding-left: 0.875rem; padding-right: 0.875rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   .jv-bg i, .jv-ants::before { animation: none; }
   .jv-js .jv-reveal { opacity: 1; transform: none; transition: none; }
