@@ -11,6 +11,7 @@
     .jv-ants        "marching ants": the dashed border walks around the box (used on focus)
     .jv-kbd         keyboard-key chip
     .jv-lift        card hover for a div that already has a dashed border (lifts, turns teal, offset shadow)
+    .container      (existing Tailwind class) gets a 14px side gutter under 640px, set near the bottom of this file; pages trim their own inner padding with sm: prefixes
   Every animation is off under prefers-reduced-motion (see the bottom). Dark values hang off the .dark ancestor that
   layouts/default.vue puts on its root.
 */

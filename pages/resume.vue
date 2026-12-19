@@ -311,6 +311,10 @@ const triggerPrint = () => {
   flex-direction: column;
   gap: 1.5rem;
 }
+/* Phones: less padding. Lives in this scoped block so it beats the scoped base rule above; screen only, so print padding is unchanged. */
+@media screen and (max-width: 640px) {
+  .resume-root { padding: 1rem; }
+}
 
 .status {
   background: #fff3cd;
@@ -729,10 +733,6 @@ button:hover {
 </style>
 
 <style>
-@media (max-width: 640px) {
-  .resume-root { padding: 1rem; }
-}
-
 @media print {
   @page {
     margin: 10mm;
