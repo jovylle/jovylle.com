@@ -119,6 +119,8 @@ export default defineNuxtConfig({
     },
   },
   devtools: { enabled: true },
+  // Site-wide design layer (effects, background, dashed-card hover). See the header of assets/css/jv-design.css.
+  css: ["~/assets/css/jv-design.css"],
   modules: ["@nuxtjs/tailwindcss", "@nuxt/content"],
   content: {
     highlight: {
