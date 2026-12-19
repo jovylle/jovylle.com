@@ -648,14 +648,14 @@ useHead({
       </div>
 
       <!-- Sorting and Filtering Controls -->
-      <div class="mb-12 bg-white dark:bg-ternary-dark rounded-lg p-6 border-[3px] border-dashed border-[color:var(--jv-line)]">
+      <div class="mb-12 bg-white dark:bg-ternary-dark rounded-lg p-4 sm:p-6 border-[3px] border-dashed border-[color:var(--jv-line)]">
         <div class="flex flex-col sm:flex-row gap-4 items-center justify-between">
           <!-- Sort By -->
-          <div class="flex items-center gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Sort by:</label>
             <select 
               v-model="sortBy" 
-              class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+              class="w-full sm:w-auto px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
             >
               <option value="priority">Default Priority</option>
               <option value="recent">Most Recent</option>
@@ -664,11 +664,11 @@ useHead({
           </div>
 
           <!-- Category Filter -->
-          <div class="flex items-center gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 w-full sm:w-auto">
             <label class="text-sm font-medium text-gray-700 dark:text-gray-300">Technology:</label>
             <select 
               v-model="selectedTech" 
-              class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+              class="w-full sm:w-auto px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
             >
               <option value="all">All Technologies</option>
               <option v-for="tech in availableTechFilters" :key="tech" :value="tech">
@@ -691,7 +691,7 @@ useHead({
           <div
             v-for="project in projects"
             :key="project.slug || project.title"
-            class="min-w-0 rounded-lg border-[3px] border-dashed p-6 transition-all duration-300 jv-lift"
+            class="min-w-0 rounded-lg border-[3px] border-dashed p-4 sm:p-6 transition-all duration-300 jv-lift"
             :class="isHighlightedProject(project)
               ? 'bg-white dark:bg-gray-900 border-[color:var(--jv-line)]'
               : 'bg-gray-100/70 dark:bg-gray-950 border-[color:var(--jv-line)]'"

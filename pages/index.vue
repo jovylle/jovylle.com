@@ -24,8 +24,8 @@
   details: a Cebu clock pill, a title that blurs in with a gradient name and blinking caret, a rotating 'Now building' word, a
   composer whose dashed border marches on focus with a '/' key chip (pressing / anywhere focuses it, via plugins/jv-fx.client.ts).
   Look: the same tokens as the rest of the site. 3px dashed borders in --divider (dark: --divider-dark), white cards (dark:
-  ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer has a page-coloured
-  16px ring (box-shadow) so thread text never shows around it.
+  ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer sits over a bottom fade
+  (.home--started::after, transparent to page colour) so thread text never shows around it.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
   Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
@@ -282,8 +282,11 @@ html.jv-thread .footer-section { display: none; }
 .home--started .composer {
   position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; margin: 0 auto;
   width: min(720px, calc(100% - 2rem)); height: 64px; padding: 0.5rem; border-radius: 8px; align-items: center;
-  background: var(--jv-page); box-shadow: 0 0 0 16px var(--jv-page); /* the ring hides thread text in the gap around the bar */
+  background: var(--jv-page);
 }
+/* Thread text must not show around the composer. A bottom fade (transparent to page colour) does that without the flat 16px box the old
+   ring drew over the dot-grid background. It sits under the composer (z 19 < 20) and ignores the pointer. */
+.home--started::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + 16px + 56px); z-index: 19; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--jv-page) 62%); }
 .home--started .composer__input { font-size: 1rem; }
 
 /* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */

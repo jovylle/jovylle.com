@@ -167,4 +167,9 @@ watch(page, async () => {
   max-width: 100%;
   height: auto;
 }
+/* Phones: the architecture diagram is too small to read at 100% width, so it keeps a readable width and scrolls sideways inside its box. */
+@media (max-width: 640px) {
+  .ecosystem-page :deep(.mermaid-diagram) { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .ecosystem-page :deep(.mermaid-diagram svg) { min-width: 640px; max-width: none; }
+}
 </style>

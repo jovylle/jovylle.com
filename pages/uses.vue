@@ -6,12 +6,12 @@
   <div class="space-y-10 lg:space-y-32">
     <section class="mb-20 flex_center py-8">
       <div class="container mx-auto sm:flex_center flex flex-col space-y-5 sm:space-y-14">
-        <div class="w-full max-w-xl px-6 text-left">
+        <div class="w-full max-w-xl px-2 sm:px-6 text-left">
           <h1 class="!my-0 text-3xl font-semibold">Uses</h1>
           <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">What I use every day. Updated {{ updated }}.</p>
         </div>
 
-        <div v-for="s in sections" :key="s.title" class="w-full max-w-xl px-6 text-left">
+        <div v-for="s in sections" :key="s.title" class="w-full max-w-xl px-2 sm:px-6 text-left">
           <h2 class="font-general-medium mb-8 mt-8 text-2xl">{{ s.title }}</h2>
           <ul class="font-general-regular space-y-3">
             <li v-for="item in s.items" :key="item.text" class="flex">
