@@ -39,8 +39,9 @@ const ask = (question) => send(question)
   border: 3px dashed #e9ecef; background: transparent; color: inherit; cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
-.ask-chip:hover { background: rgba(0, 0, 0, 0.05); }
-.ask-chip:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+.ask-chip { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s, box-shadow 0.2s, background-color 0.15s; }
+.ask-chip:hover { background: rgba(0, 0, 0, 0.03); border-style: solid; border-color: #379683; transform: translateY(-2px); box-shadow: 4px 4px 0 -1px rgba(55, 150, 131, 0.25); }
+.ask-chip:focus-visible { outline: 2px dashed #379683; outline-offset: 3px; }
 .dark .ask-chip { border-color: #404040; }
 .dark .ask-chip:hover { background: rgba(255, 255, 255, 0.05); }
 </style>

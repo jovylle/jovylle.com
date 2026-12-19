@@ -121,7 +121,7 @@ useHead({
   title: 'Jovylle - Technical Skills & Features Built',
   viewport: 'width=device-width, initial-scale=1, maximum-scale=1',
   charset: 'utf-8',
-  meta: [{ name: 'description', content: 'Full-stack developer showcasing technical skills, features built, and technologies mastered through real-world problem-solving.' }]
+  meta: [{ name: 'description', content: 'Full-stack software engineer showcasing technical skills, features built, and technologies mastered through real-world problem-solving.' }]
 });
 </script>
 

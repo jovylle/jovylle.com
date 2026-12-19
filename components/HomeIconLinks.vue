@@ -18,7 +18,7 @@
       :class="{ solid: l.solid }"
       @click.capture="onClick($event, l)"
     >
-      <span class="icon-circle">
+      <span class="icon-circle" data-magnetic>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" v-html="l.svg" />
       </span>
       <span class="icon-label">{{ l.label }}<span v-if="l.external" aria-hidden="true" class="ext"> ↗</span></span>
@@ -86,16 +86,22 @@ const links = [
   display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border-radius: 999px;
   border: 1px solid #cbd2da; background: transparent; transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
 }
-.icon-link:hover .icon-circle { background: #eef0f3; border-color: #9ca3af; transform: translateY(-2px); }
+.icon-circle { position: relative; will-change: transform; }
+/* A dashed ring around the circle spins on hover */
+.icon-circle::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed #379683; opacity: 0; transform: scale(0.85); transition: opacity 0.25s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.icon-link:hover .icon-circle::before, .icon-link:focus-visible .icon-circle::before { opacity: 1; transform: scale(1); animation: jv-spin 9s linear infinite; }
+@keyframes jv-spin { to { transform: rotate(360deg); } }
+.icon-link:hover .icon-circle { background: #eef0f3; border-color: #379683; color: #379683; }
+.icon-link:hover .icon-label { opacity: 1; }
 .icon-link:focus-visible { outline: none; }
-.icon-link:focus-visible .icon-circle { outline: 2px solid #2563eb; outline-offset: 2px; }
+.icon-link:focus-visible .icon-circle { outline: none; }
 .solid .icon-circle { background: #0d2438; border-color: #0d2438; color: #fff; }
-.solid:hover .icon-circle { background: #16344d; border-color: #16344d; }
+.solid:hover .icon-circle { background: #16344d; border-color: #16344d; color: #fff; }
 .icon-label { font-size: 0.75rem; line-height: 1.2; text-align: center; white-space: nowrap; opacity: .8; letter-spacing: .01em; }
 .ext { opacity: .6; }
 .dark .icon-circle { border-color: #3c5a76; }
-.dark .icon-link:hover .icon-circle { background: #1e3851; border-color: #7395ae; }
+.dark .icon-link:hover .icon-circle { background: #1e3851; border-color: #379683; color: #fff; }
 .dark .solid .icon-circle { background: #7395ae; border-color: #7395ae; color: #0d2438; }
 .dark .solid:hover .icon-circle { background: #86a5bd; border-color: #86a5bd; }
-@media (prefers-reduced-motion: reduce) { .icon-circle { transition: none; } .icon-link:hover .icon-circle { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .icon-circle, .icon-circle::before { transition: none; animation: none !important; } }
 </style>

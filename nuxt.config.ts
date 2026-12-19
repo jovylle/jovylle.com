@@ -3,27 +3,27 @@
 export default defineNuxtConfig({
   app: {
     head: {
-      title: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines",
+      title: "Jovylle Bermudez — Full-stack software engineer in Cebu, Philippines",
       meta: [
         {
           name: "description",
           content:
-            "Jovylle Bermudez is a full-stack web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots, MCP servers and AI agents. Ask this site anything.",
+            "Jovylle Bermudez is a full-stack software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots, MCP servers and AI agents. Ask this site anything.",
         },
         { name: "msvalidate.01", content: "730A7E1932CBB94A30E7951D1C96B120" },
         {
           name: "keywords",
           content:
-            "web developer Cebu, web developer Philippines, full stack developer Cebu, AI enablement Cebu, RAG chatbot developer Cebu, MCP server developer Philippines, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
+            "full stack developer Cebu, AI enablement Cebu, RAG chatbot developer Cebu, MCP server developer Philippines, Laravel developer Cebu, PHP developer Philippines, Python developer Philippines, Ruby developer Philippines, Go developer Philippines, Rust developer Philippines, AI engineer Cebu, MCP server developer, Jovylle Bermudez",
         },
         {
           property: "og:title",
-          content: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines",
+          content: "Jovylle Bermudez — Full-stack software engineer in Cebu, Philippines",
         },
         {
           property: "og:description",
           content:
-            "Full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
+            "Full-stack software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "Jovylle Bermudez" },
@@ -42,18 +42,20 @@ export default defineNuxtConfig({
         },
         {
           property: "og:image:alt",
-          content: "Jovylle Bermudez, full-stack web developer in Cebu",
+          content: "Jovylle Bermudez, full-stack software engineer in Cebu",
         },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack software engineer & web developer in Cebu, Philippines" },
+        { name: "twitter:title", content: "Jovylle Bermudez — Full-stack software engineer in Cebu, Philippines" },
         {
           name: "twitter:description",
           content:
-            "Full-stack software engineer and web developer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
+            "Full-stack software engineer in Cebu, Philippines. PHP, Laravel, Python, Ruby, Go, Rust and JavaScript. Focused on AI enablement: RAG chatbots, MCP servers and AI agents.",
         },
         { name: "twitter:image", content: "https://jovylle.com/og-default.png" },
       ],
       script: [
+        // Marks <html> as JS-capable before first paint so .jv-reveal elements never flash visible then hide (see assets/css/jv-design.css).
+        { innerHTML: "document.documentElement.classList.add('jv-js')", tagPosition: "head" },
         {
           src: "https://cloud.umami.is/script.js",
           defer: true,
@@ -68,7 +70,7 @@ export default defineNuxtConfig({
             name: "Jovylle Bermudez",
             jobTitle: "Full-stack Software Engineer",
             description:
-              "Full-stack software engineer and web developer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Focuses on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots for web applications, MCP servers and AI agents, and uses AI tools to ship and review code faster.",
+              "Full-stack software engineer in Cebu, Philippines with nine years of experience. PHP and Laravel, Python, Ruby, Go, Rust and JavaScript. Focuses on AI enablement: builds AI tools and workflows that make people faster, including RAG chatbots for web applications, MCP servers and AI agents, and uses AI tools to ship and review code faster.",
             url: "https://jovylle.com",
             image: "https://jovylle.com/og-default.png",
             knowsAbout: [
@@ -119,6 +121,8 @@ export default defineNuxtConfig({
     },
   },
   devtools: { enabled: true },
+  // Site-wide design layer (effects, background, dashed-card hover). See the header of assets/css/jv-design.css.
+  css: ["~/assets/css/jv-design.css"],
   modules: ["@nuxtjs/tailwindcss", "@nuxt/content"],
   content: {
     highlight: {
