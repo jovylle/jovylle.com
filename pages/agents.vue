@@ -93,13 +93,16 @@ useHead({
 @media (min-width: 640px) { .agent-grid > li { flex-basis: calc((100% - 0.75rem) / 2); } }
 @media (min-width: 1024px) { .agent-grid > li { flex-basis: calc((100% - 1.5rem) / 3); } }
 .agent-card {
-  padding: 1rem;
-  border: 1px solid var(--divider);
-  border-radius: 0.75rem;
+  position: relative;
+  height: 100%;
+  padding: 1.1rem 1.1rem 1.2rem;
+  border: 3px dashed var(--jv-line);
+  border-radius: 8px;
+  transition: transform 0.3s var(--jv-ease), border-color 0.2s, box-shadow 0.3s var(--jv-ease);
 }
+.agent-card:hover { transform: translateY(-4px); border-color: var(--jv-teal); box-shadow: 7px 7px 0 -3px color-mix(in srgb, var(--jv-teal) 28%, transparent); }
+.agent-role { color: var(--jv-teal) !important; font-family: var(--jv-mono); font-weight: 600; letter-spacing: 0.14em !important; }
 .agent-role { font-size: 0.7rem; letter-spacing: 0.04em; text-transform: uppercase; color: #6b7280; }
 .dark .agent-role { color: #9fb1c2; }
-.dark .agent-card {
-  border-color: var(--divider-dark);
-}
+@media (prefers-reduced-motion: reduce) { .agent-card { transition: none; } }
 </style>

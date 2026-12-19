@@ -311,6 +311,10 @@ const triggerPrint = () => {
   flex-direction: column;
   gap: 1.5rem;
 }
+/* Phones: less padding. Lives in this scoped block so it beats the scoped base rule above; screen only, so print padding is unchanged. */
+@media screen and (max-width: 640px) {
+  .resume-root { padding: 1rem; }
+}
 
 .status {
   background: #fff3cd;
@@ -331,8 +335,7 @@ const triggerPrint = () => {
   background: white;
   border-radius: 14px;
   padding: 1.5rem;
-  border: 1px solid #e5e7eb;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  border: 3px dashed var(--jv-line);
   display: flex;
   justify-content: space-between;
   gap: 1rem;
@@ -372,7 +375,7 @@ const triggerPrint = () => {
 }
 
 .public-links a {
-  color: #1d4ed8;
+  color: #1f7a69;
   font-weight: 600;
 }
 
@@ -391,7 +394,7 @@ const triggerPrint = () => {
 }
 
 button {
-  border-radius: 999px;
+  border-radius: 4px;
   border: 1px solid transparent;
   padding: 0.65rem 1.4rem;
   font-weight: 600;
@@ -404,9 +407,9 @@ button:hover {
 }
 
 .primary {
-  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  background: #0d2438;
   color: white;
-  box-shadow: 0 10px 20px rgba(79, 70, 229, 0.35);
+  box-shadow: 5px 5px 0 -1px color-mix(in srgb, #379683 30%, transparent);
 }
 
 .primary:disabled {
@@ -418,8 +421,8 @@ button:hover {
 
 .secondary {
   background: white;
-  border-color: #cbd5f5;
-  color: #1d1b85;
+  border: 2px dashed #379683;
+  color: #0d2438;
 }
 
 .ghost {
@@ -475,8 +478,8 @@ button:hover {
 .skill-grid article {
   background: white;
   padding: 1rem 1.25rem;
-  border-radius: 18px;
-  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  border: 3px dashed var(--jv-line);
   min-height: 120px;
 }
 
@@ -502,12 +505,13 @@ button:hover {
 }
 
 .timeline-card {
-  border-radius: 14px;
-  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  border: 3px dashed var(--jv-line);
   padding: 1.25rem;
   background: white;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+  transition: transform 0.3s var(--jv-ease), border-color 0.2s;
 }
+.timeline-card:hover { transform: translateY(-3px); border-color: var(--jv-teal); }
 
 .timeline-head {
   display: flex;

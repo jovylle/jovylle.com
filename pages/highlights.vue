@@ -1,5 +1,5 @@
 <template>
-  <section class="mx-auto p-6">
+  <section class="mx-auto p-2 sm:p-6">
     <div class="mb-6">
       <h2 class="text-3xl font-bold text-center">Skills & Solutions</h2>
       <p class="text-center text-gray-600 dark:text-gray-400">Technical challenges solved, features built, and technologies mastered</p>
@@ -22,7 +22,7 @@
         class="bg-white dark:bg-ternary-dark rounded-lg p-5 border-[3px] border-dashed border-[color:var(--divider)] dark:border-[color:var(--divider-dark)]"
       >
         <div class="flex items-start justify-between mb-3">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="font-semibold text-lg text-primary-dark dark:text-primary-light">{{ item.title }}</span>
             <span class="text-xs bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded px-2 py-0.5">{{ item.tag }}</span>
             <span

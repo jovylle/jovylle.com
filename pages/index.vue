@@ -19,9 +19,13 @@
   in the style block). It grows with its content, so short laptops and phones (390px) still fit and the page scrolls. The
   layout does not render its footer dark-mode button on "/" (layouts/default.vue), so the hero corner toggle is the only one
   on the idle page. None of this applies once a thread has started: the `.home--started` rules keep the normal top-down flow.
+  Design layer (see assets/css/jv-design.css): the idle block is wrapped in .home-top (centred, sized from the footer height) and
+  followed by components/home/HomeMore.vue (skills, highlights, experiments, call to action; hidden once a thread starts). Hero
+  details: a Cebu clock pill, a title that blurs in with a gradient name and blinking caret, a rotating 'Now building' word, a
+  composer whose dashed border marches on focus with a '/' key chip (pressing / anywhere focuses it, via plugins/jv-fx.client.ts).
   Look: the same tokens as the rest of the site. 3px dashed borders in --divider (dark: --divider-dark), white cards (dark:
-  ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer has a page-coloured
-  16px ring (box-shadow) so thread text never shows around it.
+  ternary-dark), 8px radius on cards and the composer, 4px on buttons and chips. The fixed composer sits over a bottom fade
+  (.home--started::after, transparent to page colour) so thread text never shows around it.
   Colours come from --jv-* variables on .home (light, and dark under an ancestor .dark set by layouts/default.vue).
   Layout numbers (column 720, composer 64, gaps 16/24) are in docs/home-thread-design.md.
   Theme toggle (sun/moon, in the idle hero and in the compact bar): it does not change the theme itself. It dispatches the
@@ -34,15 +38,18 @@
 -->
 <template>
   <div ref="homeEl" class="home" :class="{ 'home--started': started }">
+    <div class="home-top">
     <section class="home-hero">
       <button type="button" class="theme-btn theme-btn--corner" :aria-label="themeLabel" :title="themeLabel" @click="toggleTheme">
         <svg v-if="!dark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></svg>
         <svg v-else viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
       </button>
       <button v-if="started" type="button" class="home-bar__new home-bar__new--corner" @click="newChat">New chat</button>
-      <h1 class="home-hero__title">It's me, Jovylle</h1>
-      <p class="home-hero__role">Full-stack software engineer and web developer in Cebu, Philippines</p>
+      <span v-if="!started" class="home-hero__status"><i aria-hidden="true"></i>Cebu, PH<template v-if="cebuTime"> · {{ cebuTime }}</template></span>
+      <h1 class="home-hero__title">It's me, <span class="t-name">Jovylle</span><span class="t-caret" aria-hidden="true"></span></h1>
+      <p class="home-hero__role">Full-stack software engineer in Cebu, Philippines</p>
       <p class="home-hero__sub">I build web apps and APIs, and AI tools that make people faster: RAG chatbots, MCP servers and AI agents. This page talks back, so try it.</p>
+      <p v-if="!started" class="home-hero__now" aria-live="off">Now building <span class="rot"><span v-for="(w, i) in nowWords" :key="w" :class="{ on: i === nowIdx }" :aria-hidden="i !== nowIdx">{{ w }}</span></span></p>
       <HomeIconLinks class="home-hero__icons" />
     </section>
 
@@ -71,23 +78,37 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg>
     </button>
 
-    <form class="composer" @submit.prevent="submit">
-      <input v-model="q" class="composer__input" type="text" maxlength="300" :placeholder="started ? 'Message…' : 'Ask anything, or type /help'" aria-label="Ask this site anything" autocomplete="off" />
+    <form class="composer jv-ants" @submit.prevent="submit">
+      <input v-model="q" data-jv-ask class="composer__input" type="text" maxlength="300" :placeholder="started ? 'Message…' : 'Ask anything, or type /help'" aria-label="Ask this site anything" autocomplete="off" />
+      <span v-if="!started && !q" class="jv-kbd composer__key" aria-hidden="true" title="Press / to focus">/</span>
       <button class="composer__send" type="submit" :disabled="!q.trim() || busy">Ask</button>
     </form>
 
     <section v-if="!started" class="home-chips"><AskChips /></section>
     <p class="home-note">free daily questions · AI can be wrong</p>
+    </div>
+    <HomeMore v-if="!started" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue'
 import ChatBlocks from '~/components/home/ChatBlocks.vue'
+import HomeMore from '~/components/home/HomeMore.vue'
 import { useHomeChat } from '~/composables/useHomeChat'
 
 const { messages, busy, started, send, reset } = useHomeChat()
 const q = ref('')
+// Hero micro details: a Cebu clock in the status pill and a rotating "Now building" word. Both start empty or on the first word
+// so the server HTML matches the first client render; timers start after mount and stop on unmount.
+const cebuTime = ref('')
+const nowWords = ['AI agents', 'MCP servers', 'RAG chatbots', 'Nuxt apps', 'small tools']
+const nowIdx = ref(0)
+let clockTimer = null
+let nowTimer = null
+function tickClock() {
+  cebuTime.value = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit' })
+}
 const lastId = computed(() => messages.value[messages.value.length - 1]?.id)
 const threadEl = ref(null)
 const homeEl = ref(null)
@@ -143,6 +164,9 @@ function jumpToLatest() {
 
 watch(started, (on) => document.documentElement.classList.toggle('jv-thread', on), { immediate: false })
 onMounted(() => {
+  tickClock()
+  clockTimer = setInterval(tickClock, 30000)
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) nowTimer = setInterval(() => { nowIdx.value = (nowIdx.value + 1) % nowWords.length }, 2400)
   document.documentElement.classList.toggle('jv-thread', started.value)
   dark.value = !!homeEl.value?.closest('.dark')
   window.addEventListener('jovylle-widget-theme', onWidgetTheme)
@@ -151,6 +175,8 @@ onMounted(() => {
   updateJump()
 })
 onBeforeUnmount(() => {
+  clearInterval(clockTimer)
+  clearInterval(nowTimer)
   document.documentElement.classList.remove('jv-thread')
   window.removeEventListener('jovylle-widget-theme', onWidgetTheme)
   window.removeEventListener('scroll', updateJump)
@@ -168,7 +194,7 @@ function submit() {
 }
 function newChat() {
   reset()
-  window.scrollTo({ top: 0 })
+  window.scrollTo({ top: 0, behavior: 'instant' })
 }
 function retry(m) {
   const i = messages.value.findIndex((x) => x.id === m.id)
@@ -198,25 +224,43 @@ html.jv-thread .footer-section { display: none; }
 </style>
 <style scoped>
 .home {
-  --jv-border: var(--jvd-border, #e9ecef); --jv-card: var(--jvd-card, #fff); --jv-bubble: var(--jvd-bubble, #fff); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8); --jv-hover: var(--jvd-hover, rgba(0, 0, 0, 0.05));
+  --jv-border: var(--jvd-border, #e9ecef); --jv-card: var(--jvd-card, #fff); --jv-bubble: var(--jvd-bubble, #fff); --jv-accent: var(--jvd-accent, #0d2438); --jv-on-accent: var(--jvd-on-accent, #fff); --jv-page: var(--jvd-page, #f6f7f8); --jv-hover: var(--jvd-hover, rgba(0, 0, 0, 0.05)); --jv-name: var(--jvd-name, #0d2438);
   position: relative; max-width: 1280px; margin: 0 auto; padding-bottom: 3rem;
 }
 /* Dark values live on the .dark ancestor (layouts/default.vue); `:global(.dark) .x` (a descendant after :global) is compiled to a bare `.dark` rule by the scoped-CSS pass and would restyle the whole layout root, so only use `:global(.dark) { --vars }` and read the variables. */
 /* Same tokens as the rest of the site: dashed 3px --divider borders, white cards (dark: ternary-dark), 8px card radius, 4px button radius. */
-:global(.dark) { --jvd-border: #404040; --jvd-card: #1e3851; --jvd-bubble: #1e3851; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; --jvd-page: #1e3851; --jvd-hover: rgba(255, 255, 255, 0.05); }
+:global(.dark) { --jvd-border: #404040; --jvd-card: #1e3851; --jvd-bubble: #1e3851; --jvd-accent: #7395ae; --jvd-on-accent: #0d2438; --jvd-page: #1e3851; --jvd-hover: rgba(255, 255, 255, 0.05); --jvd-name: #f7f8fc; }
 
 /* Theme toggle: outline icon button, same border and radius as .home-bar__new */
 .theme-btn { width: 2.25rem; height: 2.25rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; cursor: pointer; }
 .theme-btn:hover, .home-bar__new:hover, .chip:hover:not(:disabled) { background: var(--jv-hover); }
+.theme-btn { transition: transform 0.4s var(--jv-ease), border-color 0.2s; }
+.theme-btn:hover { transform: rotate(35deg); border-color: var(--jv-teal); }
 .theme-btn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .theme-btn--corner { position: absolute; top: 1rem; right: max(1rem, calc(50% - 360px)); }
 .theme-btn:focus-visible, .jump:focus-visible { outline: 2px solid var(--jv-accent); outline-offset: 2px; }
 
 /* Idle: the hero, ask box, chips and note are one column centred in the space above the layout footer. The footer is
    7.25rem tall (pt-12 + pb-10 + one text-lg line), so the block ends where the footer starts. Only while there is no thread. */
-.home:not(.home--started) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 7.25rem); min-height: calc(100svh - 7.25rem); padding-bottom: 0; }
+.home:not(.home--started) { padding-bottom: 0; }
+.home:not(.home--started) .home-top { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 7.25rem); min-height: calc(100svh - 7.25rem); }
 .home-hero { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.75rem; padding: 3.5rem 1.25rem 0.5rem; }
-.home-hero__title { margin: 0; font-size: 2rem; font-weight: 600; text-transform: uppercase; }
+.home-hero__title { margin: 0; font-size: 2rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; animation: jv-title 0.9s var(--jv-ease) both; }
+@keyframes jv-title { from { opacity: 0; filter: blur(10px); letter-spacing: 0.22em; transform: translateY(8px); } }
+/* The name carries a slow gradient (ink to teal to steel; white to teal in dark) and a blinking block caret after it */
+.t-name { background: linear-gradient(100deg, var(--jv-name) 0%, var(--jv-teal) 45%, var(--jv-steel) 70%, var(--jv-name) 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; animation: jv-shimmer 7s linear infinite; }
+@keyframes jv-shimmer { to { background-position: -220% 0; } }
+.t-caret { display: inline-block; width: 0.1em; height: 0.85em; margin-left: 0.12em; vertical-align: -0.08em; background: var(--jv-teal); animation: jv-blink 1.1s steps(1) infinite; }
+@keyframes jv-blink { 50% { opacity: 0; } }
+/* Status pill: dashed, mono, a pulsing teal dot */
+.home-hero__status { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.3rem 0.85rem; font: 500 0.72rem/1 var(--jv-mono); letter-spacing: 0.14em; text-transform: uppercase; border: 2px dashed var(--jv-line); border-radius: 99px; animation: jv-title 0.7s var(--jv-ease) both; }
+.home-hero__status i { width: 8px; height: 8px; border-radius: 50%; background: var(--jv-teal); animation: jv-pulse 2.2s infinite; }
+@keyframes jv-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--jv-teal) 55%, transparent); } 70%, 100% { box-shadow: 0 0 0 8px transparent; } }
+/* "Now building [word]": words stack in one grid cell, the active one rises in and the others fall out */
+.home-hero__now { margin: 0; font: 500 0.78rem/1.4 var(--jv-mono); letter-spacing: 0.06em; opacity: 0.85; display: inline-flex; gap: 0.5ch; align-items: baseline; }
+.rot { display: inline-grid; text-align: left; color: var(--jv-teal); font-weight: 700; }
+.rot > span { grid-area: 1 / 1; opacity: 0; transform: translateY(0.7em); transition: opacity 0.4s, transform 0.5s var(--jv-ease); white-space: nowrap; }
+.rot > span.on { opacity: 1; transform: none; }
 @media (min-width: 640px) { .home-hero__title { font-size: 2.25rem; } }
 .home-hero__role { margin: 0.5rem 0 0; font-size: 1.25rem; max-width: 460px; }
 .home-hero__sub { margin: 0; font-size: 0.875rem; max-width: 400px; opacity: 0.7; letter-spacing: 0.02em; }
@@ -227,15 +271,22 @@ html.jv-thread .footer-section { display: none; }
 
 /* Composer: idle = pill under the hero; started = bar fixed to the bottom */
 .composer { display: flex; gap: 0.5rem; width: min(40rem, calc(100% - 2rem)); margin: 1.25rem auto 0; padding: 0.4rem; border: 3px dashed var(--jv-border); border-radius: 8px; background: var(--jv-page); }
-.composer:focus-within { border-color: var(--jv-accent); }
+.composer:focus-within { border-color: transparent; box-shadow: 0 0 0 6px color-mix(in srgb, var(--jv-teal) 12%, transparent); }
+.composer__key { align-self: center; margin-right: 0.15rem; }
+@media (hover: none) { .composer__key { display: none; } } /* no keyboard on touch devices, so no '/' hint */
+.composer__send { transition: transform 0.2s var(--jv-ease), background-color 0.2s; }
+.composer__send:not(:disabled):hover { background: var(--jv-teal); color: #fff; transform: translateX(2px); }
 .composer__input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; padding: 0.4rem 0.9rem; font-size: 1rem; color: inherit; letter-spacing: 0.01em; }
 .composer__send { border: 0; border-radius: 4px; padding: 0.4rem 1.1rem; font-size: 0.85rem; background: var(--jv-accent); color: var(--jv-on-accent); cursor: pointer; }
 .composer__send:disabled { opacity: 0.45; cursor: default; }
 .home--started .composer {
   position: fixed; left: 0; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 20; margin: 0 auto;
   width: min(720px, calc(100% - 2rem)); height: 64px; padding: 0.5rem; border-radius: 8px; align-items: center;
-  background: var(--jv-page); box-shadow: 0 0 0 16px var(--jv-page); /* the ring hides thread text in the gap around the bar */
+  background: var(--jv-page);
 }
+/* Thread text must not show around the composer. A bottom fade (transparent to page colour) does that without the flat 16px box the old
+   ring drew over the dot-grid background. It sits under the composer (z 19 < 20) and ignores the pointer. */
+.home--started::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(64px + 16px + 56px); z-index: 19; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--jv-page) 62%); }
 .home--started .composer__input { font-size: 1rem; }
 
 /* Jump to latest: 40px round, 16px above the 64px composer (composer bottom is max(16px, safe area)) */
@@ -268,11 +319,12 @@ html.jv-thread .footer-section { display: none; }
 .work ul { list-style: none; margin: 8px 0 0; padding: 0 0 0 4px; display: grid; gap: 6px; font-size: 0.8rem; }
 .work li span { opacity: 0.65; }
 .work code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: transparent; border: 0; padding: 0; color: var(--jv-accent); }
-@media (prefers-reduced-motion: reduce) { .work summary svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .work summary svg { transition: none; } .home-hero__title, .home-hero__status, .t-name, .t-caret, .home-hero__status i { animation: none; } .rot > span { transition: none; } .composer__send, .theme-btn, .chip { transition: none; } }
 .next { display: grid; gap: 6px; }
 .next__label { font-size: 0.7rem; opacity: 0.55; }
 .next__row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { height: 40px; padding: 0 14px; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; font-size: 0.85rem; cursor: pointer; }
+.chip { height: 40px; padding: 0 14px; border: 3px dashed var(--jv-border); border-radius: 4px; background: transparent; color: inherit; font-size: 0.85rem; cursor: pointer; transition: transform 0.2s var(--jv-ease), border-color 0.2s, box-shadow 0.2s; }
+.chip:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--jv-teal); box-shadow: 4px 4px 0 -1px color-mix(in srgb, var(--jv-teal) 25%, transparent); }
 .chip:disabled { opacity: 0.5; cursor: default; }
 /* Waiting for the reply: an outline sparkle (same stroke style as the other icons) that pulses and turns slowly, plus a label. */
 .typing { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.85rem; opacity: 0.7; }

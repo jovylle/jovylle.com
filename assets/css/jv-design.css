@@ -1,0 +1,143 @@
+/*
+  jv-design.css: the site-wide design layer. Loaded from nuxt.config.ts (`css`), after tailwind.css.
+  Colours are the site's existing theme, nothing new: ink #0D2438, paper #F6F7F8 / #F7F8FC, dark page #1E3851,
+  steel #7395AE (dark accent), teal #379683 (tailwind `m2`) as the one accent, sand #B1A296 for warm details.
+  Signature kept from before: dashed borders. What this layer adds, and where each piece is used:
+    .jv-bg          fixed background: dot grid + two slow aurora blobs + a cursor spotlight (--jv-mx/--jv-my set by plugins/jv-fx.client.ts)
+    .jv-progress    3px dashed scroll-progress line at the very top (--jv-sp, 0..1, set by the plugin)
+    .jv-reveal      fade-and-rise on scroll; the plugin adds .is-in when the element enters the viewport
+    .jv-eyebrow     small mono label above a heading, with a dash-dot leader
+    .jv-ticks       four crosshair corner marks on a card (the blueprint detail)
+    .jv-ants        "marching ants": the dashed border walks around the box (used on focus)
+    .jv-kbd         keyboard-key chip
+    .jv-lift        card hover for a div that already has a dashed border (lifts, turns teal, offset shadow)
+    .container      (existing Tailwind class) gets a 14px side gutter under 640px, set near the bottom of this file; pages trim their own inner padding with sm: prefixes
+  Every animation is off under prefers-reduced-motion (see the bottom). Dark values hang off the .dark ancestor that
+  layouts/default.vue puts on its root.
+*/
+:root {
+  --jv-ink: #0d2438;
+  --jv-paper: #f6f7f8;
+  --jv-teal: #379683;
+  --jv-steel: #7395ae;
+  --jv-sand: #b1a296;
+  --jv-line: #cfd6dd;           /* a touch stronger than --divider so dashed edges read on the dot grid */
+  --jv-glow: rgba(55, 150, 131, 0.14);
+  --jv-dot: rgba(13, 36, 56, 0.13);
+  --jv-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --jv-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.dark {
+  --jv-line: #3c5a76;
+  --jv-glow: rgba(115, 149, 174, 0.16);
+  --jv-dot: rgba(115, 149, 174, 0.2);
+  --jv-teal: #5cc0aa;           /* lighter teal: 5.4:1 on #1e3851 for small text; #379683 was about 3.3:1 */
+}
+
+::selection { background: var(--jv-teal); color: #fff; }
+html { scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { font-feature-settings: "ss01", "cv11"; }
+
+/* Thin, themed scrollbar */
+* { scrollbar-width: thin; scrollbar-color: var(--jv-steel) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--jv-steel); border-radius: 99px; border: 3px solid transparent; background-clip: content-box; }
+
+/* Keyboard focus: a dashed teal ring everywhere, not the browser default */
+:focus-visible { outline: 2px dashed var(--jv-teal); outline-offset: 3px; border-radius: 4px; }
+
+/* Background layer */
+.jv-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.jv-bg::before { /* dot grid, fades out toward the bottom */
+  content: ""; position: absolute; inset: 0;
+  background-image: radial-gradient(circle, var(--jv-dot) 1.1px, transparent 1.4px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent 100%); mask-image: linear-gradient(#000 40%, transparent 100%);
+}
+.jv-bg::after { /* cursor spotlight */
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(520px circle at var(--jv-mx, 50%) var(--jv-my, 28%), var(--jv-glow), transparent 70%);
+}
+.jv-bg i { will-change: transform; position: absolute; width: 46vmax; height: 46vmax; border-radius: 50%; filter: blur(90px); opacity: 0.35; animation: jv-drift 26s ease-in-out infinite alternate; }
+.jv-bg i:nth-child(1) { background: var(--jv-teal); left: -18vmax; top: -22vmax; opacity: 0.12; }
+.jv-bg i:nth-child(2) { background: var(--jv-steel); right: -20vmax; top: 16vmax; opacity: 0.16; animation-delay: -9s; }
+.dark .jv-bg i:nth-child(1) { opacity: 0.16; }
+.dark .jv-bg i:nth-child(2) { opacity: 0.2; }
+@keyframes jv-drift { to { transform: translate(7vmax, 5vmax) scale(1.18); } }
+
+/* Phones: no endless blurred blobs (costly on mid-range devices); the static glow and dot grid stay */
+@media (max-width: 767px) { .jv-bg i { animation: none; } }
+
+/* Scroll progress */
+.jv-progress {
+  position: fixed; top: 0; left: 0; z-index: 60; height: 3px; width: calc(var(--jv-sp, 0) * 100%);
+  background: repeating-linear-gradient(90deg, var(--jv-teal) 0 10px, transparent 10px 14px);
+  pointer-events: none;
+}
+
+/* Reveal on scroll. Without JS nothing is hidden (the plugin adds .jv-js to <html> first). */
+.jv-js .jv-reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--jv-ease), transform 0.8s var(--jv-ease); transition-delay: var(--jv-d, 0ms); }
+.jv-js .jv-reveal.is-in { opacity: 1; transform: none; }
+
+/* Eyebrow label with dash-dot leader */
+.jv-eyebrow { display: flex; align-items: center; gap: 0.75rem; font: 600 0.7rem/1 var(--jv-mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--jv-teal); margin: 0 0 1rem; }
+.jv-eyebrow::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--jv-line) 0 12px, transparent 12px 17px, var(--jv-line) 17px 20px, transparent 20px 25px); }
+
+/* Corner crosshair ticks */
+.jv-ticks { position: relative; }
+.jv-ticks::before, .jv-ticks::after {
+  content: ""; position: absolute; width: 14px; height: 14px; pointer-events: none; transition: transform 0.3s var(--jv-ease);
+  background:
+    linear-gradient(var(--jv-teal), var(--jv-teal)) center / 2px 100% no-repeat,
+    linear-gradient(var(--jv-teal), var(--jv-teal)) center / 100% 2px no-repeat;
+}
+.jv-ticks::before { top: -8px; left: -8px; }
+.jv-ticks::after { bottom: -8px; right: -8px; }
+.jv-ticks:hover::before { transform: translate(-3px, -3px); }
+.jv-ticks:hover::after { transform: translate(3px, 3px); }
+
+/* Marching ants: a dashed border that walks. Put on an element that already has its own border-radius. */
+.jv-ants { position: relative; }
+.jv-ants::before {
+  content: ""; position: absolute; inset: -3px; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s;
+  background:
+    repeating-linear-gradient(90deg, var(--jv-teal) 0 8px, transparent 8px 14px) top left / 200% 3px repeat-x,
+    repeating-linear-gradient(90deg, var(--jv-teal) 0 8px, transparent 8px 14px) bottom left / 200% 3px repeat-x,
+    repeating-linear-gradient(0deg, var(--jv-teal) 0 8px, transparent 8px 14px) top left / 3px 200% repeat-y,
+    repeating-linear-gradient(0deg, var(--jv-teal) 0 8px, transparent 8px 14px) top right / 3px 200% repeat-y;
+  animation: jv-march 1.2s linear infinite;
+}
+.jv-ants:focus-within::before { opacity: 1; }
+@keyframes jv-march { to { background-position: 14px 0, -14px 100%, 0 14px, 100% -14px; } }
+
+/* Key chip */
+.jv-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; padding: 0 0.4rem; font: 600 0.72rem/1 var(--jv-mono); border: 2px dashed var(--jv-line); border-radius: 4px; opacity: 0.8; }
+
+/* Dashed links/cards on the existing pages (Tailwind `border-dashed` on <a>): lift and tint on hover. Non-link blocks opt in with .jv-lift. */
+a.border-dashed { transition: transform 0.25s var(--jv-ease), border-color 0.2s, box-shadow 0.25s var(--jv-ease), background-color 0.2s; }
+a.border-dashed:hover { transform: translateY(-3px); border-color: var(--jv-teal); box-shadow: 6px 6px 0 -2px color-mix(in srgb, var(--jv-teal) 22%, transparent); }
+
+.jv-lift:hover { transform: translateY(-4px); border-color: var(--jv-teal); box-shadow: 7px 7px 0 -3px color-mix(in srgb, var(--jv-teal) 26%, transparent); }
+
+/* Prose links: dashed underline that turns solid teal */
+.prose a, main a:not([class]) { text-decoration: underline dashed; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--jv-steel); transition: text-decoration-color 0.2s, color 0.2s; }
+.prose a:hover, main a:not([class]):hover { text-decoration-style: solid; text-decoration-color: var(--jv-teal); color: var(--jv-teal); }
+
+/* Tables and code get the same dashed language */
+.prose table, .prose th, .prose td { border-color: var(--jv-line); }
+.prose pre { border: 2px dashed var(--jv-line); border-radius: 8px; }
+.prose :not(pre) > code { border: 1px dashed var(--jv-line); border-radius: 4px; padding: 0.05em 0.35em; background: transparent; }
+.prose blockquote { border-left: 4px dashed var(--jv-teal); }
+
+/* Phones: Tailwind's .container adds 24px a side (tailwind.css) and most pages add their own padding inside it, so content got a 50px gutter.
+   14px here, and the page-level paddings are trimmed with sm: prefixes in the page files. */
+@media (max-width: 639px) { .container { padding-left: 0.875rem; padding-right: 0.875rem; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .jv-bg i, .jv-ants::before { animation: none; }
+  .jv-js .jv-reveal { opacity: 1; transform: none; transition: none; }
+  a.border-dashed, .jv-ticks::before, .jv-ticks::after { transition: none; }
+}
+
+@media print { .jv-bg, .jv-progress { display: none !important; } }
