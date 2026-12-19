@@ -47,7 +47,7 @@
       <button v-if="started" type="button" class="home-bar__new home-bar__new--corner" @click="newChat">New chat</button>
       <span v-if="!started" class="home-hero__status"><i aria-hidden="true"></i>Cebu, PH<template v-if="cebuTime"> · {{ cebuTime }}</template></span>
       <h1 class="home-hero__title">It's me, <span class="t-name">Jovylle</span><span class="t-caret" aria-hidden="true"></span></h1>
-      <p class="home-hero__role">Full-stack software engineer and web developer in Cebu, Philippines</p>
+      <p class="home-hero__role">Full-stack software engineer in Cebu, Philippines</p>
       <p class="home-hero__sub">I build web apps and APIs, and AI tools that make people faster: RAG chatbots, MCP servers and AI agents. This page talks back, so try it.</p>
       <p v-if="!started" class="home-hero__now" aria-live="off">Now building <span class="rot"><span v-for="(w, i) in nowWords" :key="w" :class="{ on: i === nowIdx }" :aria-hidden="i !== nowIdx">{{ w }}</span></span></p>
       <HomeIconLinks class="home-hero__icons" />
