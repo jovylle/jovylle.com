@@ -1,6 +1,6 @@
 # AI Engineer — Agent Systems & Automation — Jovylle Bermudez
 
-I'm **Jovylle Bermudez**, an **AI engineer in Cebu, Philippines**, building LLM agent systems that run in production rather than in demos — agent orchestration, MCP servers, retrieval-augmented generation, and autonomous delivery pipelines — on top of **nine years of full-stack engineering**.
+I'm **Jovylle Bermudez**, an **AI engineer in Cebu, Philippines**, building LLM agent systems that run in production rather than in demos — agent orchestration, MCP servers, retrieval-augmented generation, and autonomous delivery pipelines — on top of **full-stack engineering since 2017**.
 
 I work with **TypeScript, Node.js, React/Next.js, Vue/Nuxt, Laravel and AWS**, which is what the agents are wired into.
 

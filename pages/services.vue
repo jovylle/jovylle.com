@@ -10,7 +10,7 @@
         <div class="w-full max-w-2xl text-left">
           <h1 class="!my-0 text-3xl font-semibold">Full-stack software engineer in Cebu, Philippines</h1>
           <p class="mt-4 text-base text-gray-700 dark:text-gray-300">
-            I'm Jovylle Bermudez, a full-stack software engineer based in Cebu City with nine years of experience. Recently I use AI
+            I'm Jovylle Bermudez, a full-stack software engineer based in Cebu City building software since 2017. Recently I use AI
             tools to ship and review code faster, and that lets me take on harder tasks. My focus is AI enablement: I build AI tools and workflows for myself and for other people.
           </p>
         </div>
